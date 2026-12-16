@@ -4,32 +4,27 @@ const shuf = (a) => [...a].sort(() => Math.random() - 0.5);
 
 const BASE = [
   // Geografie
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Australien?", a: ["Canberra"], type: "text" },
-  { cat: "Geografie", q: "Wie viele Bundesländer hat Deutschland?", a: ["16", "sechzehn"], type: "text" },
-  { cat: "Geografie", q: "In welchem Land steht der Eiffelturm?", a: ["Frankreich"], type: "text" },
-  { cat: "Geografie", q: "Wie viele Kontinente gibt es?", a: ["7", "sieben"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt der längste Fluss Deutschlands?", a: ["Rhein"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Spanien?", a: ["Madrid"], type: "text" },
-  { cat: "Geografie", q: "Welcher Ozean ist der größte?", a: ["Pazifik", "Pazifischer Ozean"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Kanada?", a: ["Ottawa"], type: "text" },
-  { cat: "Geografie", q: "Welches ist das größte Land der Erde?", a: ["Russland"], type: "text" },
-  { cat: "Geografie", q: "Welche Sprache spricht man in Brasilien?", a: ["Portugiesisch"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Italien?", a: ["Rom"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt der Schweiz?", a: ["Bern"], type: "text" },
-  { cat: "Geografie", q: "In welcher Stadt steht das Brandenburger Tor?", a: ["Berlin"], type: "text" },
-  { cat: "Geografie", q: "Welches Land hat die Form eines Stiefels?", a: ["Italien"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Portugal?", a: ["Lissabon"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Griechenland?", a: ["Athen"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Ägypten?", a: ["Kairo"], type: "text" },
-  { cat: "Geografie", q: "Wie heißt die Hauptstadt von Japan?", a: ["Tokio", "Tokyo"], type: "text" },
-  { cat: "Geografie", q: "Welcher Fluss fließt durch London?", a: ["Themse"], type: "text" },
-  { cat: "Geografie", q: "Welcher Fluss fließt durch Paris?", a: ["Seine"], type: "text" },
+  { cat: "Geografie", q: "An wie viele Nachbarländer grenzt Deutschland?", a: ["9", "neun"], type: "text" },
+  { cat: "Geografie", q: "Welches Nachbarland grenzt im Süden an Österreich und im Westen an Deutschland?", a: ["Schweiz", "Die Schweiz"], type: "text" },
+  { cat: "Geografie", q: "Welches Land hat die meisten Nachbarländer auf der Welt?", a: ["China"], type: "text" },
+  { cat: "Geografie", q: "Welcher Fluss bildet auf einem langen Abschnitt die Grenze zwischen Deutschland und Polen?", a: ["Oder"], type: "text" },
+  { cat: "Geografie", q: "Welcher Fluss fließt durch die meisten Länder Europas?", a: ["Donau"], type: "text" },
+  { cat: "Geografie", q: "Welches Meer trennt Europa von Afrika?", a: ["Mittelmeer"], type: "text" },
+  { cat: "Geografie", q: "Welche ist die größte Insel der Welt (ohne Kontinente)?", a: ["Grönland"], type: "text" },
+  { cat: "Geografie", q: "Welcher Staat ist flächenmäßig der kleinste der Welt?", a: ["Vatikanstadt", "Vatikan"], type: "text" },
+  { cat: "Geografie", q: "Durch wie viele Zeitzonen erstreckt sich Russland?", a: ["11", "elf"], type: "text" },
+  { cat: "Geografie", q: "Welcher Kanal verbindet das Mittelmeer mit dem Roten Meer?", a: ["Suezkanal"], type: "text" },
+  { cat: "Geografie", q: "Welcher Kanal verbindet Atlantik und Pazifik in Mittelamerika?", a: ["Panamakanal"], type: "text" },
+  { cat: "Geografie", q: "Welcher See ist der tiefste Süßwassersee der Erde?", a: ["Baikalsee"], type: "text" },
+  { cat: "Geografie", q: "In welchem Land liegt die Wüste Sahara größtenteils flächenmäßig?", a: ["Algerien"], type: "text" },
+  { cat: "Geografie", q: "Welcher Gebirgszug trennt Frankreich und Spanien?", a: ["Pyrenäen"], type: "text" },
+  { cat: "Geografie", q: "Welcher Gebirgszug verläuft entlang der Westküste Südamerikas?", a: ["Anden"], type: "text" },
+  { cat: "Geografie", q: "Wie heißt die Meerenge zwischen Spanien und Marokko?", a: ["Straße von Gibraltar", "Gibraltar"], type: "text" },
   { cat: "Geografie", q: "Schätze: Wie hoch ist der Eiffelturm in Metern?", a: ["330"], type: "est", tol: 0.15 },
-  { cat: "Geografie", q: "Schätze: Wie lang ist der Rhein in Kilometern?", a: ["1230"], type: "est", tol: 0.15 },
+  { cat: "Geografie", q: "Schätze: Wie lang ist die Donau ungefähr in Kilometern?", a: ["2850"], type: "est", tol: 0.15 },
   { cat: "Geografie", q: "Schätze: Wie hoch ist die Zugspitze in Metern?", a: ["2962"], type: "est", tol: 0.1 },
   { cat: "Geografie", q: "Schätze: Wie tief ist der Marianengraben in Metern?", a: ["10900"], type: "est", tol: 0.15 },
-  { cat: "Geografie", q: "Schätze: Wie lang ist der Äquator in Kilometern?", a: ["40075"], type: "est", tol: 0.1 },
-  { cat: "Geografie", q: "Schätze: Wie hoch ist der Mount Everest in Metern?", a: ["8849"], type: "est", tol: 0.1 },
+  { cat: "Geografie", q: "Schätze: Wie viele Länder gehören zur Europäischen Union?", a: ["27"], type: "est", tol: 0.1 },
 
   // Wissenschaft
   { cat: "Wissenschaft", q: "Welches Tier ist das größte Landsäugetier?", a: ["Elefant"], type: "text" },
@@ -37,65 +32,83 @@ const BASE = [
   { cat: "Wissenschaft", q: "Welche Farbe entsteht aus Blau und Gelb?", a: ["Grün"], type: "text" },
   { cat: "Wissenschaft", q: "Wie viele Beine hat eine Spinne?", a: ["8", "acht"], type: "text" },
   { cat: "Wissenschaft", q: "Welches Metall ist bei Raumtemperatur flüssig?", a: ["Quecksilber"], type: "text" },
-  { cat: "Wissenschaft", q: "Welcher Planet ist der größte?", a: ["Jupiter"], type: "text" },
-  { cat: "Wissenschaft", q: "Welches Element hat das Symbol O?", a: ["Sauerstoff"], type: "text" },
+  { cat: "Wissenschaft", q: "Welcher Planet ist der größte in unserem Sonnensystem?", a: ["Jupiter"], type: "text" },
+  { cat: "Wissenschaft", q: "Welches Element hat das chemische Symbol Au?", a: ["Gold"], type: "text" },
   { cat: "Wissenschaft", q: "Welches Tier ist das schnellste Landtier?", a: ["Gepard"], type: "text" },
-  { cat: "Wissenschaft", q: "Wie viele Farben hat ein Regenbogen?", a: ["7", "sieben"], type: "text" },
-  { cat: "Wissenschaft", q: "Welches Gas brauchen Pflanzen zur Fotosynthese?", a: ["Kohlendioxid", "CO2"], type: "text" },
+  { cat: "Wissenschaft", q: "Wie viele Farben hat ein Regenbogen klassisch?", a: ["7", "sieben"], type: "text" },
+  { cat: "Wissenschaft", q: "Welches Gas nehmen Pflanzen vor allem für die Fotosynthese auf?", a: ["Kohlendioxid", "CO2"], type: "text" },
   { cat: "Wissenschaft", q: "Wie nennt man Wasser im festen Zustand?", a: ["Eis"], type: "text" },
-  { cat: "Wissenschaft", q: "Welcher Vogel kann rückwärts fliegen?", a: ["Kolibri"], type: "text" },
-  { cat: "Wissenschaft", q: "Wie heißt der rote Planet in unserem Sonnensystem?", a: ["Mars"], type: "text" },
-  { cat: "Wissenschaft", q: "Welches Säugetier kann richtig fliegen?", a: ["Fledermaus"], type: "text" },
-  { cat: "Wissenschaft", q: "Welches Gas atmen wir hauptsächlich zum Überleben ein?", a: ["Sauerstoff"], type: "text" },
-  { cat: "Wissenschaft", q: "Wie viele Planeten hat unser Sonnensystem?", a: ["8", "acht"], type: "text" },
+  { cat: "Wissenschaft", q: "Welcher Vogel kann als einziger dauerhaft rückwärts fliegen?", a: ["Kolibri"], type: "text" },
+  { cat: "Wissenschaft", q: "Welches Organ pumpt Blut durch den menschlichen Körper?", a: ["Herz"], type: "text" },
+  { cat: "Wissenschaft", q: "Aus welchem Gas besteht die Sonne zum größten Teil?", a: ["Wasserstoff"], type: "text" },
+  { cat: "Wissenschaft", q: "Wie heißt der Prozess, bei dem eine Raupe zum Schmetterling wird?", a: ["Metamorphose", "Verwandlung"], type: "text" },
   { cat: "Wissenschaft", q: "Schätze: Wie viele Knochen hat ein erwachsener Mensch?", a: ["206"], type: "est", tol: 0.15 },
   { cat: "Wissenschaft", q: "Schätze: Wie viele Minuten braucht das Sonnenlicht bis zur Erde?", a: ["8.3"], type: "est", tol: 0.25 },
   { cat: "Wissenschaft", q: "Schätze: Wie alt ist die Erde in Milliarden Jahren?", a: ["4.5"], type: "est", tol: 0.2 },
-  { cat: "Wissenschaft", q: "Schätze: Wie viele Zähne hat ein Erwachsener?", a: ["32"], type: "est", tol: 0.15 },
+  { cat: "Wissenschaft", q: "Schätze: Wie viele Zähne hat ein Erwachsener normalerweise?", a: ["32"], type: "est", tol: 0.15 },
+  { cat: "Wissenschaft", q: "Schätze: Wie viele Grad Celsius hat kochendes Wasser auf Meereshöhe?", a: ["100"], type: "est", tol: 0.05 },
 
   // Film & Musik
   { cat: "Film & Musik", q: "Wer malte die Mona Lisa?", a: ["Leonardo da Vinci", "da Vinci"], type: "text" },
-  { cat: "Film & Musik", q: "Wie heißt Marios Bruder im Videospiel?", a: ["Luigi"], type: "text" },
-  { cat: "Film & Musik", q: "Wer komponierte die Mondscheinsonate?", a: ["Beethoven"], type: "text" },
-  { cat: "Film & Musik", q: "Wie viele Saiten hat eine normale Gitarre?", a: ["6", "sechs"], type: "text" },
-  { cat: "Film & Musik", q: "Wie heißt der gelbe Schwamm aus der Zeichentrickserie?", a: ["SpongeBob"], type: "text" },
-  { cat: "Film & Musik", q: "Wie heißt der Zauberschüler mit der Blitz-Narbe auf der Stirn?", a: ["Harry Potter"], type: "text" },
-  { cat: "Film & Musik", q: "In welchem Film spielt ein Spielzeug-Cowboy namens Woody mit?", a: ["Toy Story"], type: "text" },
-  { cat: "Film & Musik", q: "Wie heißt der grüne Oger aus dem Animationsfilm?", a: ["Shrek"], type: "text" },
-  { cat: "Film & Musik", q: "Wie viele Tasten hat ein Klavier?", a: ["88"], type: "est", tol: 0.1 },
+  { cat: "Film & Musik", q: "Wie heißt Marios grüner Bruder aus dem Videospiel?", a: ["Luigi"], type: "text" },
+  { cat: "Film & Musik", q: "Wer komponierte die Mondscheinsonate?", a: ["Beethoven", "Ludwig van Beethoven"], type: "text" },
+  { cat: "Film & Musik", q: "Wie viele Saiten hat eine klassische Gitarre normalerweise?", a: ["6", "sechs"], type: "text" },
+  { cat: "Film & Musik", q: "In welcher Stadt wohnt SpongeBob Schwammkopf?", a: ["Bikini Bottom"], type: "text" },
+  { cat: "Film & Musik", q: "Wie heißt der Hauself, der Harry Potter warnt?", a: ["Dobby"], type: "text" },
+  { cat: "Film & Musik", q: "Welches Instrument hat schwarze und weiße Tasten und meist 88 davon?", a: ["Klavier", "Piano"], type: "text" },
+  { cat: "Film & Musik", q: "Aus welchem Land stammt die Band ABBA?", a: ["Schweden"], type: "text" },
+  { cat: "Film & Musik", q: "Wie heißt der Bösewicht mit schwarzer Maske aus Star Wars?", a: ["Darth Vader"], type: "text" },
+  { cat: "Film & Musik", q: "Wie heißt der junge Löwe aus Der König der Löwen?", a: ["Simba"], type: "text" },
+  { cat: "Film & Musik", q: "Schätze: Wie viele Tasten hat ein Standard-Klavier?", a: ["88"], type: "est", tol: 0.1 },
 
   // Sport
   { cat: "Sport", q: "Wie viele Ringe hat die olympische Flagge?", a: ["5", "fünf"], type: "text" },
-  { cat: "Sport", q: "Wie viele Spieler stehen pro Mannschaft auf dem Fußballfeld?", a: ["11", "elf"], type: "text" },
-  { cat: "Sport", q: "In welcher Sportart gibt es den Begriff 'Homerun'?", a: ["Baseball"], type: "text" },
-  { cat: "Sport", q: "Wie viele Minuten dauert ein reguläres Fußballspiel ohne Nachspielzeit?", a: ["90", "neunzig"], type: "text" },
-  { cat: "Sport", q: "Wie heißt die höchste deutsche Fußball-Spielklasse?", a: ["Bundesliga"], type: "text" },
-  { cat: "Sport", q: "Welche Farbe hat die gelbe Karte im Fußball?", a: ["Gelb"], type: "text" },
-  { cat: "Sport", q: "In welcher Sportart schlägt man einen Federball über ein Netz?", a: ["Badminton"], type: "text" },
-  { cat: "Sport", q: "Wie lang ist ein klassischer Marathon in Kilometern?", a: ["42.2", "42,2", "42"], type: "est", tol: 0.08 },
+  { cat: "Sport", q: "Wie viele Spieler stehen pro Team beim Fußball auf dem Platz?", a: ["11", "elf"], type: "text" },
+  { cat: "Sport", q: "In welcher Sportart gibt es einen 'Homerun'?", a: ["Baseball"], type: "text" },
+  { cat: "Sport", q: "Wie viele Minuten dauert ein reguläres Fußballspiel (ohne Nachspielzeit)?", a: ["90", "neunzig"], type: "text" },
+  { cat: "Sport", q: "Wie heißt der höchste deutsche Fußball-Pokalwettbewerb für Vereine?", a: ["DFB-Pokal"], type: "text" },
+  { cat: "Sport", q: "Welche Farbe hat die Karte im Fußball, die sofort zum Platzverweis führt?", a: ["Rot"], type: "text" },
+  { cat: "Sport", q: "Wie nennt man beim Tennis ein Spielstand-Punkt mit 40:40?", a: ["Einstand", "Deuce"], type: "text" },
+  { cat: "Sport", q: "Wie viele Spieler stehen beim Basketball gleichzeitig pro Team auf dem Feld?", a: ["5", "fünf"], type: "text" },
+  { cat: "Sport", q: "In welcher Sportart nutzt man einen Puck und Schläger auf dem Eis?", a: ["Eishockey"], type: "text" },
+  { cat: "Sport", q: "Schätze: Wie lang ist ein klassischer Marathon in Kilometern?", a: ["42.2", "42,2", "42"], type: "est", tol: 0.08 },
+  { cat: "Sport", q: "Schätze: Wie viele Minuten dauert ein reguläres Eishockeyspiel (ohne Verlängerung)?", a: ["60"], type: "est", tol: 0.1 },
 
   // Geschichte
   { cat: "Geschichte", q: "In welchem Jahr fiel die Berliner Mauer?", a: ["1989"], type: "text" },
-  { cat: "Geschichte", q: "Wer schrieb Faust?", a: ["Goethe"], type: "text" },
-  { cat: "Geschichte", q: "Wer entdeckte 1492 Amerika?", a: ["Kolumbus", "Christoph Kolumbus"], type: "text" },
-  { cat: "Geschichte", q: "Wer gilt als Erfinder der Glühbirne?", a: ["Edison", "Thomas Edison"], type: "text" },
-  { cat: "Geschichte", q: "Wie hießen die alten Schriftzeichen in Ägypten?", a: ["Hieroglyphen"], type: "text" },
-  { cat: "Geschichte", q: "Welches Bauwerk steht in Rom und war eine Arena für Gladiatoren?", a: ["Kolosseum"], type: "text" },
-  { cat: "Geschichte", q: "Welches Volk baute die großen Pyramiden von Gizeh?", a: ["Ägypter"], type: "text" },
-  { cat: "Geschichte", q: "In welchem Jahr landeten die ersten Menschen auf dem Mond?", a: ["1969"], type: "text" }
+  { cat: "Geschichte", q: "Wer schrieb das Drama 'Faust'?", a: ["Goethe", "Johann Wolfgang von Goethe"], type: "text" },
+  { cat: "Geschichte", q: "Wer erreichte 1492 mit Schiffen den amerikanischen Kontinent?", a: ["Kolumbus", "Christoph Kolumbus"], type: "text" },
+  { cat: "Geschichte", q: "Wer meldete 1517 in Wittenberg seine 95 Thesen an?", a: ["Martin Luther", "Luther"], type: "text" },
+  { cat: "Geschichte", q: "Wie hießen die alten Bilderschriften der Ägypter?", a: ["Hieroglyphen"], type: "text" },
+  { cat: "Geschichte", q: "Welches berühmte Amphitheater steht in Rom?", a: ["Kolosseum"], type: "text" },
+  { cat: "Geschichte", q: "Welches Schiff sank auf seiner Jungfernfahrt 1912 nach einer Kollision mit einem Eisberg?", a: ["Titanic"], type: "text" },
+  { cat: "Geschichte", q: "In welchem Jahr landeten die ersten Menschen auf dem Mond?", a: ["1969"], type: "text" },
+  { cat: "Geschichte", q: "Welche Mauer trennte bis 1989 Ost- und West-Berlin?", a: ["Berliner Mauer"], type: "text" },
+  { cat: "Geschichte", q: "Schätze: Wie viele Jahre dauerte der Dreißigjährige Krieg?", a: ["30"], type: "est", tol: 0.1 }
 ];
 
-const CAPITALS = [
-  ["Frankreich", "Paris"], ["Deutschland", "Berlin"], ["Österreich", "Wien"],
-  ["Polen", "Warschau"], ["Schweden", "Stockholm"], ["Norwegen", "Oslo"],
-  ["Dänemark", "Kopenhagen"], ["Finnland", "Helsinki"], ["Irland", "Dublin"],
-  ["Belgien", "Brüssel"], ["Niederlande", "Amsterdam"], ["Tschechien", "Prag"],
-  ["Ungarn", "Budapest"], ["Kroatien", "Zagreb"], ["Rumänien", "Bukarest"],
-  ["Bulgarien", "Sofia"], ["Türkei", "Ankara"], ["Indien", "Neu-Delhi"],
-  ["China", "Peking"], ["Südkorea", "Seoul"], ["Thailand", "Bangkok"],
-  ["Mexiko", "Mexiko-Stadt"], ["Argentinien", "Buenos Aires"], ["Chile", "Santiago de Chile"],
-  ["Peru", "Lima"], ["Kolumbien", "Bogotá"], ["Marokko", "Rabat"],
-  ["Tunesien", "Tunis"], ["Kenja", "Nairobi"], ["Südafrika", "Pretoria"]
+const BORDERS = [
+  ["Deutschland", "Dänemark"], ["Deutschland", "Niederlande"], ["Deutschland", "Belgien"],
+  ["Deutschland", "Luxemburg"], ["Deutschland", "Frankreich"], ["Deutschland", "Schweiz"],
+  ["Deutschland", "Österreich"], ["Deutschland", "Tschechien"], ["Deutschland", "Polen"],
+  ["Frankreich", "Spanien"], ["Frankreich", "Italien"], ["Frankreich", "Belgien"],
+  ["Italien", "Österreich"], ["Italien", "Slowenien"], ["Polen", "Tschechien"],
+  ["Polen", "Slowakei"], ["Polen", "Ukraine"], ["Spanien", "Portugal"],
+  ["Schweden", "Norwegen"], ["Schweden", "Finnland"], ["Kanada", "USA"],
+  ["Brasilien", "Argentinien"]
+];
+
+const CITIES = [
+  ["Paris", "Frankreich"], ["München", "Deutschland"], ["Hamburg", "Deutschland"],
+  ["Wien", "Österreich"], ["Zürich", "Schweiz"], ["Warschau", "Polen"],
+  ["Stockholm", "Schweden"], ["Oslo", "Norwegen"], ["Kopenhagen", "Dänemark"],
+  ["Helsinki", "Finnland"], ["Dublin", "Irland"], ["Brüssel", "Belgien"],
+  ["Amsterdam", "Niederlande"], ["Prag", "Tschechien"], ["Budapest", "Ungarn"],
+  ["Zagreb", "Kroatien"], ["Bukarest", "Rumänien"], ["Athen", "Griechenland"],
+  ["Lissabon", "Portugal"], ["Madrid", "Spanien"], ["Rom", "Italien"],
+  ["Tokio", "Japan"], ["Seoul", "Südkorea"], ["Bangkok", "Thailand"],
+  ["Kairo", "Ägypten"], ["Nairobi", "Kenja"], ["Buenos Aires", "Argentinien"],
+  ["Lima", "Peru"], ["Ottawa", "Kanada"], ["Canberra", "Australien"]
 ];
 
 const CURRENCIES = [
@@ -115,17 +128,18 @@ const ELEMENTS = [
   ["Aluminium", "Al"], ["Chlor", "Cl"], ["Neon", "Ne"], ["Zink", "Zn"]
 ];
 
-const EST_EXTRA = [
-  ["Geografie", "Wie viele Einwohner hat Deutschland in Millionen (gerundet)?", "84", 0.12],
-  ["Geografie", "Wie viele Einwohner hat Berlin in Millionen (gerundet)?", "3.8", 0.15],
-  ["Geografie", "Wie viele Länder gehören zur Europäischen Union?", "27", 0.1],
-  ["Geografie", "Wie lang ist die Donau ungefähr in Kilometern?", "2850", 0.15],
-  ["Wissenschaft", "Wie viele Grad Celsius hat kochendes Wasser auf Meereshöhe?", "100", 0.05],
-  ["Wissenschaft", "Wie viele Zähne hat ein Milchgebiss?", "20", 0.1],
-  ["Wissenschaft", "Wie viele Stunden hat eine Woche?", "168", 0.1],
-  ["Sport", "Wie viele Minuten hat ein Eishockeyspiel regulär (ohne Verlängerung)?", "60", 0.1],
-  ["Sport", "Wie viele Punkte zählt ein normaler Wurf im Basketball?", "2", 0.1],
-  ["Geschichte", "Wie viele Jahre dauerte der Dreißigjährige Krieg?", "30", 0.1]
+const ODD_ONE_OUT = [
+  { cat: "Geografie", items: ["Rhein", "Donau", "Elbe", "Sahara"], odd: "Sahara", why: "Wüste statt Fluss" },
+  { cat: "Geografie", items: ["Norwegen", "Schweden", "Finnland", "Portugal"], odd: "Portugal", why: "liegt nicht in Nordeuropa/Skandinavien" },
+  { cat: "Geografie", items: ["Anden", "Alpen", "Pyrenäen", "Nil"], odd: "Nil", why: "Fluss statt Gebirge" },
+  { cat: "Geografie", items: ["Grönland", "Madagaskar", "Island", "Ägypten"], odd: "Ägypten", why: "keine Insel" },
+  { cat: "Wissenschaft", items: ["Merkur", "Mars", "Jupiter", "Pluto"], odd: "Pluto", why: "Zwergplanet statt klassischer Planet" },
+  { cat: "Wissenschaft", items: ["Sauerstoff", "Stickstoff", "Helium", "Quarz"], odd: "Quarz", why: "Mineral/Feststoff statt Gas" },
+  { cat: "Wissenschaft", items: ["Fledermaus", "Delfin", "Wal", "Hai"], odd: "Hai", why: "Fisch statt Säugetier" },
+  { cat: "Sport", items: ["Tennis", "Badminton", "Tischtennis", "Rudern"], odd: "Rudern", why: "kein Rückschlag-/Ballspiel mit Schläger" },
+  { cat: "Sport", items: ["Abseits", "Elfmeter", "Ecke", "Touchdown"], odd: "Touchdown", why: "Football statt Fußball" },
+  { cat: "Film & Musik", items: ["Geige", "Cello", "Kontrabass", "Trompete"], odd: "Trompete", why: "Blechblasinstrument statt Streichinstrument" },
+  { cat: "Geschichte", items: ["Kolosseum", "Pantheon", "Forum Romanum", "Brandenburger Tor"], odd: "Brandenburger Tor", why: "neuzeitlich in Berlin statt antikes Rom" }
 ];
 
 const WORDS = [
@@ -133,62 +147,67 @@ const WORDS = [
   "Computer", "Schokolade", "Wasserfall", "Fußball", "Känguru", "Sonnenschein",
   "Elefant", "Kühlschrank", "Abenteuer", "Gitarre", "Zauberer", "Pinguin",
   "Feuerwehr", "Marmelade", "Dinosaurier", "Astronaut", "Vulkan", "Leuchtturm",
-  "Pyramide", "Labyrinth", "Schiffahrt", "Weltreise", "Gewitter", "Sternschnuppe"
+  "Pyramide", "Labyrinth", "Schifffahrt", "Weltreise", "Gewitter", "Sternschnuppe"
 ];
+
+function mostFrequentLetter(word) {
+  const clean = word.toUpperCase().replace(/[^A-ZÄÖÜ]/g, "");
+  const map = new Map();
+  for (const ch of clean) map.set(ch, (map.get(ch) || 0) + 1);
+  let best = clean[0], max = 0;
+  for (const [ch, cnt] of map.entries()) {
+    if (cnt > max) { max = cnt; best = ch; }
+  }
+  return best;
+}
 
 function buildPool() {
   const list = [...BASE];
 
-  for (const [land, stadt] of CAPITALS) {
-    list.push({ cat: "Geografie", q: `Wie heißt die Hauptstadt von ${land}?`, a: [stadt], type: "text" });
+  for (const [a, b] of BORDERS) {
+    list.push({ cat: "Geografie", q: `Welches Nachbarland grenzt direkt an ${a} – ist es ${b} oder Japan?`, a: [b], type: "text" });
+    list.push({ cat: "Geografie", q: `Teilen sich ${a} und ${b} eine gemeinsame Landesgrenze? (Ja/Nein)`, a: ["Ja"], type: "text" });
+  }
+
+  for (const [stadt, land] of CITIES) {
     list.push({ cat: "Geografie", q: `In welchem Land liegt die Stadt ${stadt}?`, a: [land], type: "text" });
   }
 
   for (const [land, ...waehrung] of CURRENCIES) {
-    list.push({ cat: "Geografie", q: `Wie heißt die Währung in ${land}?`, a: waehrung, type: "text" });
+    list.push({ cat: "Geografie", q: `Womit bezahlt man in ${land} (Währung)?`, a: waehrung, type: "text" });
   }
 
   for (const [el, sym] of ELEMENTS) {
-    list.push({ cat: "Wissenschaft", q: `Wie lautet das chemische Symbol für ${el}?`, a: [sym], type: "text" });
     list.push({ cat: "Wissenschaft", q: `Welches chemische Element hat das Symbol ${sym}?`, a: [el], type: "text" });
   }
 
-  for (const [cat, q, a, tol] of EST_EXTRA) {
-    list.push({ cat, q: q.startsWith("Schätze:") ? q : `Schätze: ${q}`, a: [String(a)], type: "est", tol });
+  for (const item of ODD_ONE_OUT) {
+    list.push({ cat: item.cat, q: `Was passt hier nicht in die Reihe: ${item.items.join(", ")}?`, a: [item.odd], type: "text", hint: `Hinweis: ${item.why}.` });
   }
 
   for (const w of WORDS) {
-    list.push({ cat: "Mix", q: `Buchstabiere rückwärts: ${w}`, a: [w.split("").reverse().join("")], type: "exact" });
-    list.push({ cat: "Mix", q: `Wie viele Buchstaben hat das Wort „${w}“?`, a: [String(w.length)], type: "num", tol: 0 });
-    const idx = rnd(1, Math.min(6, w.length));
-    list.push({ cat: "Mix", q: `Welcher ist der ${idx}. Buchstabe von „${w}“?`, a: [w[idx - 1].toUpperCase()], type: "exact" });
+    list.push({ cat: "Mix", q: `Welcher Buchstabe kommt im Wort „${w}“ am häufigsten vor?`, a: [mostFrequentLetter(w)], type: "exact" });
+    const midIdx = Math.floor((w.length - 1) / 2);
+    list.push({ cat: "Mix", q: `Welcher Buchstabe steht genau in der Mitte von „${w}“?`, a: [w[midIdx].toUpperCase()], type: "exact" });
   }
 
-  // Zusätzliche eindeutige Rechen- & Buchstabier-Aufgaben für > 1000 Fragen gesamt
-  for (let i = 0; i < 820; i++) {
-    if (i % 2 === 0) {
-      const a = rnd(3, 19);
-      const b = rnd(3, 19);
-      const kind = i % 6;
-      if (kind === 0) {
-        list.push({ cat: "Mix", q: `Rechne: ${a} × ${b} (#${i + 1})`, a: [String(a * b)], type: "num", tol: 0 });
-      } else if (kind === 2) {
-        const x = rnd(100, 600);
-        const y = rnd(50, 399);
-        list.push({ cat: "Mix", q: `Rechne: ${x} + ${y} (#${i + 1})`, a: [String(x + y)], type: "num", tol: 0 });
-      } else {
-        const p = pick([10, 20, 25, 50]);
-        const baseNum = rnd(2, 10) * 20;
-        list.push({ cat: "Mix", q: `Rechne: ${p}% von ${baseNum} (#${i + 1})`, a: [String((baseNum * p) / 100)], type: "num", tol: 0 });
-      }
+  for (let i = 0; i < 600; i++) {
+    const mode = i % 4;
+    if (mode === 0) {
+      const a = rnd(6, 18), b = rnd(4, 15);
+      list.push({ cat: "Mix", q: `Kopfrechnen: Wie viel ist das Doppelte von ${a} × ${b}?`, a: [String(a * b * 2)], type: "num", tol: 0 });
+    } else if (mode === 1) {
+      const p = pick([10, 20, 25, 50]);
+      const base = rnd(3, 12) * 20;
+      list.push({ cat: "Mix", q: `Wie viel sind ${p}% von ${base}?`, a: [String((base * p) / 100)], type: "num", tol: 0 });
+    } else if (mode === 2) {
+      const start = rnd(20, 250), step = rnd(7, 25), steps = rnd(3, 5);
+      const ans = start + step * steps;
+      const seq = Array.from({ length: steps }, (_, k) => start + step * k).join(", ");
+      list.push({ cat: "Mix", q: `Welche Zahl kommt als Nächstes in der Reihe: ${seq}, ...?`, a: [String(ans)], type: "num", tol: 0 });
     } else {
       const w = WORDS[i % WORDS.length];
-      if (i % 3 === 1) {
-        list.push({ cat: "Mix", q: `Buchstabiere rückwärts (#${i + 1}): ${w}`, a: [w.split("").reverse().join("")], type: "exact" });
-      } else {
-        const pos = rnd(1, w.length);
-        list.push({ cat: "Mix", q: `Welcher ist der ${pos}. Buchstabe von „${w}“ (#${i + 1})?`, a: [w[pos - 1].toUpperCase()], type: "exact" });
-      }
+      list.push({ cat: "Mix", q: `Welcher Buchstabe kommt in „${w}“ am häufigsten vor?`, a: [mostFrequentLetter(w)], type: "exact" });
     }
   }
 
@@ -205,26 +224,16 @@ function getPoolByCat(cat) {
 
 function genChallenge() {
   const x = Math.random();
-  const w = pick(WORDS);
-  if (x < 0.5) {
-    const a = rnd(3, 19);
-    const b = rnd(3, 19);
-    const p = pick([10, 20, 25, 50]);
-    const n = rnd(2, 9) * 20;
-    const t = pick([
-      [`${a} × ${b}`, a * b],
-      [`${rnd(100, 500)} + ${rnd(100, 500)}`],
-      [`${p}% von ${n * 5}`, (n * 5 * p) / 100],
-      [`${a * b} ÷ ${b}`, a]
-    ]);
-    const v = t[1] !== undefined ? t[1] : eval(t[0].replace("+", "+"));
-    return { cat: "Mix", q: "Rechne: " + t[0], a: [String(v)], type: "num", tol: 0 };
+  if (x < 0.45) {
+    const a = rnd(5, 16), b = rnd(4, 14);
+    return { cat: "Mix", q: `Rechne im Kopf: ${a} × ${b} + 10`, a: [String(a * b + 10)], type: "num", tol: 0 };
   }
-  const k = Math.random();
-  if (k < 0.4) return { cat: "Mix", q: `Buchstabiere rückwärts: ${w}`, a: [w.split("").reverse().join("")], type: "exact" };
-  if (k < 0.7) return { cat: "Mix", q: `Wie viele Buchstaben hat das Wort „${w}“?`, a: [String(w.length)], type: "num", tol: 0 };
-  const idx = rnd(1, Math.min(5, w.length));
-  return { cat: "Mix", q: `Welcher ist der ${idx}. Buchstabe von „${w}“?`, a: [w[idx - 1].toUpperCase()], type: "exact" };
+  if (x < 0.75) {
+    const start = rnd(15, 200), step = rnd(6, 24);
+    return { cat: "Mix", q: `Zahlenreihe: ${start}, ${start + step}, ${start + step * 2}, ... – wie lautet die nächste Zahl?`, a: [String(start + step * 3)], type: "num", tol: 0 };
+  }
+  const w = pick(WORDS);
+  return { cat: "Mix", q: `Welcher Buchstabe kommt in „${w}“ am häufigsten vor?`, a: [mostFrequentLetter(w)], type: "exact" };
 }
 
 module.exports = { ALL_QUESTIONS, getPoolByCat, genChallenge, WORDS };
