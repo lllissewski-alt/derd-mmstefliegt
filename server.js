@@ -54,34 +54,34 @@ if(d){const c=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));r.set={hearts:c
 const want=Math.max(min,r.ps.length);while(r.ps.length<want){const n=pick(NAMES.filter(x=>!r.ps.some(p=>p.name===x)));const used=r.ps.map(p=>p.av);r.ps.push({id:"bot"+Math.random(),name:n,av:pick(AV.filter(a=>!used.includes(a))),color:pick(COL),motto:"",h:3,log:[],dots:[],jk:[],bot:true,skill:.45+Math.random()*.35})}
 r.ps.forEach(p=>{p.h=r.set.hearts;p.jk=p.bot?[]:JT.slice(0,r.set.jok);p.dots=[];p.log=[]});r.on=true;sync(r);play(r).catch(e=>{if(e!=="x")console.error(e)})}
 async function play(r){
-const T=r.set.t*1000,nap=async ms=>{await sleep(ms);if(r.dead)throw"x"},alive=()=>r.ps.filter(p=>p.h>0),lead=t=>800+t.length*75+(ttsOn()?1200:0);
+const T=r.set.t*1000,nap=async ms=>{await sleep(ms);if(r.dead)throw"x"},alive=()=>r.ps.filter(p=>p.h>0),lead=t=>1000+(t.length+12)*95+(ttsOn()?1500:0),sayMs=t=>1200+t.length*95+(ttsOn()?1500:0);
 async function doTurn(p,Q,label,forced){
 r.cur={id:p.id,Q,forced:!!forced,fin:false};emit(r,"q",{id:p.id,text:Q.q,img:Q.img,label,forced:!!forced});await nap(lead(Q.q));emit(r,"go",{id:p.id,ms:T});
 let a;if(p.bot){await nap(2500+Math.random()*(T-5500));a=botAns(p,Q)}else{const g=await ask(r,[p.id],T);if(r.dead)throw"x";a=g[p.id]||"(keine Antwort)"}
 emit(r,"stop");
-if(a==="__pass__"&&!forced){p.dots.push("s");sync(r);emit(r,"verdict",{id:p.id,name:p.name,pass:1});await nap(2500);const al=alive(),o=al[(al.indexOf(p)+1)%al.length];if(o&&o!==p)await doTurn(o,Q,"Weitergegeben von "+p.name,true);return}
+if(a==="__pass__"&&!forced){p.dots.push("s");sync(r);emit(r,"verdict",{id:p.id,name:p.name,pass:1});await nap(Math.max(2500,sayMs(p.name+" gibt die Frage weiter.")));const al=alive(),o=al[(al.indexOf(p)+1)%al.length];if(o&&o!==p)await doTurn(o,Q,"Weitergegeben von "+p.name,true);return}
 const ok=await judge(Q,a,!p.bot);p.log.push({q:Q.q,i:Q.img,a,ok,r:Q.a[0]});p.dots.push(ok?"g":"r");sync(r);
-emit(r,"verdict",{id:p.id,name:p.name,a,ok,right:Q.a[0]});await nap(ok?3000:5000)}
+emit(r,"verdict",{id:p.id,name:p.name,a,ok,right:Q.a[0]});await nap(Math.max(ok?2500:3500,sayMs(ok?"Genau, das stimmt!":"Leider falsch. Die richtige Antwort lautet: "+Q.a[0])))}
 let round=0;
-while(alive().length>2){round++;const order=alive();order.forEach(p=>{p.log=[];p.dots=[]});sync(r);emit(r,"round",round);await nap(1500);
+while(alive().length>2){round++;const order=alive();order.forEach(p=>{p.log=[];p.dots=[]});sync(r);emit(r,"round",round);await nap(Math.max(1500,sayMs("Runde "+round)));
 for(let k=0;k<r.set.per;k++)for(const p of order){if(p.h<1)continue;await doTurn(p,await nextQ(r),"Runde "+round)}
 const cand=alive();
-if(cand.every(p=>p.log.every(l=>l.ok))){emit(r,"perfect");await nap(5500);continue}
+if(cand.every(p=>p.log.every(l=>l.ok))){emit(r,"perfect");await nap(Math.max(5500,sayMs("Alle haben alles richtig. Niemand verliert ein Herz.")));continue}
 emit(r,"vote",{ps:cand.map(p=>({id:p.id,wrong:p.log.filter(l=>!l.ok)})),ms:30000});
 const humans=cand.filter(p=>!p.bot).map(p=>p.id);const g=humans.length?await ask(r,humans,30000):{};if(r.dead)throw"x";
 const tally=Object.fromEntries(cand.map(p=>[p.id,0]));
 for(const [id,v] of Object.entries(g))if(v!==id&&id in tally&&v in tally)tally[v]++;
 for(const b of cand.filter(p=>p.bot)){const w=cand.filter(x=>x!==b).map(x=>[x,x.log.filter(l=>!l.ok).length+Math.random()*1.2]).sort((x,y)=>y[1]-x[1])[0][0];tally[w.id]++}
 const mx=Math.max(...Object.values(tally)),out=pick(cand.filter(p=>tally[p.id]===mx));out.h--;sync(r);
-emit(r,"result",{tally:cand.map(p=>({name:p.name,v:tally[p.id]})),out:out.name,dead:out.h<1});await nap(6000)}
-const f=alive();f.forEach(p=>p.dots=[]);sync(r);let sc=[0,0],n=0;emit(r,"final",f.map(p=>p.name));await nap(4000);
+emit(r,"result",{tally:cand.map(p=>({name:p.name,v:tally[p.id]})),out:out.name,dead:out.h<1});await nap(Math.max(6000,sayMs(out.name+" fliegt raus!")))}
+const f=alive();f.forEach(p=>p.dots=[]);sync(r);let sc=[0,0],n=0;emit(r,"final",f.map(p=>p.name));await nap(Math.max(4000,sayMs("Das Finale. "+f[0].name+" gegen "+f[1].name)));
 while(n<r.set.fin||sc[0]===sc[1]){n++;const Q=await nextQ(r);r.cur={id:"all",Q,fin:true};
 emit(r,"q",{id:"all",text:Q.q,img:Q.img,label:n>r.set.fin?"Stechen":`Finale ${n} von ${r.set.fin}`});await nap(lead(Q.q));emit(r,"go",{id:"all",ms:T});
 const hs=f.filter(p=>!p.bot).map(p=>p.id);let g={};if(hs.length)g=await ask(r,hs,T);else await nap(5000);if(r.dead)throw"x";
 emit(r,"stop");const res=await Promise.all(f.map(p=>p.bot?judge(Q,botAns(p,Q),false):judge(Q,g[p.id]||"",true)));
 res.forEach((x,i)=>{if(x)sc[i]++});
-emit(r,"fverdict",{right:Q.a[0],res:f.map((p,i)=>({name:p.name,ok:res[i]})),sc});await nap(6000)}
-const w=sc[0]>sc[1]?f[0]:f[1];emit(r,"end",{name:w.name,av:w.av,sc});await nap(8000);
+emit(r,"fverdict",{right:Q.a[0],res:f.map((p,i)=>({name:p.name,ok:res[i]})),sc});await nap(Math.max(6000,sayMs("Die richtige Antwort lautet: "+Q.a[0])))}
+const w=sc[0]>sc[1]?f[0]:f[1];emit(r,"end",{name:w.name,av:w.av,sc});await nap(Math.max(8000,sayMs(w.name+" gewinnt!")));
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.cur=null;sync(r)}
 const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
 const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
