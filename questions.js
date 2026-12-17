@@ -1,0 +1,773 @@
+// ============================================================
+//  FRAGEN FÜR „DER DÜMMSTE FLIEGT“  (mittleres bis etwas schwereres Niveau)
+//  Neue Fragen: einfach eine Zeile in die passende Liste schreiben.
+//  Format Wissensfrage:  Frage|Antwort|Alternative|Alternative
+//  Format Schätzfrage:   Frage|Zahl|erlaubte Abweichung (0.1 = 10 %)
+// ============================================================
+const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
+const pick = (a) => a[(Math.random() * a.length) | 0];
+const shuf = (a) => [...a].sort(() => Math.random() - 0.5);
+
+const RAW = {
+  "Geografie": `
+Wie heißt die Hauptstadt von Neuseeland?|Wellington
+Wie heißt die Hauptstadt von Brasilien?|Brasilia|Brasília
+Wie heißt die Hauptstadt der Türkei?|Ankara
+Wie heißt die Hauptstadt von Island?|Reykjavik|Reykjavík
+Wie heißt die Hauptstadt von Nigeria?|Abuja
+Wie heißt die Hauptstadt von Vietnam?|Hanoi
+Wie heißt die Hauptstadt von Kenia?|Nairobi
+Wie heißt die Hauptstadt von Argentinien?|Buenos Aires
+Wie heißt die Hauptstadt von Sachsen-Anhalt?|Magdeburg
+Wie heißt die Hauptstadt von Rheinland-Pfalz?|Mainz
+Wie heißt die Hauptstadt von Niedersachsen?|Hannover
+In welchem Bundesland liegt die Stadt Dresden?|Sachsen
+Welcher Fluss fließt durch Wien?|Donau
+Welcher ist der längste Fluss Afrikas?|Nil
+Welches ist das flächenmäßig kleinste Land der Welt?|Vatikanstadt|Vatikan
+Welcher See ist der größte, der komplett in Deutschland liegt?|Müritz
+In welchem Land liegt die Stadt Timbuktu?|Mali
+Welche Meerenge trennt Europa und Afrika im Westen?|Straße von Gibraltar|Gibraltar
+Wie heißt der höchste Berg Afrikas?|Kilimandscharo
+Welche Wüste ist die größte Heißwüste der Erde?|Sahara
+In welchem Land liegt Machu Picchu?|Peru
+Welcher Fluss ist der längste Europas?|Wolga
+Welches Land hat durch seine Überseegebiete die meisten Zeitzonen?|Frankreich
+In welchem Jahr betraten Menschen zum ersten Mal den Mond?|1969
+Welcher römische Kaiser ließ Rom im Jahr 64 n. Chr. angeblich brennen?|Nero
+Wie heißt die Eule von Harry Potter?|Hedwig
+Wer schrieb „Der Herr der Ringe“?|Tolkien|J. R. R. Tolkien
+Aus welchem Land stammt die Paella?|Spanien
+Aus welchem Land stammt der Kaffee ursprünglich?|Äthiopien
+Welches Gewürz gilt als das teuerste der Welt?|Safran
+Wie heißt die Währung der Schweiz?|Franken|Schweizer Franken
+Wie heißt die Währung Großbritanniens?|Pfund|Pfund Sterling
+Wie heißt die Währung Polens?|Zloty
+Wie nennt man ein Wort, das vorwärts und rückwärts gleich gelesen wird?|Palindrom
+Wie heißt die Hauptstadt der Mongolei?|Ulaanbaatar|Ulan Bator
+Wie heißt die Hauptstadt von Kasachstan?|Astana|Nur-Sultan
+In welchem Land liegt die Stadt Marrakesch?|Marokko
+Welcher US-Bundesstaat hat die meisten Einwohner?|Kalifornien
+Welche Insel ist die größte der Erde, die kein Kontinent ist?|Grönland
+Wie heißt die Hauptstadt von Peru?|Lima
+Wie heißt die Hauptstadt von Pakistan?|Islamabad
+Wie heißt die Hauptstadt von Kolumbien?|Bogotá|Bogota
+Welches Meer liegt zwischen Italien und Kroatien?|Adria|Adriatisches Meer
+Wie heißt der höchste Berg Südamerikas?|Aconcagua
+Welcher Fluss hat das größte Einzugsgebiet der Erde?|Amazonas
+Wie heißt die Hauptstadt von Tschechien?|Prag
+Wie heißt die Hauptstadt von Rumänien?|Bukarest
+Wie heißt die Hauptstadt von Ungarn?|Budapest
+In welchem Land liegt der Berg Uluru?|Australien
+Wie heißt die Hauptstadt von Thüringen?|Erfurt
+Wie heißt die Hauptstadt von Mecklenburg-Vorpommern?|Schwerin
+Wie heißt die Hauptstadt des Saarlandes?|Saarbrücken
+Wie heißt die größte Insel Deutschlands?|Rügen
+Welches Land Afrikas ist flächenmäßig das größte?|Algerien
+Wie heißt die Währung Schwedens?|Krone|Schwedische Krone
+Wie heißt die Währung der Türkei?|Lira|Türkische Lira
+`,
+  "Wissenschaft": `
+Wie viele Chromosomen hat der Mensch normalerweise?|46|sechsundvierzig
+Welches ist das häufigste Element im Universum?|Wasserstoff
+Welches Gas macht den größten Teil der Erdatmosphäre aus?|Stickstoff
+Wie nennt man den direkten Übergang von gasförmig zu fest?|Resublimation|Desublimation
+Welches Organ produziert Insulin?|Bauchspeicheldrüse|Pankreas
+Wie heißt der kleinste Knochen im menschlichen Körper?|Steigbügel
+Wie lautet das chemische Symbol für Natrium?|Na
+Wie lautet das chemische Symbol für Eisen?|Fe
+Wie lautet das chemische Symbol für Silber?|Ag
+Wie viele Planeten hat unser Sonnensystem?|8|acht
+Wie heißt der größte Mond des Saturn?|Titan
+Wie heißt der nächste Stern nach der Sonne?|Proxima Centauri
+Wer entwickelte die Relativitätstheorie?|Einstein|Albert Einstein
+Wer entdeckte das Penicillin?|Fleming|Alexander Fleming
+Wie heißt die Einheit der elektrischen Spannung?|Volt
+Wie heißt die Einheit der Kraft?|Newton
+Wie heißt die Einheit der Frequenz?|Hertz
+Wie viele Herzkammern hat das menschliche Herz?|4|vier
+Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?|Vitamin D|D
+Wie heißt die normale Zellteilung, bei der zwei identische Tochterzellen entstehen?|Mitose
+Welches Element hat die Ordnungszahl 6?|Kohlenstoff
+Welches ist das härteste natürliche Material?|Diamant
+Wie nennt man Tiere, die Pflanzen und Fleisch fressen?|Allesfresser|Omnivoren
+Wie nennt man ein Blutgefäß, das Blut vom Herzen wegführt?|Arterie|Schlagader
+Wie nennt man die Lehre von den Pilzen?|Mykologie
+Wie viele Milchzähne hat ein Kind normalerweise?|20|zwanzig
+Wie viele Herzen hat ein Oktopus?|3|drei
+Welches Landtier hat die längste Tragzeit?|Elefant
+Welches ist das größte Tier der Welt?|Blauwal
+Wie nennt man ein junges Känguru?|Joey
+Welche Frucht ist die Hauptzutat von Guacamole?|Avocado
+Wer gründete Microsoft zusammen mit Paul Allen?|Bill Gates|Gates
+Wer war neben Steve Jobs und Steve Wozniak dritter Apple-Gründer?|Ronald Wayne|Wayne
+Wofür steht die Abkürzung WWW?|World Wide Web
+Welche Programmiersprache ist nach einer britischen Komikergruppe benannt?|Python
+Wofür steht die Abkürzung USB?|Universal Serial Bus
+Welches Organ filtert das Blut und bildet den Urin?|Niere|Nieren
+Welches ist das größte Organ des Menschen?|Haut
+Aus welchen beiden Elementen besteht Wasser?|Wasserstoff und Sauerstoff|Sauerstoff und Wasserstoff
+Wie nennt man den grünen Farbstoff der Pflanzen?|Chlorophyll
+Welchen pH-Wert hat neutrales Wasser?|7|sieben
+Wie viele Beine hat ein Insekt?|6|sechs
+Welcher ist der zweitgrößte Planet unseres Sonnensystems?|Saturn
+Wie heißt der Vorgang, bei dem Pflanzen Licht in Zucker umwandeln?|Fotosynthese|Photosynthese
+Welche Blutkörperchen transportieren Sauerstoff?|Rote Blutkörperchen|Erythrozyten
+Welches Metall ist das leichteste?|Lithium
+Wie nennt man die kleinste Einheit eines chemischen Elements?|Atom
+Wie heißt die Wissenschaft von den Sternen?|Astronomie
+Wie heißt die Einheit der Energie?|Joule
+Wer entwickelte das heliozentrische Weltbild?|Kopernikus|Nikolaus Kopernikus
+Welches Element hat das Symbol Hg?|Quecksilber
+In welchem Organ sitzen die Lungenbläschen (Alveolen)?|Lunge
+Wie nennt man die äußerste feste Schicht der Erde?|Erdkruste|Kruste
+`,
+  "Geschichte": `
+In welchem Jahr begann der Erste Weltkrieg?|1914
+In welchem Jahr endete der Zweite Weltkrieg in Europa?|1945
+Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?|Adenauer|Konrad Adenauer
+In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?|1949
+Wer war der erste Mensch im Weltall?|Juri Gagarin|Gagarin
+Welcher Feldherr krönte sich 1804 selbst zum Kaiser der Franzosen?|Napoleon|Napoleon Bonaparte
+Wie hieß die Schlacht von 1815, in der Napoleon endgültig besiegt wurde?|Waterloo
+In welchem Jahr begann die Französische Revolution?|1789
+Wer malte die Decke der Sixtinischen Kapelle?|Michelangelo
+Welches Land führte 1893 als erstes das nationale Frauenwahlrecht ein?|Neuseeland
+In welchem Jahr wurde der Euro als Bargeld eingeführt?|2002
+Wer erfand den Buchdruck mit beweglichen Lettern in Europa?|Gutenberg|Johannes Gutenberg
+In welchem Jahr sank die Titanic?|1912
+Wie hieß der Wikinger, der als erster Europäer Nordamerika erreicht haben soll?|Leif Eriksson|Leif Erikson
+Welcher Philosoph sagte „Ich denke, also bin ich“?|Descartes|René Descartes
+Wer war der erste Präsident der USA?|George Washington|Washington
+Wer war von 1998 bis 2005 Bundeskanzler?|Schröder|Gerhard Schröder
+Welches Volk erbaute Machu Picchu?|Inka|Inkas
+Welcher Pharao ist für sein goldenes Grab bekannt?|Tutanchamun|Tutenchamun
+In welchem Jahr wurde die Berliner Mauer gebaut?|1961
+Wer war der letzte deutsche Kaiser?|Wilhelm II.|Wilhelm II|Kaiser Wilhelm II.
+Wer gründete im 13. Jahrhundert das Mongolenreich?|Dschingis Khan|Genghis Khan
+Welche Stadt wurde 79 n. Chr. durch den Vesuv zerstört?|Pompeji|Pompei
+In welchem Jahr veröffentlichte Luther seine 95 Thesen?|1517
+Wie nennt man den Krieg von 1618 bis 1648?|Dreißigjähriger Krieg|30-jähriger Krieg
+Wer war die erste Frau im Weltall?|Walentina Tereschkowa|Tereschkowa
+Wer war britischer Premierminister im Zweiten Weltkrieg?|Churchill|Winston Churchill
+In welcher Stadt wurde 1914 der österreichische Thronfolger erschossen?|Sarajevo
+`,
+  "Film & Musik": `
+Wer komponierte die Oper „Die Zauberflöte“?|Mozart
+Wer schrieb „Die Verwandlung“?|Kafka|Franz Kafka
+Welcher Maler schnitt sich der Legende nach ein Stück seines Ohrs ab?|Van Gogh|Vincent van Gogh
+Wer malte „Die Sternennacht“?|Van Gogh|Vincent van Gogh
+Wer führte bei „Pulp Fiction“ Regie?|Tarantino|Quentin Tarantino
+Wer führte bei „Titanic“ von 1997 Regie?|James Cameron|Cameron
+Welche Band sang „Bohemian Rhapsody“?|Queen
+Wie heißt der Sänger der Band U2?|Bono
+In welcher Stadt spielt „Romeo und Julia“ hauptsächlich?|Verona
+Wie heißt die Hauptfigur der Zelda-Spiele, die nicht Zelda heißt?|Link
+Welches Studio entwickelte Minecraft ursprünglich?|Mojang
+Wer spielte Jack Dawson in „Titanic“?|Leonardo DiCaprio|DiCaprio
+Welcher Film gewann 2020 als erster nicht-englischsprachiger Film den Oscar als bester Film?|Parasite
+Wer sang „Thriller“?|Michael Jackson
+Wie heißt der Hauptdarsteller in „Fluch der Karibik“ (Figurenname)?|Jack Sparrow
+Wer wird als „Queen of Pop“ bezeichnet?|Madonna
+Welcher berühmte Komponist wurde im Laufe seines Lebens taub?|Beethoven|Ludwig van Beethoven
+Wie heißt das Pink-Floyd-Album mit dem Prisma auf dem Cover?|The Dark Side of the Moon|Dark Side of the Moon
+Wer komponierte die Musik zu „Star Wars“?|John Williams|Williams
+Aus welcher Stadt stammen die Beatles?|Liverpool
+Welche Band veröffentlichte „Smells Like Teen Spirit“?|Nirvana
+Wer führte bei „Inception“ Regie?|Christopher Nolan|Nolan
+Welcher Schauspieler spielt im Marvel-Universum Iron Man?|Robert Downey Jr.|Downey
+Wie heißt der Sänger von Coldplay?|Chris Martin
+Welches Studio produzierte „Findet Nemo“?|Pixar
+`,
+  "Sport": `
+Alle wie viele Jahre findet die Fußball-Weltmeisterschaft der Männer statt?|4|vier
+In welchem Land fand die Fußball-WM 2014 statt?|Brasilien
+Welches Land gewann die Fußball-WM 2010?|Spanien
+Welches Land hat die meisten Fußball-WM-Titel?|Brasilien
+Wie viele Punkte bringt ein Touchdown im American Football?|6|sechs
+Auf welchem Belag wird in Wimbledon gespielt?|Rasen
+Wie viele Löcher hat ein normaler Golfplatz?|18|achtzehn
+Wie viele Spieler hat ein Handballteam gleichzeitig auf dem Feld?|7|sieben
+In welcher Stadt fanden die Olympischen Sommerspiele 2012 statt?|London
+In welcher Stadt fanden die Olympischen Sommerspiele 2016 statt?|Rio de Janeiro|Rio
+In welchem Jahr wurde Deutschland zuletzt Fußball-Weltmeister der Männer?|2014
+Wie weit ist der Elfmeterpunkt vom Tor entfernt (in Metern)?|11|elf
+Wie viele Sätze muss man bei den Grand-Slam-Turnieren der Männer gewinnen?|3|drei
+Aus welchem Land stammt Judo?|Japan
+Welche Farbe hat das Trikot des Gesamtführenden bei der Tour de France?|Gelb
+Wie viele Felder hat ein Schachbrett?|64|vierundsechzig
+Welche Schachfigur zieht nur diagonal?|Läufer
+Welche Sportart wird mit einem Puck gespielt?|Eishockey
+Wie viele Minuten dauert ein reguläres Fußballspiel?|90|neunzig
+`,
+  "Sprache & Logik": `
+Wie lautet die Mehrzahl von „Kaktus“?|Kakteen
+Wie nennt man ein Wort mit gegensätzlicher Bedeutung?|Antonym|Gegenteil
+Wie nennt man ein Gedicht aus 14 Zeilen, wie es Shakespeare schrieb?|Sonett
+Wie lautet die nächste Zahl: 2, 4, 8, 16, …?|32
+Wie lautet die nächste Zahl: 1, 1, 2, 3, 5, 8, …?|13
+Wie lautet die nächste Zahl: 3, 6, 12, 24, …?|48
+Wie viele Kanten hat ein Würfel?|12|zwölf
+Wie viele Ecken hat ein Würfel?|8|acht
+Welche ist die kleinste Primzahl?|2|zwei
+Wie viele Minuten sind dreieinhalb Stunden?|210
+Wie nennt man eine Figur mit acht Ecken?|Achteck|Oktagon
+Wie viel ist die Quadratwurzel aus 144?|12|zwölf
+Wie viele Grad beträgt die Winkelsumme eines Dreiecks?|180
+Welches Wort passt nicht: Apfel, Birne, Karotte, Banane?|Karotte
+Wie viele Vokale hat das deutsche Alphabet (a, e, i, o, u)?|5|fünf
+`
+};
+
+const EST_RAW = {
+  "Geografie": `
+Wie hoch ist der Eiffelturm in Metern?|330|.15
+Wie viele Millionen Einwohner hat Berlin (gerundet)?|3.8|.15
+Wie lang ist der Rhein in Kilometern?|1230|.15
+Wie hoch ist die Zugspitze in Metern?|2962|.1
+Wie viele Länder sind in der EU?|27|.1
+Wie tief ist der Marianengraben in Metern?|10900|.15
+Wie lang ist der Äquator in Kilometern?|40075|.1
+Wie hoch ist der Mount Everest in Metern?|8849|.1
+Wie hoch ist die Freiheitsstatue samt Sockel in Metern?|93|.15
+Wie viele Milliarden Menschen leben auf der Erde?|8.1|.1
+Wie viele Millionen Einwohner hat Deutschland?|84|.08
+Wie lang ist die Donau in Kilometern?|2850|.1
+Wie hoch ist der Burj Khalifa in Metern?|828|.1
+Wie viele Staaten sind Mitglied der Vereinten Nationen?|193|.08
+Wie viele Kilometer beträgt die Luftlinie von Berlin nach München?|504|.1
+`,
+  "Wissenschaft": `
+Wie viele Knochen hat ein erwachsener Mensch?|206|.15
+Wie viele Minuten braucht das Sonnenlicht bis zur Erde?|8.3|.25
+Wie alt ist die Erde in Milliarden Jahren?|4.5|.2
+Wie viele Zähne hat ein Erwachsener?|32|.15
+Wie schnell ist Schall in Luft in Metern pro Sekunde?|343|.1
+Wie weit ist der Mond im Schnitt von der Erde entfernt (in Tausend Kilometern)?|384|.1
+Wie schnell ist ein Gepard maximal in Kilometern pro Stunde?|110|.15
+Wie heiß ist die Oberfläche der Sonne in Grad Celsius?|5500|.15
+Wie viele Liter Blut hat ein Erwachsener ungefähr?|5|.25
+Wie schwer kann ein Blauwal maximal werden (in Tonnen)?|150|.3
+`,
+  "Geschichte": `
+In welchem Jahr wurde die Magna Carta unterzeichnet?|1215|.01
+In welchem Jahr wurde das Brandenburger Tor fertiggestellt?|1791|.005
+In welchem Jahr kam das erste iPhone auf den Markt?|2007|.002
+Wie viele Jahre dauerte der Hundertjährige Krieg tatsächlich?|116|.1
+`,
+  "Film & Musik": `
+Wie viele Tasten hat ein Klavier?|88|.1
+Wie alt wurde Wolfgang Amadeus Mozart?|35|.1
+Wie viele Oscars gewann „Titanic“?|11|.1
+Wie lang ist „Der Herr der Ringe: Die Rückkehr des Königs“ in der Kinofassung in Minuten?|201|.1
+`,
+  "Sport": `
+Wie lang ist ein Fußballfeld in Metern, üblich bei Profispielen?|105|.1
+Wie lang ist ein Marathon in Metern?|42195|.02
+Wie hoch hängt der Korb beim Basketball in Metern?|3.05|.05
+Wie viele Zentimeter beträgt der Durchmesser eines Basketballkorbs?|45|.1
+`,
+  "Sprache & Logik": `
+Wie viele Sprachen werden auf der Welt ungefähr gesprochen?|7000|.15
+`
+};
+
+// Flaggen: [Ländercode, Name, Alternative]  (Bilder von flagcdn.com)
+const FLAGS = [
+  ["fr", "Frankreich"],
+  ["it", "Italien"],
+  ["es", "Spanien"],
+  ["pt", "Portugal"],
+  ["nl", "Niederlande"],
+  ["be", "Belgien"],
+  ["ch", "Schweiz"],
+  ["at", "Österreich"],
+  ["pl", "Polen"],
+  ["cz", "Tschechien", "Tschechische Republik"],
+  ["se", "Schweden"],
+  ["no", "Norwegen"],
+  ["fi", "Finnland"],
+  ["dk", "Dänemark"],
+  ["ie", "Irland"],
+  ["gr", "Griechenland"],
+  ["tr", "Türkei"],
+  ["ua", "Ukraine"],
+  ["hu", "Ungarn"],
+  ["ro", "Rumänien"],
+  ["jp", "Japan"],
+  ["kr", "Südkorea"],
+  ["cn", "China"],
+  ["in", "Indien"],
+  ["br", "Brasilien"],
+  ["ar", "Argentinien"],
+  ["mx", "Mexiko"],
+  ["ca", "Kanada"],
+  ["au", "Australien"],
+  ["nz", "Neuseeland"],
+  ["za", "Südafrika"],
+  ["eg", "Ägypten"],
+  ["ma", "Marokko"],
+  ["ng", "Nigeria"],
+  ["ke", "Kenia"],
+  ["cl", "Chile"],
+  ["co", "Kolumbien"],
+  ["pe", "Peru"],
+  ["il", "Israel"],
+  ["th", "Thailand"],
+  ["vn", "Vietnam"],
+  ["id", "Indonesien"],
+  ["sa", "Saudi-Arabien"],
+  ["is", "Island"],
+  ["hr", "Kroatien"],
+  ["rs", "Serbien"],
+  ["bg", "Bulgarien"]
+];
+
+// Tiere: [Emoji, Name, Alternative]
+const ANIMALS = [
+  ["🦘", "Känguru"],
+  ["🦥", "Faultier"],
+  ["🦔", "Igel"],
+  ["🦒", "Giraffe"],
+  ["🦓", "Zebra"],
+  ["🦏", "Nashorn"],
+  ["🦛", "Nilpferd", "Flusspferd"],
+  ["🦩", "Flamingo"],
+  ["🦚", "Pfau"],
+  ["🦉", "Eule"],
+  ["🦅", "Adler"],
+  ["🐧", "Pinguin"],
+  ["🦈", "Hai"],
+  ["🐙", "Oktopus", "Krake"],
+  ["🦀", "Krabbe"],
+  ["🐢", "Schildkröte"],
+  ["🦎", "Eidechse"],
+  ["🐍", "Schlange"],
+  ["🦦", "Otter"],
+  ["🦫", "Biber"],
+  ["🐿️", "Eichhörnchen"],
+  ["🦇", "Fledermaus"],
+  ["🦌", "Hirsch"],
+  ["🐫", "Kamel", "Trampeltier"],
+  ["🐪", "Dromedar"],
+  ["🦙", "Lama"],
+  ["🦬", "Bison"],
+  ["🦭", "Robbe", "Seehund"],
+  ["🦞", "Hummer"],
+  ["🦂", "Skorpion"],
+  ["🦜", "Papagei"],
+  ["🦢", "Schwan"],
+  ["🦋", "Schmetterling"],
+  ["🐌", "Schnecke"],
+  ["🐝", "Biene"],
+  ["🦆", "Ente"],
+  ["🦃", "Truthahn", "Pute"],
+  ["🐗", "Wildschwein"],
+  ["🦡", "Dachs"],
+  ["🦨", "Stinktier"]
+];
+
+
+// ---------- ZUSÄTZLICHE FRAGEN (gleiches Format wie oben) ----------
+const MORE = {
+  "Natur & Tiere": `
+Wie nennt man ein junges Pferd?|Fohlen
+Wie nennt man ein junges Schwein?|Ferkel
+Wie nennt man ein junges Schaf?|Lamm
+Wie nennt man ein junges Reh?|Kitz
+Wie nennt man ein junges Huhn?|Küken
+Wie nennt man ein junges Wildschwein?|Frischling
+Welches Tier kann seinen Kopf fast um 270 Grad drehen?|Eule
+Welches Säugetier legt Eier?|Schnabeltier|Ameisenigel
+Wie nennt man Tiere, die nur Pflanzen fressen?|Pflanzenfresser|Herbivoren
+Wie nennt man Tiere, die nur Fleisch fressen?|Fleischfresser|Karnivoren
+Welcher flugunfähige Vogel lebt in Australien?|Emu
+Welches Insekt produziert Honig?|Biene|Honigbiene
+Wie heißt der größte Vogel der Welt?|Strauß
+Welches Tier baut Dämme?|Biber
+Welche Katze ist die größte der Welt?|Tiger
+Wie viele Arme hat ein Oktopus?|8|acht
+Wovon ernähren sich Pandas hauptsächlich?|Bambus
+Welches Tier ist das höchste der Welt?|Giraffe
+Was wird aus einer Raupe?|Schmetterling
+Welche Blume dreht sich nach der Sonne?|Sonnenblume
+Welcher Baum trägt Eicheln?|Eiche
+Wie heißt der höchste Baum der Welt?|Küstenmammutbaum|Mammutbaum|Redwood
+Wie nennt man eine Gruppe von Wölfen?|Rudel
+Wie nennt man eine Gruppe von Fischen?|Schwarm
+Wie heißt ein männliches Pferd?|Hengst
+Wie heißt ein weibliches Pferd?|Stute
+Welches Tier ist in Fabeln als „Meister Lampe“ bekannt?|Hase
+Welches Tier ist in Fabeln als „Meister Petz“ bekannt?|Bär|Braunbär
+Welches Landraubtier ist das größte?|Eisbär
+Welches ist das größte Reptil der Welt?|Salzwasserkrokodil|Leistenkrokodil
+Welches Tier hat einen Rüssel und große Stoßzähne?|Elefant`,
+  "Essen & Trinken": `
+Aus welchem Land stammt Kimchi?|Südkorea|Korea
+Welcher Käse wird klassisch auf einer Pizza Margherita verwendet?|Mozzarella
+Welcher Käse ist für seine großen Löcher bekannt?|Emmentaler
+Aus welchem Getreide wird Bier hauptsächlich gebraut?|Gerste
+Aus welcher Pflanze wird Tequila hergestellt?|Agave
+Welches Gewürz färbt Curry gelb?|Kurkuma
+In welcher Stadt soll die Currywurst erfunden worden sein?|Berlin
+Wie heißt der japanische Reiswein?|Sake
+Woraus wird Tofu hergestellt?|Sojabohnen|Soja
+Wie heißt das italienische Dessert mit Mascarpone und Kaffee?|Tiramisu
+Wie heißt die kalte spanische Tomatensuppe?|Gazpacho
+Welche Nuss steckt in Nutella?|Haselnuss|Haselnüsse
+Wie heißt das französische Hörnchen-Gebäck?|Croissant
+Welche Frucht ist botanisch eine Beere: Banane oder Erdbeere?|Banane
+Welche Zutat ist die Basis von Hummus?|Kichererbsen
+Aus welchem Land stammt der Käse Gouda?|Niederlande|Holland
+Wie heißt das Getränk aus fermentiertem Tee?|Kombucha
+Welches Land ist der größte Kaffeeproduzent der Welt?|Brasilien
+Welche Schokolade enthält keine Milch?|Zartbitter|Zartbitterschokolade|Dunkle Schokolade
+Aus welchem Land stammt die Pizza?|Italien
+Aus welcher Pflanze wird Zucker in Europa hauptsächlich gewonnen?|Zuckerrübe
+Aus welcher Frucht wird Wein hergestellt?|Trauben|Weintrauben
+Welches Gemüse bringt beim Schneiden zum Weinen?|Zwiebel
+Wie heißt das türkische Gericht aus Fleisch vom Drehspieß?|Döner|Döner Kebab`,
+  "Technik & Games": `
+Wie heißt die Prinzessin, die Mario retten muss?|Peach|Prinzessin Peach
+Welches Pokémon trägt die Nummer 25 im Pokédex?|Pikachu
+Wie heißt das russische Block-Puzzle-Spiel von 1984?|Tetris
+Welche Firma stellt die PlayStation her?|Sony
+Welche Firma stellt die Xbox her?|Microsoft
+Welche Firma stellt die Switch her?|Nintendo
+Wie heißt der Hauptgegner von Mario?|Bowser
+Welches Unternehmen gründeten Larry Page und Sergey Brin?|Google
+Wer gründete Facebook?|Mark Zuckerberg|Zuckerberg
+Wer gründete Amazon?|Jeff Bezos|Bezos
+Wofür steht die Abkürzung CPU?|Central Processing Unit|Prozessor
+Wofür steht PDF?|Portable Document Format
+Wie viele Bit hat ein Byte?|8|acht
+Wie heißt das Betriebssystem von Google für Smartphones?|Android
+Welche Farbe hat der Geist Blinky bei Pac-Man?|Rot
+Wie heißt das Battle-Royale-Spiel von Epic Games?|Fortnite
+Wofür steht die Abkürzung KI?|Künstliche Intelligenz
+Wie heißt die Suchmaschine von Microsoft?|Bing
+Wer erfand das World Wide Web?|Tim Berners-Lee|Berners-Lee
+Wofür steht die Abkürzung PC?|Personal Computer
+Wie heißt der blaue Igel von Sega?|Sonic
+Wie heißt der Klempner mit der roten Mütze von Nintendo?|Mario|Super Mario`,
+  "Comics & Märchen": `
+Wie heißt der kleine Gallier, der mit Obelix gegen die Römer kämpft?|Asterix
+Wie heißt der Hund von Asterix und Obelix?|Idefix
+Was braut der Druide Miraculix?|Zaubertrank
+Was trägt Obelix gerne auf dem Rücken?|Hinkelstein|Menhir
+Wie heißt der Cowboy, der schneller zieht als sein Schatten?|Lucky Luke
+Wie heißt das Pferd von Lucky Luke?|Jolly Jumper
+Wie heißt die Verbrecherbande, die Lucky Luke jagt?|Daltons|Die Daltons
+Wie heißt der dümmste Hund des Wilden Westens bei Lucky Luke?|Rantanplan
+Wie heißt das Pferd von Yakari?|Kleiner Donner
+Wie heißt der kleine Sioux-Junge, der mit Tieren sprechen kann?|Yakari
+Wie heißt der Junge, der im Dschungel bei Wölfen aufwächst?|Mogli|Mowgli
+Wie heißt der Bär im „Dschungelbuch“?|Balu
+Wie heißt der schwarze Panther im „Dschungelbuch“?|Baghira|Bagheera
+Wie heißt der Tiger im „Dschungelbuch“?|Shir Khan|Shere Khan
+Wie heißt die Schlange im „Dschungelbuch“?|Kaa
+Wie heißt der Kobold, der bei Meister Eder lebt?|Pumuckl
+Wie heißt die kleine Biene aus der Kinderserie?|Maja|Biene Maja
+Wie heißt der kleine Wikinger mit den klugen Ideen?|Wickie
+Wie heißt der Hund von Charlie Brown?|Snoopy
+Wie heißt die gelbe Familie aus Springfield?|Simpsons|Die Simpsons
+Wie heißt der Schwamm, der in einer Ananas unter dem Meer wohnt?|SpongeBob|SpongeBob Schwammkopf
+Wie heißt der rosa Seestern bei SpongeBob?|Patrick
+Wie heißt die Maus von Walt Disney?|Micky Maus|Micky
+Wie heißt der Enterich von Disney?|Donald Duck|Donald
+Welches Märchen handelt von einem Mädchen mit rotem Umhang?|Rotkäppchen
+Wie viele Zwerge leben bei Schneewittchen?|7|sieben
+Welche Märchenfigur verlor einen gläsernen Schuh?|Aschenputtel|Cinderella
+Wie heißen die Geschwister, die im Wald ein Knusperhäuschen finden?|Hänsel und Gretel
+In was verwandelt sich der Prinz, wenn man ihn nicht küsst?|Frosch
+Wer sammelte Märchen wie „Hänsel und Gretel“?|Brüder Grimm|Grimm
+Wie heißt der Hund von Micky Maus?|Pluto
+Wie heißt der junge Löwe in „Der König der Löwen“?|Simba
+Wie heißt die Roboterkatze mit der Zaubertasche aus Japan?|Doraemon
+Wie heißt der Held von „One Piece“ mit dem Strohhut?|Ruffy|Luffy
+Wie heißen die beiden Schwestern in „Die Eiskönigin“?|Elsa und Anna|Anna und Elsa`,
+  "Sprache & Logik": `
+Ergänze das Sprichwort: Wer anderen eine Grube gräbt, …|fällt selbst hinein|fällt selbst rein
+Ergänze das Sprichwort: Der Apfel fällt nicht weit vom …|Stamm
+Ergänze das Sprichwort: Morgenstund hat Gold im …|Mund
+Ergänze das Sprichwort: Ohne Fleiß kein …|Preis
+Ergänze das Sprichwort: Wer rastet, der …|rostet
+Ergänze das Sprichwort: Übung macht den …|Meister
+Ergänze das Sprichwort: Lügen haben kurze …|Beine
+Ergänze das Sprichwort: Der frühe Vogel fängt den …|Wurm
+Ergänze das Sprichwort: Wo gehobelt wird, da fallen …|Späne
+Ergänze das Sprichwort: Eine Schwalbe macht noch keinen …|Sommer
+Ergänze das Sprichwort: Reden ist Silber, Schweigen ist …|Gold
+Ergänze das Sprichwort: Man soll den Tag nicht vor dem … loben|Abend
+Ergänze das Sprichwort: Dem geschenkten Gaul schaut man nicht ins …|Maul
+Ergänze das Sprichwort: Liebe geht durch den …|Magen
+Ergänze das Sprichwort: Ein blindes Huhn findet auch mal ein …|Korn
+Ergänze das Sprichwort: Wer die Wahl hat, hat die …|Qual
+Ergänze das Sprichwort: Kleinvieh macht auch …|Mist
+Ergänze das Sprichwort: In der Kürze liegt die …|Würze
+Wie lautet die Mehrzahl von „Praktikum“?|Praktika
+Wie lautet die Mehrzahl von „Virus“?|Viren
+Wie lautet die Mehrzahl von „Museum“?|Museen
+Welche Wortart ist „schnell“?|Adjektiv|Eigenschaftswort
+Wie viele Fälle gibt es im Deutschen?|4|vier
+Wie heißt der Fall, der mit „wem?“ erfragt wird?|Dativ|3. Fall
+Wie heißt der Fall, der mit „wessen?“ erfragt wird?|Genitiv|2. Fall
+Wie viele Stück sind ein Dutzend?|12|zwölf
+Wie viel ist ein Gros?|144
+Welche Zahl steht für das römische L?|50|fünfzig
+Welche Zahl ist MCM in römischen Ziffern?|1900
+Wie viel ist 2 hoch 10?|1024
+Wie viele Primzahlen gibt es zwischen 1 und 10?|4|vier
+Rätsel: Was hat Zähne, kann aber nicht beißen?|Kamm
+Rätsel: Was wird nasser, je mehr es trocknet?|Handtuch
+Rätsel: Was kann man brechen, ohne es zu berühren?|Versprechen|Ein Versprechen
+Rätsel: Was hat einen Hals, aber keinen Kopf?|Flasche
+Rätsel: Was hat Hände, aber kann nicht klatschen?|Uhr
+Rätsel: Je mehr du davon nimmst, desto mehr lässt du zurück. Was ist es?|Schritte|Fußspuren|Spuren
+Rätsel: Was hat Tasten, aber kein Schloss?|Klavier|Tastatur
+Rätsel: Was gehört dir, wird aber meist von anderen benutzt?|Name|Dein Name`,
+  "Geografie": `
+Wie heißt die Hauptstadt von Chile?|Santiago|Santiago de Chile
+Wie heißt die Hauptstadt von Marokko?|Rabat
+Wie heißt die Hauptstadt von Ghana?|Accra
+Wie heißt die Hauptstadt von Äthiopien?|Addis Abeba
+Wie heißt die Hauptstadt des Iran?|Teheran
+Wie heißt die Hauptstadt des Irak?|Bagdad
+Wie heißt die Hauptstadt von Slowenien?|Ljubljana
+Wie heißt die Hauptstadt der Slowakei?|Bratislava
+Wie heißt die Hauptstadt von Litauen?|Vilnius
+Wie heißt die Hauptstadt von Lettland?|Riga
+Wie heißt die Hauptstadt von Estland?|Tallinn
+Welcher Fluss fließt durch Hamburg?|Elbe
+Welcher Fluss fließt durch Berlin?|Spree
+Welcher Fluss fließt durch Prag?|Moldau
+Welcher Fluss fließt durch Köln?|Rhein
+Auf welchem Kontinent liegt die Mongolei?|Asien
+Welches ist das flächenmäßig größte Bundesland Deutschlands?|Bayern
+Welches ist das flächenmäßig kleinste Bundesland Deutschlands?|Bremen
+Welches Land hat die längste Küste der Welt?|Kanada
+In welchem Land liegt der Kilimandscharo?|Tansania
+Welcher See liegt zwischen Kenia, Uganda und Tansania?|Victoriasee
+Wie heißt die Wüste im Süden Afrikas?|Kalahari
+Wie heißt der längste Fluss Asiens?|Jangtse|Yangtze`,
+  "Wissenschaft": `
+Wie lautet das chemische Symbol für Kupfer?|Cu
+Wie lautet das chemische Symbol für Blei?|Pb
+Wie lautet das chemische Symbol für Kalium?|K
+Welches Edelgas hat das Symbol Ne?|Neon
+Wie heißt der längste Knochen des Menschen?|Oberschenkelknochen|Femur
+Welches Organ ist die zentrale Entgiftungsdrüse des Körpers?|Leber
+Wie heißt die Schicht der Atmosphäre, die vor UV-Strahlung schützt?|Ozonschicht
+Welcher Planet ist für seine auffälligen Ringe bekannt?|Saturn
+Welcher Planet wird der Rote Planet genannt?|Mars
+Welcher Planet ist der heißeste im Sonnensystem?|Venus
+Wie heißt die Wissenschaft vom Wetter?|Meteorologie
+Wie nennt man den Übergang von flüssig zu gasförmig?|Verdampfen|Verdunsten
+Wie heißt die Einheit der Temperatur im internationalen System?|Kelvin
+Wer formulierte das Gravitationsgesetz?|Newton|Isaac Newton
+Wer entdeckte die Röntgenstrahlen?|Röntgen|Wilhelm Conrad Röntgen
+Wer erfand das Dynamit?|Nobel|Alfred Nobel
+Wie nennt man Wissenschaftler, die Gesteine erforschen?|Geologe|Geologen`,
+  "Geschichte": `
+Wer war der erste Kaiser des Römischen Reiches?|Augustus
+Wie hieß das Schiff, mit dem Charles Darwin reiste?|Beagle|HMS Beagle
+In welchem Jahr wurde Deutschland wiedervereinigt?|1990
+Wer war Königin von Großbritannien von 1952 bis 2022?|Elisabeth II.|Elizabeth II|Queen Elizabeth II.
+In welchem Jahr fand die Oktoberrevolution in Russland statt?|1917
+Welcher Gelehrte wurde für das heliozentrische Weltbild von der Kirche verfolgt?|Galileo Galilei|Galilei
+Welches antike Weltwunder in Ägypten ist noch erhalten?|Pyramiden|Cheops-Pyramide|Große Pyramide
+In welchem Jahr fanden die ersten modernen Olympischen Spiele statt?|1896
+Welche Seuche wütete im 14. Jahrhundert in Europa?|Pest|Schwarzer Tod
+Wer rief 1949 die Volksrepublik China aus?|Mao Zedong|Mao`,
+  "Film & Musik": `
+Wer spielte den Joker in „The Dark Knight“?|Heath Ledger|Ledger
+Wer sang „Rolling in the Deep“?|Adele
+Welche Band besteht unter anderem aus Mick Jagger und Keith Richards?|Rolling Stones|The Rolling Stones
+Welche Band sang „Dancing Queen“?|ABBA
+Welcher Sänger wird „King of Rock ’n’ Roll“ genannt?|Elvis Presley|Elvis
+Wie viele Saiten hat eine Violine?|4|vier
+Wer komponierte „Die vier Jahreszeiten“?|Vivaldi|Antonio Vivaldi
+Wer spielt Captain Jack Sparrow?|Johnny Depp|Depp
+Wer führte bei „Jurassic Park“ Regie?|Steven Spielberg|Spielberg
+Wie heißt die Hauptfigur in „Matrix“?|Neo
+Wie heißt der graue Zauberer in „Der Herr der Ringe“?|Gandalf`,
+  "Sport": `
+Wie viele Spieler hat ein Eishockeyteam gleichzeitig auf dem Eis, mit Torwart?|6|sechs
+Wer ist deutscher Fußball-Rekordmeister?|FC Bayern München|Bayern München|Bayern
+In welcher Sportart gibt es den „Slam Dunk“?|Basketball
+Welches Land richtete die Olympischen Spiele 2008 aus?|China
+Wie viele Punkte bringt ein Dreier im Basketball?|3|drei
+Welche Karte zeigt der Schiedsrichter bei einem Platzverweis?|Rote Karte|Rot
+Wie heißt das berühmteste Radrennen in Frankreich?|Tour de France
+In welchem Land wurde der moderne Fußball erfunden?|England
+Wie viele Spieler hat ein Rugby-Union-Team auf dem Feld?|15|fünfzehn
+Wie nennt man null Punkte beim Tennis?|Love`
+};
+
+// Wahr oder falsch:  Aussage|w  oder  Aussage|f
+const WF = {
+  "Natur & Tiere": `
+Ein Oktopus hat drei Herzen.|w
+Fledermäuse sind Vögel.|f
+Delfine sind Fische.|f
+Ein Strauß kann fliegen.|f
+Pinguine leben am Nordpol.|f
+Spinnen sind Insekten.|f
+Wale atmen durch Kiemen.|f
+Schnecken haben Zähne.|w
+Haie sind Säugetiere.|f
+Ein Schmetterling kann mit den Füßen schmecken.|w
+Goldfische haben ein Gedächtnis von nur drei Sekunden.|f`,
+  "Wissenschaft": `
+Die Sonne ist ein Planet.|f
+Licht ist schneller als Schall.|w
+Das Blut in unseren Venen ist blau.|f
+Wasser kocht auf einem hohen Berg bei niedrigerer Temperatur.|w
+Diamant besteht aus Kohlenstoff.|w
+Ein Blitz ist heißer als die Oberfläche der Sonne.|w
+Der Mond hat eine dichte Atmosphäre wie die Erde.|f`,
+  "Geografie": `
+Die Hauptstadt der Schweiz ist Zürich.|f
+Istanbul ist die Hauptstadt der Türkei.|f
+Der Nil mündet ins Rote Meer.|f
+Russland erstreckt sich über mehr als zehn Zeitzonen.|w
+Der Vatikan ist ein eigener Staat.|w
+Australien ist gleichzeitig ein Land und ein Kontinent.|w`,
+  "Geschichte": `
+Die Pyramiden von Gizeh wurden von den Römern gebaut.|f
+Die Titanic sank auf ihrer Jungfernfahrt.|w
+Die Berliner Mauer stand 28 Jahre lang.|w
+Kolumbus betrat 1492 das nordamerikanische Festland.|f`,
+  "Essen & Trinken": `
+Honig kann nach Jahrtausenden noch genießbar sein.|w
+Tomaten sind botanisch gesehen Früchte.|w
+Erdnüsse sind botanisch gesehen Nüsse.|f`,
+  "Technik & Games": `
+Das erste iPhone hatte eine Frontkamera.|f
+Die Programmiersprache Python ist nach der Schlange benannt.|f
+Ein Byte besteht aus 8 Bit.|w`,
+  "Sport": `
+Ein Fußballtor ist 7,32 Meter breit.|w
+Beim Tennis steht „Love“ für null Punkte.|w`,
+  "Film & Musik": `
+„Der Pate“ wurde von Quentin Tarantino gedreht.|f
+Beethoven komponierte „Die vier Jahreszeiten“.|f
+Die Mona Lisa hängt im Louvre.|w`
+};
+
+// Emoji-Rätsel: [Emojis, Kategorie, Frage, Antworten...]
+const EMOJI = [
+  ["🦁👑", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Der König der Löwen", "König der Löwen"],
+  ["👸❄️⛄", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Die Eiskönigin", "Frozen"],
+  ["🐠🔍", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Findet Nemo", "Nemo"],
+  ["🚢🧊💔", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Titanic"],
+  ["🕷️🧑", "Film & Musik", "Welche Filmfigur wird hier durch Emojis dargestellt?", "Spider-Man", "Spiderman"],
+  ["🦇🌃", "Film & Musik", "Welche Filmfigur wird hier durch Emojis dargestellt?", "Batman"],
+  ["🧙💍🌋", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Der Herr der Ringe", "Herr der Ringe"],
+  ["🦈🌊😱", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Der weiße Hai", "Weißer Hai", "Jaws"],
+  ["🐀👨‍🍳🍝", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Ratatouille"],
+  ["🎈🏠👴", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Oben", "Up"],
+  ["🤠🧸🚀", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Toy Story"],
+  ["🐼🥋", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Kung Fu Panda"],
+  ["👸🍎😴", "Comics & Märchen", "Welches Märchen wird hier durch Emojis dargestellt?", "Schneewittchen"],
+  ["🐺👵🔴", "Comics & Märchen", "Welches Märchen wird hier durch Emojis dargestellt?", "Rotkäppchen"],
+  ["👸🐸", "Comics & Märchen", "Welches Märchen wird hier durch Emojis dargestellt?", "Der Froschkönig", "Froschkönig"],
+  ["🧞🪔🐒", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Aladdin"],
+  ["🦖🌴🚙", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Jurassic Park", "Jurassic World"],
+  ["👽🚲🌙", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "E.T.", "ET"],
+  ["🧙⚡🦉", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Harry Potter"],
+  ["🚀⭐⚔️", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Star Wars"],
+  ["🏴‍☠️🦜🌊", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Fluch der Karibik", "Piraten der Karibik"],
+  ["🌧️☀️🌈", "Sprache & Logik", "Welches Wort wird hier durch Emojis dargestellt?", "Regenbogen"],
+  ["⚽🏆🌍", "Sport", "Welches Ereignis wird hier durch Emojis dargestellt?", "Fußball-WM", "Weltmeisterschaft", "WM"],
+  ["🎅🎄🎁", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Weihnachten"],
+  ["🐰🥚🌷", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Ostern"],
+  ["🎃👻🍬", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Halloween"],
+  ["🧑‍🚀🌕🇺🇸", "Geschichte", "Welches Ereignis wird hier durch Emojis dargestellt?", "Mondlandung", "Apollo 11"],
+  ["🐝🍯🌸", "Natur & Tiere", "Welches Tier und welches Produkt gehören zu diesen Emojis? (Das Tier genügt)", "Biene"],
+  ["☕🥐🗼", "Geografie", "Welche Stadt wird hier durch Emojis dargestellt?", "Paris"],
+  ["🍕🍝🏛️", "Geografie", "Welches Land wird hier durch Emojis dargestellt?", "Italien"]
+];
+
+const BASE = [];
+for (const [cat, txt] of [...Object.entries(RAW), ...Object.entries(MORE)]) {
+  for (const l of txt.trim().split("\n")) {
+    const [q, ...a] = l.split("|");
+    if (q && a.length) BASE.push({ cat, q: q.trim(), a: a.map((x) => x.trim()), type: "text" });
+  }
+}
+for (const [cat, txt] of Object.entries(EST_RAW)) {
+  for (const l of txt.trim().split("\n")) {
+    const [q, a, t] = l.split("|");
+    BASE.push({ cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t });
+  }
+}
+for (const [cat, txt] of Object.entries(WF)) {
+  for (const l of txt.trim().split("\n")) {
+    const [s, v] = l.split("|");
+    BASE.push({ cat, q: "Wahr oder falsch: " + s.trim(), a: v.trim() === "w" ? ["Wahr", "Richtig", "Stimmt", "Ja"] : ["Falsch", "Nein", "Stimmt nicht", "Unwahr"], type: "text" });
+  }
+}
+for (const [img, cat, q, ...a] of EMOJI) BASE.push({ cat, q, img, a, type: "text" });
+for (const [code, ...a] of FLAGS) {
+  BASE.push({ cat: "Geografie", q: "Zu welchem Land gehört diese Flagge?", img: `https://flagcdn.com/w320/${code}.png`, a, type: "text" });
+}
+for (const [emoji, ...a] of ANIMALS) {
+  BASE.push({ cat: "Wissenschaft", q: "Welches Tier ist das?", img: emoji, a, type: "text" });
+}
+
+function buildStaticPool(cat) {
+  const list = BASE.filter((x) => !cat || cat === "Mix" || x.cat === cat);
+  return shuf(list.length ? list : BASE);
+}
+
+const WORDS = ["Schmetterling", "Kartoffel", "Fahrrad", "Regenbogen", "Bibliothek", "Krokodil", "Computer", "Schokolade", "Wasserfall", "Fußball", "Känguru", "Sonnenschein", "Elefant", "Kühlschrank", "Abenteuer", "Gitarre", "Zauberer", "Pinguin", "Feuerwehr", "Marmelade", "Rhythmus", "Chrysantheme", "Entschuldigung", "Quarantäne", "Schlittschuh", "Eichhörnchen", "Verantwortung", "Sehenswürdigkeit"];
+
+// Rechen- und Buchstabieraufgaben (unendlich viele)
+function gen0() {
+  const w = pick(WORDS);
+  if (Math.random() < 0.5) {
+    const a = rnd(12, 29), b = rnd(6, 19), c = rnd(3, 12), p = pick([5, 15, 35, 45, 60, 75]), n = rnd(2, 9) * 40;
+    const x = rnd(300, 950), y = rnd(300, 950), z = rnd(50, 299);
+    const t = pick([
+      [`${a} × ${b}`, a * b],
+      [`${x} + ${y} − ${z}`, x + y - z],
+      [`${p}% von ${n}`, (n * p) / 100],
+      [`(${a} + ${b}) × ${c}`, (a + b) * c],
+      [`${a}² (also ${a} mal ${a})`, a * a],
+      [`${a * b * c} ÷ ${c}`, a * b]
+    ]);
+    return { cat: "Sprache & Logik", q: "Rechne: " + t[0], a: [String(t[1])], type: "num", tol: 0 };
+  }
+  const k = Math.random();
+  if (k < 0.4) return { cat: "Sprache & Logik", q: `Buchstabiere rückwärts: ${w}`, a: [w.split("").reverse().join("")], type: "exact" };
+  if (k < 0.7) return { cat: "Sprache & Logik", q: `Wie viele Buchstaben hat das Wort „${w}“?`, a: [String(w.length)], type: "num", tol: 0 };
+  const i = rnd(1, Math.min(5, w.length));
+  return { cat: "Sprache & Logik", q: `Welcher ist der ${i}. Buchstabe von „${w}“?`, a: [w[i - 1].toUpperCase()], type: "exact" };
+}
+
+function anagram() {
+  const w = pick(WORDS.filter((x) => x.length <= 9));
+  let s = w;
+  for (let i = 0; i < 20 && s === w; i++) s = shuf(w.split("")).join("");
+  return { cat: "Sprache & Logik", q: `Welches Wort steckt dahinter? ${s.toUpperCase()}`, a: [w], type: "exact" };
+}
+
+function seq() {
+  const t = rnd(0, 3);
+  let s, next;
+  if (t === 0) { const a = rnd(2, 20), d = rnd(3, 9); s = [0, 1, 2, 3, 4].map((i) => a + d * i); next = a + d * 5; }
+  else if (t === 1) { const a = rnd(1, 4), r = pick([2, 3]); s = [0, 1, 2, 3, 4].map((i) => a * r ** i); next = a * r ** 5; }
+  else if (t === 2) { const a = rnd(1, 5); s = [1, 2, 3, 4, 5].map((i) => (i + a) ** 2); next = (6 + a) ** 2; }
+  else { let v = rnd(1, 10); const inc = rnd(1, 3); s = []; for (let i = 0; i < 5; i++) { s.push(v); v += inc + i; } next = v; }
+  return { cat: "Sprache & Logik", q: `Wie lautet die nächste Zahl? ${s.join(", ")}, …`, a: [String(next)], type: "num", tol: 0 };
+}
+
+function gen() {
+  const x = Math.random();
+  if (x < 0.25) return anagram();
+  if (x < 0.45) return seq();
+  return gen0();
+}
+
+module.exports = { BASE, buildStaticPool, gen };
