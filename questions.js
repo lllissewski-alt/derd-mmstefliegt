@@ -325,46 +325,13 @@ const FLAGS = [
 
 // Tiere: [Emoji, Name, Alternative]
 const ANIMALS = [
-  ["🦘", "Känguru"],
-  ["🦥", "Faultier"],
-  ["🦔", "Igel"],
-  ["🦒", "Giraffe"],
-  ["🦓", "Zebra"],
-  ["🦏", "Nashorn"],
-  ["🦛", "Nilpferd", "Flusspferd"],
-  ["🦩", "Flamingo"],
-  ["🦚", "Pfau"],
-  ["🦉", "Eule"],
-  ["🦅", "Adler"],
-  ["🐧", "Pinguin"],
-  ["🦈", "Hai"],
-  ["🐙", "Oktopus", "Krake"],
-  ["🦀", "Krabbe"],
-  ["🐢", "Schildkröte"],
-  ["🦎", "Eidechse"],
-  ["🐍", "Schlange"],
-  ["🦦", "Otter"],
-  ["🦫", "Biber"],
-  ["🐿️", "Eichhörnchen"],
-  ["🦇", "Fledermaus"],
-  ["🦌", "Hirsch"],
-  ["🐫", "Kamel", "Trampeltier"],
-  ["🐪", "Dromedar"],
-  ["🦙", "Lama"],
-  ["🦬", "Bison"],
-  ["🦭", "Robbe", "Seehund"],
-  ["🦞", "Hummer"],
-  ["🦂", "Skorpion"],
-  ["🦜", "Papagei"],
-  ["🦢", "Schwan"],
-  ["🦋", "Schmetterling"],
-  ["🐌", "Schnecke"],
-  ["🐝", "Biene"],
-  ["🦆", "Ente"],
-  ["🦃", "Truthahn", "Pute"],
-  ["🐗", "Wildschwein"],
-  ["🦡", "Dachs"],
-  ["🦨", "Stinktier"]
+  ["🦘", "Känguru"], ["🦥", "Faultier"], ["🦔", "Igel"], ["🦏", "Nashorn"], ["🦛", "Nilpferd", "Flusspferd"], ["🦩", "Flamingo"],
+  ["🦦", "Otter"], ["🦫", "Biber"], ["🦙", "Lama"], ["🦬", "Bison", "Wisent"], ["🦭", "Robbe", "Seehund"], ["🦨", "Stinktier"],
+  ["🦡", "Dachs"], ["🦤", "Dodo"], ["🦣", "Mammut"], ["🦧", "Orang-Utan", "Orang Utan"], ["🐃", "Wasserbüffel"],
+  ["🦑", "Tintenfisch", "Kalmar"], ["🪼", "Qualle"], ["🐡", "Kugelfisch", "Igelfisch"], ["🦕", "Langhalssaurier", "Sauropode", "Brachiosaurus"],
+  ["🐊", "Krokodil"], ["🐏", "Widder", "Schaf"], ["🪲", "Käfer"], ["🦗", "Grille"], ["🪱", "Wurm", "Regenwurm"], ["🐫", "Kamel", "Trampeltier"],
+  ["🐪", "Dromedar"], ["🦂", "Skorpion"], ["🦞", "Hummer"], ["🦐", "Garnele", "Shrimp"], ["🐿️", "Streifenhörnchen", "Eichhörnchen"],
+  ["🦃", "Truthahn", "Pute"], ["🪿", "Gans"], ["🦚", "Pfau"], ["🐗", "Wildschwein"], ["🦎", "Eidechse"], ["🐙", "Oktopus", "Krake"]
 ];
 
 
@@ -665,7 +632,7 @@ const EMOJI = [
   ["🦇🌃", "Film & Musik", "Welche Filmfigur wird hier durch Emojis dargestellt?", "Batman"],
   ["🧙💍🌋", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Der Herr der Ringe", "Herr der Ringe"],
   ["🦈🌊😱", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Der weiße Hai", "Weißer Hai", "Jaws"],
-  ["🐀👨🍳🍝", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Ratatouille"],
+  ["🐀👨‍🍳🍝", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Ratatouille"],
   ["🎈🏠👴", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Oben", "Up"],
   ["🤠🧸🚀", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Toy Story"],
   ["🐼🥋", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "Kung Fu Panda"],
@@ -677,17 +644,157 @@ const EMOJI = [
   ["👽🚲🌙", "Film & Musik", "Welcher Film wird hier durch Emojis dargestellt?", "E.T.", "ET"],
   ["🧙⚡🦉", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Harry Potter"],
   ["🚀⭐⚔️", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Star Wars"],
-  ["🏴☠️🦜🌊", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Fluch der Karibik", "Piraten der Karibik"],
+  ["🏴‍☠️🦜🌊", "Film & Musik", "Welche Filmreihe wird hier durch Emojis dargestellt?", "Fluch der Karibik", "Piraten der Karibik"],
   ["🌧️☀️🌈", "Sprache & Logik", "Welches Wort wird hier durch Emojis dargestellt?", "Regenbogen"],
   ["⚽🏆🌍", "Sport", "Welches Ereignis wird hier durch Emojis dargestellt?", "Fußball-WM", "Weltmeisterschaft", "WM"],
   ["🎅🎄🎁", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Weihnachten"],
   ["🐰🥚🌷", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Ostern"],
   ["🎃👻🍬", "Sprache & Logik", "Welches Fest wird hier durch Emojis dargestellt?", "Halloween"],
-  ["🧑🚀🌕🇺🇸", "Geschichte", "Welches Ereignis wird hier durch Emojis dargestellt?", "Mondlandung", "Apollo 11"],
+  ["🧑‍🚀🌕🇺🇸", "Geschichte", "Welches Ereignis wird hier durch Emojis dargestellt?", "Mondlandung", "Apollo 11"],
   ["🐝🍯🌸", "Natur & Tiere", "Welches Tier und welches Produkt gehören zu diesen Emojis? (Das Tier genügt)", "Biene"],
   ["☕🥐🗼", "Geografie", "Welche Stadt wird hier durch Emojis dargestellt?", "Paris"],
   ["🍕🍝🏛️", "Geografie", "Welches Land wird hier durch Emojis dargestellt?", "Italien"]
 ];
+
+// ---------- ETWAS SCHWERERE FRAGEN (werden häufiger gestellt) ----------
+const HARD2 = {
+  "Geografie": `
+Welcher Staat hat die Hauptstadt Ouagadougou?|Burkina Faso
+Wie heißt die Hauptstadt von Bhutan?|Thimphu
+Wie heißt die Hauptstadt von Usbekistan?|Taschkent
+Wie heißt die Hauptstadt von Madagaskar?|Antananarivo
+Wie heißt die Hauptstadt von Kamerun?|Jaunde|Yaoundé
+Wie heißt die offizielle Hauptstadt von Tansania?|Dodoma
+Wie heißt die Hauptstadt von Aserbaidschan?|Baku
+Wie heißt die Hauptstadt von Georgien?|Tiflis
+Wie heißt die Hauptstadt von Armenien?|Eriwan
+Welches Land besitzt die meisten Inseln der Welt?|Schweden
+Welcher Fluss bildet einen Teil der Grenze zwischen Deutschland und Polen?|Oder
+Welcher See ist der tiefste der Welt?|Baikalsee|Baikal
+Wie heißt die Meerenge zwischen Asien und Nordamerika?|Beringstraße
+Welches Gebirge trennt Frankreich und Spanien?|Pyrenäen
+Wie heißt die größte Stadt der Schweiz?|Zürich
+Welche Stadt liegt auf zwei Kontinenten?|Istanbul
+Wie heißt die zweitgrößte Stadt Deutschlands?|Hamburg
+Wie viele Länder grenzen direkt an Deutschland?|9|neun
+Welcher Zwergstaat liegt komplett in Italien und ist nicht der Vatikan?|San Marino
+Welcher Fluss mündet bei Duisburg in den Rhein?|Ruhr
+Welcher Inselstaat liegt vor der Südspitze Indiens?|Sri Lanka
+In welchem Land liegt die Felsenstadt Petra?|Jordanien
+In welchem Land liegt die Tempelanlage Angkor Wat?|Kambodscha
+Welcher Fluss fließt durch Lissabon?|Tejo|Tajo`,
+  "Wissenschaft": `
+Wie heißt das negativ geladene Teilchen im Atom?|Elektron
+Welches Zellorganell gilt als Kraftwerk der Zelle?|Mitochondrium|Mitochondrien
+Welches Hormon senkt den Blutzucker?|Insulin
+Welches Gas ist an der Rostbildung beteiligt?|Sauerstoff
+Wie viele Elemente kennt das Periodensystem?|118
+Welches Element hat die Ordnungszahl 79?|Gold
+Welches Element hat die Ordnungszahl 26?|Eisen
+Welches ist das häufigste Metall in der Erdkruste?|Aluminium
+Wie heißt die Galaxie, in der unser Sonnensystem liegt?|Milchstraße
+Wie heißt die nächste große Nachbargalaxie der Milchstraße?|Andromeda|Andromedagalaxie
+Wie heißt der größte Mond des Jupiter?|Ganymed
+Welcher Planet rotiert praktisch „auf der Seite“?|Uranus
+Wer entdeckte die Vererbungsregeln an Erbsenpflanzen?|Gregor Mendel|Mendel
+Wer entwickelte die Evolutionstheorie durch natürliche Auslese?|Charles Darwin|Darwin
+Wer entdeckte zusammen mit ihrem Mann das Radium?|Marie Curie|Curie
+Welches Element hat das Symbol W?|Wolfram
+Welches Element hat das Symbol Sn?|Zinn
+Wie nennt man das Verhältnis von Umfang zu Durchmesser eines Kreises?|Pi|Kreiszahl
+Wie heißt der sonnennächste Punkt der Erdbahn?|Perihel
+Welches Organell macht in Pflanzenzellen die Fotosynthese?|Chloroplast|Chloroplasten
+Wie nennt man den Abbau von Zucker ohne Sauerstoff?|Gärung|Fermentation
+Welche Kraft hält die Planeten auf ihren Bahnen um die Sonne?|Gravitation|Schwerkraft`,
+  "Geschichte": `
+Wie hieß die römische Göttin der Liebe?|Venus
+Wer war der erste Bundespräsident der Bundesrepublik Deutschland?|Theodor Heuss|Heuss
+Wie hieß der Vertrag, der 1919 den Ersten Weltkrieg beendete?|Versailler Vertrag|Vertrag von Versailles
+In welchem Jahr wurde das Deutsche Kaiserreich gegründet?|1871
+Wer wurde 1871 erster Reichskanzler?|Bismarck|Otto von Bismarck
+Welches Reich eroberte Hernán Cortés?|Aztekenreich|Azteken
+Wer eroberte das Inkareich?|Francisco Pizarro|Pizarro
+Wer umsegelte 1488 als erster Europäer das Kap der Guten Hoffnung?|Bartolomeu Dias|Dias
+Wer war der erste Mensch auf dem Mond?|Neil Armstrong|Armstrong
+Wie hieß der erste künstliche Erdsatellit?|Sputnik|Sputnik 1
+In welchem Jahr eroberten die Osmanen Konstantinopel?|1453
+Wie hieß die Schlacht von 1066 in England?|Schlacht bei Hastings|Hastings
+Wer wurde im Jahr 800 zum Kaiser gekrönt?|Karl der Große
+Wie hieß die letzte ägyptische Pharaonin aus dem Haus der Ptolemäer?|Kleopatra|Cleopatra
+Welche japanische Stadt wurde 1945 zuerst von einer Atombombe getroffen?|Hiroshima
+Wer war der letzte Zar von Russland?|Nikolaus II.|Nikolaus II|Zar Nikolaus II.
+Welcher König ließ im 17. Jahrhundert Schloss Versailles ausbauen?|Ludwig XIV.|Ludwig XIV|Sonnenkönig
+Welche Stadt war die Hauptstadt des Byzantinischen Reiches?|Konstantinopel
+Wer veröffentlichte 1517 die 95 Thesen?|Martin Luther|Luther`,
+  "Film & Musik": `
+Wer führte bei „Der Pate“ Regie?|Francis Ford Coppola|Coppola
+Wer komponierte den „Bolero“?|Maurice Ravel|Ravel
+Wer komponierte das Ballett „Der Nussknacker“?|Tschaikowsky|Pjotr Iljitsch Tschaikowsky
+Wer komponierte „Die Moldau“?|Smetana|Bedřich Smetana
+In welcher Oper von Bizet kommt die Habanera vor?|Carmen
+Wer sang „Space Oddity“?|David Bowie|Bowie
+Welche Band hatte den Hit „Wonderwall“?|Oasis
+Welche Band spielte „Stairway to Heaven“?|Led Zeppelin
+Wer führte bei „Schindlers Liste“ Regie?|Steven Spielberg|Spielberg
+Wer spielte die Titelrolle in „Forrest Gump“?|Tom Hanks|Hanks
+Wer führte bei „Das Boot“ Regie?|Wolfgang Petersen|Petersen
+Wer führte bei „Pans Labyrinth“ Regie?|Guillermo del Toro|del Toro
+Welche Band spielte „Smoke on the Water“?|Deep Purple
+Wie heißt das Musical mit den singenden Katzen?|Cats
+Wer komponierte „Das Phantom der Oper“?|Andrew Lloyd Webber|Lloyd Webber
+Wer schrieb „Der kleine Prinz“?|Antoine de Saint-Exupéry|Saint-Exupéry
+Wer schrieb „Die Blechtrommel“?|Günter Grass|Grass
+Wer malte „Das Mädchen mit dem Perlenohrring“?|Vermeer|Jan Vermeer
+Wer malte „Der Schrei“?|Edvard Munch|Munch
+Wer malte die zerfließenden Uhren in „Die Beständigkeit der Erinnerung“?|Salvador Dalí|Dalí|Dali`,
+  "Sport": `
+Wer hält den Weltrekord über 100 Meter der Männer mit 9,58 Sekunden?|Usain Bolt|Bolt
+Wie viele Grand-Slam-Turniere gibt es pro Jahr?|4|vier
+Welcher Fußballverein trägt den Beinamen „Die Alte Dame“?|Juventus Turin|Juventus
+Wie oft wurde Deutschland Fußball-Weltmeister der Männer?|4|vier
+Wie heißt die Hochsprungtechnik, bei der man rückwärts über die Latte springt?|Fosbury-Flop|Fosbury Flop
+Wie heißt das Heimstadion von Real Madrid?|Santiago Bernabéu|Bernabéu
+In welcher Stadt fanden die Olympischen Sommerspiele 2024 statt?|Paris
+Wie viele Spieler stehen beim Volleyball pro Team auf dem Feld?|6|sechs
+Wie heißt der Nationen-Wettbewerb im Männer-Tennis?|Davis Cup`,
+  "Technik & Games": `
+Wie heißt die 2014 vorgestellte Programmiersprache von Apple?|Swift
+Wer erfand den Dieselmotor?|Rudolf Diesel|Diesel
+Wer meldete 1886 das Patent für das Automobil mit Verbrennungsmotor an?|Carl Benz|Benz
+Wofür steht HTML?|HyperText Markup Language
+Wofür steht RAM?|Random Access Memory|Arbeitsspeicher
+Wie heißt die Heldin der „Tomb Raider“-Spiele?|Lara Croft
+Wie heißt die Hauptfigur der „The Witcher“-Reihe?|Geralt|Geralt von Riva
+Wie heißt die Ingame-Währung in Fortnite?|V-Bucks
+Wer gilt als Erfinder des Telefons?|Alexander Graham Bell|Bell`,
+  "Essen & Trinken": `
+Aus welchem Land stammt das Gericht Pad Thai?|Thailand
+Aus welchem Land stammt die Sachertorte?|Österreich
+Aus welchem Land stammt Feta?|Griechenland
+Wie heißt das cremig gekochte italienische Reisgericht?|Risotto
+Aus welcher Pflanze wird Vanille gewonnen?|Orchidee|Vanilleorchidee
+Woraus wird Marzipan hauptsächlich gemacht?|Mandeln|Mandel`,
+  "Natur & Tiere": `
+Wie heißt das größte Nagetier der Welt, das im Amazonasgebiet lebt?|Capybara|Wasserschwein
+Wie heißt das Beuteltier aus Tasmanien mit dem lauten Kreischen?|Tasmanischer Teufel|Beutelteufel
+Wie heißt das Giraffen-Verwandte mit den gestreiften Beinen aus dem Kongo?|Okapi
+Wie heißt der südamerikanische Ameisenfresser mit dem langen Maul?|Großer Ameisenbär|Ameisenbär
+Welches Meeressäugetier gilt als Vorbild der Meerjungfrauen-Legende?|Seekuh|Manati|Dugong
+Welcher Wal hat einen langen spiralförmigen Stoßzahn und wird „Einhorn des Meeres“ genannt?|Narwal
+Wie heißt der größte Hirsch der Welt?|Elch
+Wie heißt der flugunfähige Nationalvogel Neuseelands?|Kiwi
+Wie heißt die größte Echse der Welt?|Komodowaran|Komodo-Waran
+Welches Meerestier gehört zu den Kopffüßern und hat zehn Arme?|Tintenfisch|Kalmar|Sepia
+Wie heißt das Tier aus den Anden mit besonders feiner Wolle, verwandt mit dem Lama?|Alpaka|Vikunja
+Welcher bunte Vogel Südamerikas hat einen riesigen Schnabel?|Tukan
+Wie heißt der kleine Wüstenfuchs mit den riesigen Ohren?|Fennek|Wüstenfuchs
+Welches Tier mit Panzer kann sich zu einer Kugel einrollen und lebt in Südamerika?|Gürteltier
+Welches australische Beuteltier produziert würfelförmigen Kot?|Wombat
+Welches australische Tier schläft bis zu 20 Stunden am Tag und frisst Eukalyptus?|Koala
+Welcher bunte Frosch Südamerikas gilt als eines der giftigsten Tiere?|Pfeilgiftfrosch|Giftfrosch
+Welche Schlange ist die schwerste der Welt?|Anakonda|Grüne Anakonda
+Wie heißt der nachtaktive, flugunfähige Papagei aus Neuseeland?|Kakapo`
+};
 
 const BASE = [];
 for (const [cat, txt] of [...Object.entries(RAW), ...Object.entries(MORE)]) {
@@ -700,6 +807,12 @@ for (const [cat, txt] of Object.entries(EST_RAW)) {
   for (const l of txt.trim().split("\n")) {
     const [q, a, t] = l.split("|");
     BASE.push({ cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t });
+  }
+}
+for (const [cat, txt] of Object.entries(HARD2)) {
+  for (const l of txt.trim().split("\n")) {
+    const [qq, ...a] = l.split("|");
+    if (qq && a.length) BASE.push({ cat, q: qq.trim(), a: a.map((x) => x.trim()), type: "text", lvl: 2 });
   }
 }
 for (const [cat, txt] of Object.entries(WF)) {
@@ -770,4 +883,29 @@ function gen() {
   return gen0();
 }
 
-module.exports = { BASE, buildStaticPool, gen };
+const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
+const KW = { text: 0.5, est: 0.12, wf: 0.1, img: 0.14, emoji: 0.07 };
+const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
+
+// Zufällige Frage: erst Thema, dann Fragetyp, dann Frage (schwerere Fragen kommen häufiger)
+function pickQuestion(cat, seen) {
+  const cats = [...new Set(BASE.map((x) => x.cat))];
+  const c = !cat || cat === "Mix" ? pick(cats) : cat;
+  const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
+  const by = {};
+  for (const x of BASE.filter((x) => x.cat === c && free(x))) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
+  const kinds = Object.keys(by).map((k) => [k, KW[k] || 0.1]);
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.25]); else if (Math.random() < 0.04) return gen();
+  if (!kinds.length) { const rest = BASE.filter(free); return rest.length ? pick(rest) : gen(); }
+  const k = wPick(kinds, (x) => x[1])[0];
+  return k === "gen" ? gen() : wPick(by[k], (x) => (x.lvl === 2 ? 3 : 1));
+}
+
+function pickEst(cat, seen) {
+  const all = BASE.filter((x) => x.type === "est");
+  const inCat = all.filter((x) => (!cat || cat === "Mix" || x.cat === cat) && !(seen && seen.has(x.q)));
+  const any = all.filter((x) => !(seen && seen.has(x.q)));
+  return pick(inCat.length ? inCat : any.length ? any : all);
+}
+
+module.exports = { BASE, buildStaticPool, gen, pickQuestion, pickEst };
