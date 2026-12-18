@@ -878,27 +878,28 @@ function seq() {
 
 function gen() {
   const x = Math.random();
-  if (x < 0.25) return anagram();
-  if (x < 0.45) return seq();
+  if (x < 0.3) return anagram();
+  if (x < 0.35) return seq();
   return gen0();
 }
 
 const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
-const KW = { text: 0.5, est: 0.12, wf: 0.1, img: 0.14, emoji: 0.07 };
+const KW = { text: 0.5, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.07 };
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
 // Zufällige Frage: erst Thema, dann Fragetyp, dann Frage (schwerere Fragen kommen häufiger)
-function pickQuestion(cat, seen) {
+const LW = (x, d) => x.lvl === 2 ? ({ leicht: 0.15, mittel: 3, schwer: 8 }[d] || 3) : ({ leicht: 1.5, mittel: 1, schwer: 0.25 }[d] || 1);
+function pickQuestion(cat, seen, diff) {
   const cats = [...new Set(BASE.map((x) => x.cat))];
   const c = !cat || cat === "Mix" ? pick(cats) : cat;
   const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
   const by = {};
   for (const x of BASE.filter((x) => x.cat === c && free(x))) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
   const kinds = Object.keys(by).map((k) => [k, KW[k] || 0.1]);
-  if (c === "Sprache & Logik") kinds.push(["gen", 0.25]); else if (Math.random() < 0.04) return gen();
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.15]); else if (Math.random() < 0.04) return gen();
   if (!kinds.length) { const rest = BASE.filter(free); return rest.length ? pick(rest) : gen(); }
   const k = wPick(kinds, (x) => x[1])[0];
-  return k === "gen" ? gen() : wPick(by[k], (x) => (x.lvl === 2 ? 3 : 1));
+  return k === "gen" ? gen() : wPick(by[k], (x) => LW(x, diff));
 }
 
 function pickEst(cat, seen) {
