@@ -796,37 +796,52 @@ Welche Schlange ist die schwerste der Welt?|Anakonda|Grüne Anakonda
 Wie heißt der nachtaktive, flugunfähige Papagei aus Neuseeland?|Kakapo`
 };
 
+const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const BASE = [];
-for (const [cat, txt] of [...Object.entries(RAW), ...Object.entries(MORE)]) {
+// Schwierigkeit: 1 = leicht, 2 = mittel, 3 = schwer.  In den Listen kann man sie mit "|@3" am Zeilenende festlegen.
+const pushLines = (cat, txt, lvl) => {
   for (const l of txt.trim().split("\n")) {
     const [q, ...a] = l.split("|");
-    if (q && a.length) BASE.push({ cat, q: q.trim(), a: a.map((x) => x.trim()), type: "text" });
+    if (!q || !a.length) continue;
+    let lv = lvl, fixed = false;
+    if (/^@[123]$/.test(a[a.length - 1].trim())) { lv = +a.pop().trim()[1]; fixed = true; }
+    BASE.push({ cat, q: q.trim(), a: a.map((x) => x.trim()), type: "text", lvl: lv, fixed });
   }
-}
+};
+for (const [cat, txt] of Object.entries(RAW)) pushLines(cat, txt, 2);
+for (const [cat, txt] of Object.entries(MORE)) pushLines(cat, txt, 1);
+for (const [cat, txt] of Object.entries(HARD2)) pushLines(cat, txt, 3);
 for (const [cat, txt] of Object.entries(EST_RAW)) {
   for (const l of txt.trim().split("\n")) {
     const [q, a, t] = l.split("|");
-    BASE.push({ cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t });
-  }
-}
-for (const [cat, txt] of Object.entries(HARD2)) {
-  for (const l of txt.trim().split("\n")) {
-    const [qq, ...a] = l.split("|");
-    if (qq && a.length) BASE.push({ cat, q: qq.trim(), a: a.map((x) => x.trim()), type: "text", lvl: 2 });
+    BASE.push({ cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t, lvl: +t <= 0.05 ? 3 : +t >= 0.2 ? 1 : 2 });
   }
 }
 for (const [cat, txt] of Object.entries(WF)) {
   for (const l of txt.trim().split("\n")) {
     const [s, v] = l.split("|");
-    BASE.push({ cat, q: "Wahr oder falsch: " + s.trim(), a: v.trim() === "w" ? ["Wahr", "Richtig", "Stimmt", "Ja"] : ["Falsch", "Nein", "Stimmt nicht", "Unwahr"], type: "text" });
+    BASE.push({ cat, q: "Wahr oder falsch: " + s.trim(), a: v.trim() === "w" ? ["Wahr", "Richtig", "Stimmt", "Ja"] : ["Falsch", "Nein", "Stimmt nicht", "Unwahr"], type: "text", lvl: 1 });
   }
 }
-for (const [img, cat, q, ...a] of EMOJI) BASE.push({ cat, q, img, a, type: "text" });
+const EASY_EMOJI = new Set(["Weihnachten", "Ostern", "Halloween", "Regenbogen", "Biene", "Titanic", "Batman", "Spider-Man", "Italien", "Paris", "Der König der Löwen", "Findet Nemo", "Toy Story", "Harry Potter", "Star Wars", "Schneewittchen", "Rotkäppchen", "Mondlandung"]);
+for (const [img, cat, q, ...a] of EMOJI) BASE.push({ cat, q, img, a, type: "text", lvl: EASY_EMOJI.has(a[0]) ? 1 : 2 });
+const FLAG_EASY = new Set(["fr", "it", "es", "jp", "cn", "br", "ca", "au", "gr", "nl", "ch", "at", "se", "tr", "mx", "in", "pt"]);
+const FLAG_HARD = new Set(["rs", "bg", "ro", "id", "ng", "co", "ke", "sa", "is", "hr"]);
 for (const [code, ...a] of FLAGS) {
-  BASE.push({ cat: "Geografie", q: "Zu welchem Land gehört diese Flagge?", img: `https://flagcdn.com/w320/${code}.png`, a, type: "text" });
+  BASE.push({ cat: "Geografie", q: "Zu welchem Land gehört diese Flagge?", img: `https://flagcdn.com/w320/${code}.png`, a, type: "text", lvl: FLAG_EASY.has(code) ? 1 : FLAG_HARD.has(code) ? 3 : 2 });
 }
+const ANI_MED = new Set(["Dodo", "Mammut", "Wasserbüffel", "Kugelfisch", "Langhalssaurier", "Stinktier", "Dachs", "Bison", "Garnele", "Streifenhörnchen", "Käfer", "Grille", "Wurm", "Widder", "Dromedar", "Orang-Utan"]);
 for (const [emoji, ...a] of ANIMALS) {
-  BASE.push({ cat: "Wissenschaft", q: "Welches Tier ist das?", img: emoji, a, type: "text" });
+  BASE.push({ cat: "Wissenschaft", q: "Welches Tier ist das?", img: emoji, a, type: "text", lvl: ANI_MED.has(a[0]) ? 2 : 1 });
+}
+// Automatische Feinjustierung der Schwierigkeit
+const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
+for (const x of BASE) {
+  x.h = fnv(x.q + (x.img || ""));
+  if (x.fixed) continue;
+  if (/Regie/.test(x.q)) x.lvl = /Titanic/.test(x.q) ? 2 : 3;
+  else if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
+  if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : Math.max(x.lvl, 2);
 }
 
 function buildStaticPool(cat) {
@@ -887,26 +902,57 @@ const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "es
 const KW = { text: 0.5, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.07 };
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
-// Zufällige Frage: erst Thema, dann Fragetyp, dann Frage (schwerere Fragen kommen häufiger)
-const LW = (x, d) => x.lvl === 2 ? ({ leicht: 0.15, mittel: 3, schwer: 8 }[d] || 3) : ({ leicht: 1.5, mittel: 1, schwer: 0.25 }[d] || 1);
-function pickQuestion(cat, seen, diff) {
+// Zufällige Frage: erst Thema, dann Fragetyp, dann Frage. Gewichtung nach Schwierigkeit.
+// "avoid" = Fragen, die Mitspieler in den letzten 10 Spielen schon hatten (Hash -> wie viele Spiele her).
+const LWT = { leicht: { 1: 5, 2: 1, 3: 0.1 }, mittel: { 1: 0.25, 2: 4, 3: 0.55 }, schwer: { 1: 0.1, 2: 1, 3: 5 } };
+const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
+function pickQuestion(cat, seen, diff, avoid) {
   const cats = [...new Set(BASE.map((x) => x.cat))];
-  const c = !cat || cat === "Mix" ? pick(cats) : cat;
   const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
+  const fresh = (x) => free(x) && !(avoid && avoid.has(x.h));
+  const order = !cat || cat === "Mix" ? shuf(cats) : [cat];
+  let c = order[0], list = [], aged = false;
+  for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && fresh(x)); if (l.length) { c = cc; list = l; break; } }
+  if (!list.length) for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && free(x)); if (l.length) { c = cc; list = l; aged = true; break; } }
   const by = {};
-  for (const x of BASE.filter((x) => x.cat === c && free(x))) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
-  const kinds = Object.keys(by).map((k) => [k, KW[k] || 0.1]);
-  if (c === "Sprache & Logik") kinds.push(["gen", 0.15]); else if (Math.random() < 0.04) return gen();
-  if (!kinds.length) { const rest = BASE.filter(free); return rest.length ? pick(rest) : gen(); }
+  for (const x of list) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
+  const kinds = Object.keys(by).map((k) => [k, (KW[k] || 0.1) * (by[k].reduce((s, x) => s + LW(x, diff), 0) / by[k].length)]);
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.15 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.04) return gen();
+  if (!kinds.length) return gen();
   const k = wPick(kinds, (x) => x[1])[0];
-  return k === "gen" ? gen() : wPick(by[k], (x) => LW(x, diff));
+  return k === "gen" ? gen() : wPick(by[k], (x) => LW(x, diff) * (aged ? (avoid.get(x.h) || 10) : 1));
 }
 
-function pickEst(cat, seen) {
+function pickEst(cat, seen, avoid) {
   const all = BASE.filter((x) => x.type === "est");
-  const inCat = all.filter((x) => (!cat || cat === "Mix" || x.cat === cat) && !(seen && seen.has(x.q)));
-  const any = all.filter((x) => !(seen && seen.has(x.q)));
-  return pick(inCat.length ? inCat : any.length ? any : all);
+  const ok = (x) => !(seen && seen.has(x.q)), fr = (x) => ok(x) && !(avoid && avoid.has(x.h));
+  const inCat = all.filter((x) => (!cat || cat === "Mix" || x.cat === cat) && fr(x));
+  const any = all.filter(fr), any2 = all.filter(ok);
+  return pick(inCat.length ? inCat : any.length ? any : any2.length ? any2 : all);
 }
 
-module.exports = { BASE, buildStaticPool, gen, pickQuestion, pickEst };
+// Falsche, aber sinnvolle Antwortmöglichkeiten für den Tipp-Joker (gleiche Fragenart, gleiches Thema, ähnliche Antwortform)
+const lc = (s) => String(s).toLowerCase().trim();
+const stem = (q, n) => q.split(" ").slice(0, n).join(" ");
+const grp = (x) => /Sachsen|Rheinland|Niedersachsen|Thüringen|Mecklenburg|Saarland|Bundesland|Bayern/.test(x.q);
+function distractors(Q, n) {
+  const a0 = lc(Q.a[0]), len = Q.a[0].length, words = Q.a[0].split(" ").length, isNum = /^\d+$/.test(Q.a[0]);
+  const scored = [];
+  for (const x of BASE) {
+    if (x.type !== "text" || x.q.startsWith("Wahr oder falsch") || lc(x.a[0]) === a0 || !!x.img !== !!Q.img) continue;
+    const st = stem(x.q, 4) === stem(Q.q, 4) ? 6 : stem(x.q, 3) === stem(Q.q, 3) ? 4 : stem(x.q, 2) === stem(Q.q, 2) ? 2 : 0;
+    if (st < 2 || grp(x) !== grp(Q)) continue;
+    let s = st + (x.cat === Q.cat ? 1.5 : 0) + Math.random() * 1.2;
+    const r = x.a[0].length / len;
+    if (r > 0.6 && r < 1.7) s += 1;
+    if (x.a[0].split(" ").length === words) s += 0.7;
+    if (/^\d+$/.test(x.a[0]) === isNum) s += 1;
+    scored.push([s, x.a[0]]);
+  }
+  scored.sort((p, q) => q[0] - p[0]);
+  const out = [], used = new Set([a0]);
+  for (const [, t] of scored) { if (used.has(lc(t))) continue; used.add(lc(t)); out.push(t); if (out.length >= n) break; }
+  return out;
+}
+
+module.exports = { BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors };
