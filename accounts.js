@@ -1,7 +1,8 @@
 // Konten: Nutzername + Passwort. Die Daten liegen in Supabase (dauerhaft). Ohne Supabase-Einstellungen
 // werden sie nur in einer Datei gespeichert (geht bei Render nach einem Neustart verloren) - gut zum Testen.
 const crypto = require("crypto"), fs = require("fs"), path = require("path"), express = require("express");
-const URL_ = (process.env.SUPABASE_URL || "").replace(/\/+$/, ""), KEY = process.env.SUPABASE_KEY || "";
+const cleanUrl = (u) => { u = String(u || "").trim().replace(/^["\']|["\']$/g, "").replace(/\/rest\/v1.*$/, "").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) u = "https://" + u; return u; };
+const URL_ = cleanUrl(process.env.SUPABASE_URL), KEY = String(process.env.SUPABASE_KEY || "").trim().replace(/^["']|["']$/g, "");
 const USE_DB = !!(URL_ && KEY);
 const SECRET = process.env.TOKEN_SECRET || crypto.createHash("sha256").update("df-token|" + (KEY || "lokal")).digest("hex");
 const FILE = process.env.ACCOUNTS_FILE || path.join(__dirname, "accounts.json");
@@ -77,7 +78,7 @@ module.exports = function mount(app) {
   const auth = (req) => readToken((req.headers.authorization || "").replace(/^Bearer /, ""));
   app.get("/api/status", async (q, res) => {
     if (!USE_DB) return res.json({ ok: true, db: false, hinweis: "SUPABASE_URL oder SUPABASE_KEY fehlt bei Render" });
-    try { const r = await sb("GET", "accounts?select=username&limit=1"); res.json({ ok: r.ok, db: r.ok, supabase_status: r.status, hinweis: r.ok ? "Alles verbunden" : r.status === 401 || r.status === 403 ? "Der Schluessel wird abgelehnt (SUPABASE_KEY pruefen)" : r.status === 404 ? "Tabelle accounts oder URL nicht gefunden (SQL-Schritt und SUPABASE_URL pruefen)" : "Supabase meldet einen Fehler" }); }
+    try { const r = await sb("GET", "accounts?select=username&limit=1"); res.json({ ok: r.ok, db: r.ok, supabase_status: r.status, url_beginnt: URL_.slice(0, 12) + "…" + URL_.slice(-12), key_beginnt: KEY.slice(0, 10) + "…", antwort: r.json && (r.json.message || r.json.hint || r.json.code) ? { code: r.json.code, message: r.json.message, hint: r.json.hint } : undefined, hinweis: r.ok ? "Alles verbunden" : r.status === 401 || r.status === 403 ? "Der Schluessel wird abgelehnt (SUPABASE_KEY pruefen)" : r.status === 404 ? "Tabelle accounts oder URL nicht gefunden (SQL-Schritt und SUPABASE_URL pruefen)" : "Supabase meldet einen Fehler" }); }
     catch (e) { res.json({ ok: false, db: false, hinweis: "Keine Verbindung zu Supabase (SUPABASE_URL pruefen)" }); }
   });
 
