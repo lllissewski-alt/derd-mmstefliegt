@@ -1,0 +1,29 @@
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
+const U = require("../public/unlocks.js");
+const pub = (f) => fs.readFileSync(path.join(__dirname, "..", "public", f), "utf8");
+const COMIC = new Function("window", pub("comic.js") + ";return window.COMIC")({});
+const css = pub("comic.css");
+
+test("Jede Rahmen- und Kartenauswahl (außer 'none') hat eine CSS-Klasse", () => {
+  for (const [id] of U.FRAMES.filter((x) => x[0] !== "none")) assert.ok(css.includes(`.frm-${id}{`), "Rahmen fehlt: " + id);
+  for (const [id] of U.CARDS.filter((x) => x[0] !== "none")) assert.ok(css.includes(`.crd-${id}{`), "Karte fehlt: " + id);
+});
+test("Jedes Banner außer 'std' hat ein Emblem", () => {
+  for (const [id] of U.BANNERS.filter((x) => x[0] !== "std")) assert.ok(css.includes(`.bn-${id} .emb{`), "Emblem fehlt: " + id);
+});
+test("Jeder gesperrte Comic-Avatar existiert, und jeder Comic-Avatar ist bekannt", () => {
+  for (const id of Object.keys(U.AVLOCK).filter((k) => /^~k\d+$/.test(k))) assert.ok(COMIC.av[id], "Avatar fehlt: " + id);
+  assert.equal(new Set(COMIC.ids).size, COMIC.ids.length);
+  for (const id of COMIC.ids) assert.ok(id.length <= 4, "ID zu lang (Server kürzt auf 4 Zeichen): " + id);
+});
+test("Avatare enthalten keinen Text und haben eindeutige defs-IDs", () => {
+  const ids = [];
+  for (const [id, svg] of Object.entries(COMIC.av)) {
+    assert.ok(!/<text/i.test(svg), "Text in " + id);
+    ids.push(...[...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+  }
+  assert.equal(new Set(ids).size, ids.length, "doppelte SVG-IDs");
+});
+test("Server begrenzt av auf 4 Zeichen: alle Comic-IDs überleben das", () => {
+  for (const id of COMIC.ids) assert.equal(id.slice(0, 4), id);
+});
