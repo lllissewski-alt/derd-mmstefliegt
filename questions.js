@@ -1,0 +1,202 @@
+// ============================================================
+//  FRAGEN-LADER FÜR „DER DÜMMSTE FLIEGT“
+//  Die eigentlichen Fragen liegen in  data/questions-*.js  (eine Datei je Thema).
+//  Neue Datei  data/questions-XX-name.js  anlegen => wird beim Start automatisch geladen.
+//  Jede Datei:  module.exports = (api) => [ ...Fragen ];   (siehe data/questions-00-classic.js)
+//  Frage-Felder: cat, q, a:[richtig,...], type ("text"|"est"|"num"), lvl 1-3, img, tol,
+//                g = Gruppe für Tipp/Bot-Antworten (Fragen derselben Gruppe liefern einander passende falsche Antworten),
+//                f = Fragefamilie (damit riesige Tabellen den Mix nicht überschwemmen), d = feste falsche Antworten.
+// ============================================================
+const fs = require("fs"), path = require("path");
+const { hk } = require("./fairness");
+const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
+const pick = (a) => a[(Math.random() * a.length) | 0];
+const shuf = (a) => [...a].sort(() => Math.random() - 0.5);
+const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+
+// ---------- Hilfen für die Datenmodule ----------
+const api = {
+  rnd, pick, shuf,
+  // Textzeilen "Frage|Antwort|Alt|@3"
+  lines(cat, txt, lvl = 2, extra = {}) {
+    const out = [];
+    for (const l of txt.trim().split("\n")) {
+      const [q, ...a] = l.split("|");
+      if (!q || !a.length) continue;
+      let lv = lvl, fixed = false;
+      if (/^@[123]$/.test(a[a.length - 1].trim())) { lv = +a.pop().trim()[1]; fixed = true; }
+      out.push({ cat, q: q.trim(), a: a.map((x) => x.trim()), type: "text", lvl: lv, fixed, ...extra });
+    }
+    return out;
+  },
+  estLines(cat, txt) {
+    return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => {
+      const [q, a, t] = l.split("|");
+      return { cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t, lvl: +t <= 0.05 ? 3 : +t >= 0.2 ? 1 : 2 };
+    });
+  },
+  wfLines(cat, txt) {
+    return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => {
+      const [s, v] = l.split("|");
+      return { cat, q: "Wahr oder falsch: " + s.trim(), a: v.trim() === "w" ? ["Wahr", "Richtig", "Stimmt", "Ja"] : ["Falsch", "Nein", "Stimmt nicht", "Unwahr"], type: "text", lvl: 1 };
+    });
+  },
+  // Einzelne Frage: T(Kategorie, Frage, Antwort(en), {lvl, g, f, d, img})
+  T(cat, q, a, o = {}) { return { cat, q, a: [].concat(a), type: "text", lvl: 2, ...o }; },
+  // Schätzfrage mit Zahl
+  E(cat, q, v, tol = 0.15, lvl) { return { cat, q: "Schätze: " + q, a: [String(v)], type: "est", tol, lvl: lvl || (tol <= 0.05 ? 3 : tol >= 0.2 ? 1 : 2) }; },
+  // Zusätzliche, in keiner Frage vorkommende falsche Antworten je Gruppe (z. B. bekannte Städte): api.extra("stadt:afrika", [...])
+  extra(g, list) { (EXTRA[g] = EXTRA[g] || []).push(...list); },
+};
+const EXTRA = {};
+
+// ---------- Alle Module laden ----------
+const BASE = [];
+const DIR = path.join(__dirname, "data");
+const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => /^questions-.+\.js$/.test(f)).sort() : [];
+const seenKey = new Map();
+for (const f of files) {
+  let items;
+  try { items = require(path.join(DIR, f))(api); } catch (e) { console.error("Fragen-Modul fehlerhaft:", f, e.message); continue; }
+  for (const x of items || []) {
+    if (!x || !x.q || !x.a || !x.a.length || !x.cat) continue;
+    x.a = x.a.map((s) => String(s).trim()).filter(Boolean);
+    if (!x.a.length) continue;
+    x.type = x.type || "text"; x.lvl = x.lvl || 2; x.q = String(x.q).trim();
+    const k = hk(x), old = seenKey.get(k);
+    if (old) { for (const p of ["g", "g2", "f", "d"]) if (x[p] && !old[p]) old[p] = x[p]; continue; }   // Doppelte: erste bleibt, Gruppeninfo wird übernommen
+    seenKey.set(k, x); BASE.push(x);
+  }
+}
+for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
+
+// Automatische Feinjustierung der Schwierigkeit
+const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
+for (const x of BASE) {
+  x.h = fnv(x.q + (x.img || ""));
+  if (x.fixed) continue;
+  if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
+  if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : Math.max(x.lvl, 2);
+}
+
+// Index: Gruppe -> eindeutige Antworten (für Tipps und Bot-Antworten)
+const lc = (s) => String(s).toLowerCase().trim();
+const GROUPS = {};
+for (const x of BASE) {
+  if (x.type !== "text") continue;
+  for (const gk of [x.g, x.g2]) { if (!gk) continue; const G = GROUPS[gk] = GROUPS[gk] || new Map(); G.set(lc(x.a[0]), x.a[0]); }
+}
+for (const [g, l] of Object.entries(EXTRA)) { const G = GROUPS[g] = GROUPS[g] || new Map(); for (const s of l) if (!G.has(lc(s))) G.set(lc(s), s); }
+
+function buildStaticPool(cat) {
+  const list = BASE.filter((x) => !cat || cat === "Mix" || x.cat === cat);
+  return shuf(list.length ? list : BASE);
+}
+
+// ---------- Rechen- und Zahlenreihen (unendlich viele) ----------
+function gen0() {
+  {
+    const a = rnd(12, 29), b = rnd(6, 19), c = rnd(3, 12), p = pick([5, 15, 35, 45, 60, 75]), n = rnd(2, 9) * 40;
+    const x = rnd(300, 950), y = rnd(300, 950), z = rnd(50, 299);
+    const t = pick([
+      [`${a} × ${b}`, a * b],
+      [`${x} + ${y} − ${z}`, x + y - z],
+      [`${p}% von ${n}`, (n * p) / 100],
+      [`(${a} + ${b}) × ${c}`, (a + b) * c],
+      [`${a}² (also ${a} mal ${a})`, a * a],
+      [`${a * b * c} ÷ ${c}`, a * b]
+    ]);
+    return { cat: "Sprache & Logik", q: "Rechne: " + t[0], a: [String(t[1])], type: "num", tol: 0 };
+  }
+}
+
+function seq() {
+  const t = rnd(0, 3);
+  let s, next;
+  if (t === 0) { const a = rnd(2, 20), d = rnd(3, 9); s = [0, 1, 2, 3, 4].map((i) => a + d * i); next = a + d * 5; }
+  else if (t === 1) { const a = rnd(1, 4), r = pick([2, 3]); s = [0, 1, 2, 3, 4].map((i) => a * r ** i); next = a * r ** 5; }
+  else if (t === 2) { const a = rnd(1, 5); s = [1, 2, 3, 4, 5].map((i) => (i + a) ** 2); next = (6 + a) ** 2; }
+  else { let v = rnd(1, 10); const inc = rnd(1, 3); s = []; for (let i = 0; i < 5; i++) { s.push(v); v += inc + i; } next = v; }
+  return { cat: "Sprache & Logik", q: `Wie lautet die nächste Zahl? ${s.join(", ")}, …`, a: [String(next)], type: "num", tol: 0 };
+}
+
+function gen() {
+  return Math.random() < 0.2 ? seq() : gen0();
+}
+
+const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
+const KW = { text: 0.62, est: 0.12, wf: 0.03, img: 0.1, emoji: 0.06 };
+const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
+
+// Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
+// "avoid" = Fragen, die Mitspieler in den letzten 10 Spielen schon hatten (Hash -> wie viele Spiele her).
+const LWT = { leicht: { 1: 5, 2: 1, 3: 0.1 }, mittel: { 1: 0.25, 2: 4, 3: 0.55 }, schwer: { 1: 0.1, 2: 1, 3: 5 } };
+const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
+const CATS = [...new Set(BASE.map((x) => x.cat))];
+const famOf = (x) => x.f || x.g || "~" + x.cat;
+function pickQuestion(cat, seen, diff, avoid) {
+  const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
+  const fresh = (x) => free(x) && !(avoid && avoid.has(x.h));
+  const order = !cat || cat === "Mix" ? shuf(CATS) : [cat];
+  let c = order[0], list = [], aged = false;
+  for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && fresh(x)); if (l.length) { c = cc; list = l; break; } }
+  if (!list.length) for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && free(x)); if (l.length) { c = cc; list = l; aged = true; break; } }
+  const by = {};
+  for (const x of list) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
+  const kinds = Object.keys(by).map((k) => [k, (KW[k] || 0.1) * (by[k].reduce((s, x) => s + LW(x, diff), 0) / by[k].length)]);
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.1 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.02) return gen();
+  if (!kinds.length) return gen();
+  const k = wPick(kinds, (x) => x[1])[0];
+  if (k === "gen") return gen();
+  const fam = {};
+  for (const x of by[k]) (fam[famOf(x)] = fam[famOf(x)] || []).push(x);
+  const fl = Object.values(fam);
+  const f = wPick(fl, (l) => Math.sqrt(l.length) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length));
+  return wPick(f, (x) => LW(x, diff) * (aged ? (avoid.get(x.h) || 10) : 1));
+}
+
+function pickEst(cat, seen, avoid) {
+  const all = BASE.filter((x) => x.type === "est");
+  const ok = (x) => !(seen && seen.has(x.q)), fr = (x) => ok(x) && !(avoid && avoid.has(x.h));
+  const inCat = all.filter((x) => (!cat || cat === "Mix" || x.cat === cat) && fr(x));
+  const any = all.filter(fr), any2 = all.filter(ok);
+  return pick(inCat.length ? inCat : any.length ? any : any2.length ? any2 : all);
+}
+
+// ---------- Falsche, aber passende Antworten (Tipp-Joker und Bots) ----------
+// Reihenfolge: feste Liste (d) -> Gruppe (g) -> ähnlicher Fragenanfang (alter Weg).
+const stem = (q, n) => q.split(" ").slice(0, n).join(" ");
+const grp = (x) => /Sachsen|Rheinland|Niedersachsen|Thüringen|Mecklenburg|Saarland|Bundesland|Bayern/.test(x.q);
+function distractors(Q, n) {
+  const a0 = lc(Q.a[0]), used = new Set(Q.a.map(lc)), out = [];
+  const add = (t) => { if (t && !used.has(lc(t))) { used.add(lc(t)); out.push(t); } return out.length >= n; };
+  if (Q.d) for (const t of shuf(Q.d)) if (add(t)) return out;
+  if (Q.g2 && GROUPS[Q.g2]) {   // engere Gruppe zuerst (z. B. Nachbarländer), höchstens 3 Stück, damit die Auswahl abwechslungsreich bleibt
+    for (const t of shuf([...GROUPS[Q.g2].values()])) { add(t); if (out.length >= Math.min(n, 3)) break; }
+  }
+  if (Q.g && GROUPS[Q.g] && out.length < n) {
+    const pool = shuf([...GROUPS[Q.g].values()]);
+    const len = Q.a[0].length;
+    pool.sort((p, q) => Math.abs(p.length - len) - Math.abs(q.length - len) + (Math.random() - 0.5) * 6);   // ähnliche Länge bevorzugt, aber mit Zufall
+    for (const t of pool) if (add(t)) return out;
+  }
+  if (out.length >= n) return out;
+  const len = Q.a[0].length, words = Q.a[0].split(" ").length, isNum = /^\d+$/.test(Q.a[0]);
+  const scored = [];
+  for (const x of BASE) {
+    if (x.type !== "text" || x.q.startsWith("Wahr oder falsch") || lc(x.a[0]) === a0 || !!x.img !== !!Q.img) continue;
+    const st = stem(x.q, 4) === stem(Q.q, 4) ? 6 : stem(x.q, 3) === stem(Q.q, 3) ? 4 : stem(x.q, 2) === stem(Q.q, 2) ? 2 : 0;
+    if (st < 4 || x.cat !== Q.cat || grp(x) !== grp(Q)) continue;
+    let s = st + (x.cat === Q.cat ? 1.5 : 0) + Math.random() * 1.2;
+    const r = x.a[0].length / len;
+    if (r > 0.6 && r < 1.7) s += 1;
+    if (x.a[0].split(" ").length === words) s += 0.7;
+    if (/^\d+$/.test(x.a[0]) === isNum) s += 1;
+    scored.push([s, x.a[0]]);
+  }
+  scored.sort((p, q) => q[0] - p[0]);
+  for (const [, t] of scored) if (add(t)) break;
+  return out;
+}
+
+module.exports = { BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
