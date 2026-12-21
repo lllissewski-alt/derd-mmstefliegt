@@ -16,7 +16,7 @@ setInterval(flush, 5000).unref();
 const sb = async (method, pathq, body, prefer) => {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
   try {
-    const r = await fetch(URL_ + "/rest/v1/" + pathq, { method, signal: ctl.signal, headers: { apikey: KEY, authorization: "Bearer " + KEY, "content-type": "application/json", ...(prefer ? { prefer } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch(URL_ + "/rest/v1/" + pathq, { method, signal: ctl.signal, headers: { apikey: KEY, ...(KEY.startsWith("eyJ") ? { authorization: "Bearer " + KEY } : {}), "content-type": "application/json", ...(prefer ? { prefer } : {}) }, body: body ? JSON.stringify(body) : undefined });
     const txt = await r.text();
     return { ok: r.ok, status: r.status, json: txt ? (() => { try { return JSON.parse(txt); } catch (e) { return null; } })() : null };
   } finally { clearTimeout(t); }
@@ -75,7 +75,11 @@ module.exports = function mount(app) {
   app.use("/api", express.json({ limit: "300kb" }));
   const wrap = (f) => async (req, res) => { try { await f(req, res); } catch (e) { console.error("[Konto]", e.message); res.status(500).json({ err: "Der Server hat gerade ein Problem. Bitte versuche es gleich noch einmal." }); } };
   const auth = (req) => readToken((req.headers.authorization || "").replace(/^Bearer /, ""));
-  app.get("/api/status", (q, res) => res.json({ ok: true, db: USE_DB }));
+  app.get("/api/status", async (q, res) => {
+    if (!USE_DB) return res.json({ ok: true, db: false, hinweis: "SUPABASE_URL oder SUPABASE_KEY fehlt bei Render" });
+    try { const r = await sb("GET", "accounts?select=username&limit=1"); res.json({ ok: r.ok, db: r.ok, supabase_status: r.status, hinweis: r.ok ? "Alles verbunden" : r.status === 401 || r.status === 403 ? "Der Schluessel wird abgelehnt (SUPABASE_KEY pruefen)" : r.status === 404 ? "Tabelle accounts oder URL nicht gefunden (SQL-Schritt und SUPABASE_URL pruefen)" : "Supabase meldet einen Fehler" }); }
+    catch (e) { res.json({ ok: false, db: false, hinweis: "Keine Verbindung zu Supabase (SUPABASE_URL pruefen)" }); }
+  });
 
   app.post("/api/register", wrap(async (req, res) => {
     const ip = req.ip;
