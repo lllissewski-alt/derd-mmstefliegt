@@ -26,7 +26,9 @@
   function sanitize(c, st) {
     const out = {};
     for (const [field, list] of Object.entries(CATALOG)) out[field] = isUnlocked(list, c[field], st) ? c[field] : list[0][0];
-    out.av = AVLOCK[c.av] && !AVLOCK[c.av][1](st) ? "🦊" : c.av;
+    const AVT = typeof AVATAR !== "undefined" ? AVATAR : (typeof require === "function" ? require("./avatar.js") : null);
+    if (AVT && AVT.isFig(c.av)) out.av = AVT.sanitize(c.av, st);
+    else out.av = /^~k\d+$/.test(c.av) ? (AVT ? AVT.DEFAULT : "🦊") : AVLOCK[c.av] && !AVLOCK[c.av][1](st) ? "🦊" : c.av;
     return out;
   }
   return { lvl, xpFor, TITLES, BANNERS, ANIMS, FRAMES, CARDS, AVLOCK, CATALOG, normStats, isUnlocked, sanitize };
