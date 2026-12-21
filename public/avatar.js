@@ -20,22 +20,64 @@
   const lvl = (s) => 1 + Math.floor(Math.sqrt((s.xp || 0) / 40));
   // Fertige Figuren (ohne Hintergrund). cfg = Haut.Frisur.Haarfarbe.Augen.Mund.Zubehör.Kleidung.Kleidungsfarbe
   const PRESETS = [
-    { id: "cowboy", name: "Cowboy", cfg: [2, 1, 1, 0, 3, 12, 8, 10] },
-    { id: "ninja", name: "Ninja", cfg: [2, 0, 7, 0, 0, 19, 11, 9] },
-    { id: "koch", name: "Koch", cfg: [1, 1, 0, 2, 1, 14, 12, 8] },
-    { id: "clown", name: "Clown", cfg: [0, 8, 10, 1, 1, 21, 19, 5] },
-    { id: "zauberer", name: "Zauberer", cfg: [1, 2, 6, 1, 0, 13, 9, 6], lock: ["Level 3", (s) => lvl(s) >= 3] },
-    { id: "detektiv", name: "Detektiv", cfg: [2, 10, 1, 1, 4, 20, 15, 0], lock: ["Level 4", (s) => lvl(s) >= 4] },
-    { id: "ritter", name: "Ritter", cfg: [1, 0, 0, 0, 0, 15, 4, 0], lock: ["Level 5", (s) => lvl(s) >= 5] },
-    { id: "vampir", name: "Vampir", cfg: [10, 10, 7, 3, 7, 0, 18, 0], lock: ["Level 6", (s) => lvl(s) >= 6] },
-    { id: "astronaut", name: "Astronaut", cfg: [1, 0, 0, 1, 0, 18, 10, 8], lock: ["Level 7", (s) => lvl(s) >= 7] },
-    { id: "pirat", name: "Pirat", cfg: [3, 0, 7, 4, 1, 16, 13, 0], lock: ["Erster Sieg", (s) => s.wins >= 1] },
-    { id: "roboter", name: "Roboter", cfg: [9, 0, 0, 6, 6, 22, 17, 11], lock: ["Level 9", (s) => lvl(s) >= 9] },
-    { id: "koenig", name: "König", cfg: [1, 7, 6, 0, 0, 5, 14, 0], lock: ["Level 10", (s) => lvl(s) >= 10] },
-    { id: "wikinger", name: "Wikinger", cfg: [2, 2, 5, 0, 1, 17, 16, 0], lock: ["10 Siege", (s) => s.wins >= 10] },
-    { id: "alien", name: "Alien", cfg: [6, 0, 0, 1, 2, 23, 0, 3], lock: ["Serie 5", (s) => s.best >= 5] },
-    { id: "superheld", name: "Superheld", cfg: [2, 4, 7, 0, 0, 24, 5, 5], lock: ["Perfekte Runde", (s) => s.perfect >= 1] }
+    { id: "cowboy", name: "Cowboy", cfg: [0, 0, 0, 0, 0, 0, 0, 0] },
+    { id: "ninja", name: "Ninja", cfg: [0, 0, 0, 0, 0, 0, 0, 0] },
+    { id: "koch", name: "Koch", cfg: [0, 0, 0, 0, 0, 0, 0, 0] },
+    { id: "clown", name: "Clown", cfg: [0, 0, 0, 0, 0, 0, 0, 0] },
+    { id: "tueftler", name: "Tüftler", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 3", (s) => lvl(s) >= 3] },
+    { id: "zauberer", name: "Zauberer", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 4", (s) => lvl(s) >= 4] },
+    { id: "detektiv", name: "Detektiv", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 5", (s) => lvl(s) >= 5] },
+    { id: "kobold", name: "Waldkobold", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 6", (s) => lvl(s) >= 6] },
+    { id: "ritter", name: "Ritter", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 7", (s) => lvl(s) >= 7] },
+    { id: "maulwurf", name: "Maulwurf", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 8", (s) => lvl(s) >= 8] },
+    { id: "vampir", name: "Vampir", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 9", (s) => lvl(s) >= 9] },
+    { id: "astronaut", name: "Astronaut", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 10", (s) => lvl(s) >= 10] },
+    { id: "nachtwandler", name: "Nachtwandler", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 11", (s) => lvl(s) >= 11] },
+    { id: "pirat", name: "Pirat", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Erster Sieg", (s) => s.wins >= 1] },
+    { id: "roboter", name: "Roboter", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 13", (s) => lvl(s) >= 13] },
+    { id: "koenig", name: "König", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 14", (s) => lvl(s) >= 14] },
+    { id: "drache", name: "Drache", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Level 15", (s) => lvl(s) >= 15] },
+    { id: "wikinger", name: "Wikinger", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["10 Siege", (s) => s.wins >= 10] },
+    { id: "fuchs", name: "Schal-Fuchs", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["5 Siege", (s) => s.wins >= 5] },
+    { id: "alien", name: "Alien", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Serie 5", (s) => s.best >= 5] },
+    { id: "superheld", name: "Superheld", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Perfekte Runde", (s) => s.perfect >= 1] },
+    { id: "eule", name: "Eule", cfg: [0, 0, 0, 0, 0, 0, 0, 0], lock: ["Serie 8", (s) => s.best >= 8] }
   ];
+
+
+  // ---- Handgezeichnete Figuren im flachen Stil (große Köpfe, Punktaugen, keine dicke Umrandung) ----
+  const K = "#1a1523", SK = "#f6c9a0";
+  const eyes = (y = 44, dx = 8, r = 2.3) => `<circle cx="${50 - dx}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${50 + dx}" cy="${y}" r="${r}" fill="${K}"/>`;
+  const smile = (y = 53, w = 5) => `<path d="M${50 - w} ${y} Q50 ${y + 5} ${50 + w} ${y}" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`;
+  const blush = (y = 51) => `<circle cx="35" cy="${y}" r="3.4" fill="#f472b6" opacity=".35"/><circle cx="65" cy="${y}" r="3.4" fill="#f472b6" opacity=".35"/>`;
+  const body = (c, c2) => `<path d="M20 100 Q22 68 50 65 Q78 68 80 100Z" fill="${c}"/>` + (c2 ? `<path d="M42 66 L50 80 L58 66Z" fill="${c2}"/>` : "");
+  const head = (sk = SK) => `<circle cx="29" cy="46" r="4.5" fill="${sk}"/><circle cx="71" cy="46" r="4.5" fill="${sk}"/><circle cx="50" cy="42" r="21" fill="${sk}"/>`;
+  const face = (m) => eyes() + (m || smile()) + blush();
+  const W = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${inner}</svg>`;
+  const HAND = {
+    cowboy: () => body("#92400e", "#fff") + `<path d="M40 64 L50 74 L60 64Z" fill="#dc2626"/><path d="M62 84 l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.5 -4.5 2.5 1 -5 -3.7 -3.4 5 -.6z" fill="#facc15"/>` + head() + face() + `<ellipse cx="50" cy="27" rx="31" ry="6" fill="#b45309"/><path d="M34 27 Q35 8 50 8 Q65 8 66 27Z" fill="#c98a3d"/><path d="M34 24 H66" stroke="#7c2d12" stroke-width="4"/>`,
+    ninja: () => body("#1f2937") + `<rect x="20" y="86" width="60" height="5" fill="#dc2626"/><circle cx="50" cy="42" r="22" fill="#1f2937"/><rect x="31" y="35" width="38" height="14" rx="7" fill="${SK}"/>` + eyes(42, 8, 2.4) + `<rect x="28" y="25" width="44" height="6" fill="#dc2626"/><path d="M72 26 L88 20 L84 32Z" fill="#dc2626"/>`,
+    koch: () => body("#f8fafc", "#e2e8f0") + `<circle cx="50" cy="78" r="1.8" fill="#94a3b8"/><circle cx="50" cy="88" r="1.8" fill="#94a3b8"/>` + head() + `<circle cx="35" cy="17" r="10" fill="#fff"/><circle cx="50" cy="12" r="11" fill="#fff"/><circle cx="65" cy="17" r="10" fill="#fff"/><rect x="34" y="18" width="32" height="12" fill="#fff"/><rect x="34" y="26" width="32" height="4" fill="#e2e8f0"/>` + eyes() + `<path d="M40 53 Q50 48 60 53 Q50 56 40 53Z" fill="#78350f"/>` + blush(50),
+    clown: () => body("#7c3aed") + `<circle cx="34" cy="80" r="3.4" fill="#facc15"/><circle cx="66" cy="86" r="3.4" fill="#22d3ee"/><circle cx="48" cy="92" r="3.4" fill="#f472b6"/><path d="M30 68 L38 76 L50 68 L62 76 L70 68 L66 64 H34Z" fill="#facc15"/><circle cx="26" cy="34" r="11" fill="#ec4899"/><circle cx="74" cy="34" r="11" fill="#ec4899"/><circle cx="50" cy="22" r="12" fill="#f472b6"/>` + head("#fde7d6") + eyes() + `<circle cx="50" cy="50" r="4.4" fill="#ef4444"/><path d="M40 56 Q50 64 60 56" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/><circle cx="41" cy="44" r="5" fill="none" stroke="#38bdf8" stroke-width="1.6"/>`,
+    tueftler: () => body("#dc2626") + `<path d="M26 100 L28 74 H72 L74 100Z" fill="#2563eb"/><rect x="34" y="68" width="5" height="10" fill="#2563eb"/><rect x="61" y="68" width="5" height="10" fill="#2563eb"/><circle cx="50" cy="86" r="3" fill="#facc15"/>` + head() + `<path d="M31 32 Q50 6 69 32 Q50 24 31 32Z" fill="#94a3b8"/><circle cx="40" cy="25" r="7" fill="#94a3b8"/><circle cx="40" cy="25" r="5" fill="#38bdf8"/><circle cx="60" cy="25" r="7" fill="#94a3b8"/><circle cx="60" cy="25" r="5" fill="#38bdf8"/><rect x="38" y="22" width="24" height="4" fill="#475569" opacity=".0"/>` + face(),
+    zauberer: () => body("#7c3aed", "#a78bfa") + `<path d="M20 100 L26 80 M80 100 L74 80" stroke="#facc15" stroke-width="2"/>` + head() + `<path d="M28 31 L50 -2 L72 31Q50 24 28 31Z" fill="#6d28d9"/><path d="M26 32 Q50 24 74 32 L74 36 Q50 29 26 36Z" fill="#4c1d95"/><path d="M50 8 l1.6 3.4 3.6 .5 -2.6 2.5 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.5 3.6 -.5z" fill="#facc15"/>` + eyes() + `<path d="M32 54 Q50 82 68 54 Q60 60 50 58 Q40 60 32 54Z" fill="#f1f5f9"/><circle cx="50" cy="55" r="1.4" fill="#e11d48" opacity=".0"/>`,
+    detektiv: () => body("#c8a874", "#f1e5c4") + `<path d="M50 66 V100" stroke="#a8864f" stroke-width="2"/>` + head() + face() + `<ellipse cx="50" cy="29" rx="30" ry="5.4" fill="#6b7280"/><path d="M35 29 Q36 10 50 10 Q64 10 65 29Z" fill="#9ca3af"/><path d="M35 25 H65" stroke="#374151" stroke-width="3.4"/><circle cx="76" cy="82" r="8" fill="rgba(186,230,253,.5)" stroke="#92400e" stroke-width="2.6"/><path d="M82 88 L90 96" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/>`,
+    kobold: () => body("#854d0e", "#65a30d") + `<path d="M20 100 Q22 76 34 72 L36 82 L44 74 L50 84 L56 74 L64 82 L66 72 Q78 76 80 100Z" fill="#65a30d" opacity=".0"/><path d="M14 40 L30 36 L30 50Z M86 40 L70 36 L70 50Z" fill="${SK}"/>` + head() + `<path d="M26 32 Q40 6 74 -2 Q66 10 62 18 Q74 22 74 32Q50 24 26 32Z" fill="#16a34a"/><path d="M74 -2 Q86 -6 84 8" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><path d="M26 33 Q50 26 74 33 L74 37 Q50 30 26 37Z" fill="#14532d"/>` + eyes() + `<path d="M36 54 Q50 66 64 54 Q60 60 50 60 Q40 60 36 54Z" fill="#ea580c"/>` + smile(53, 4) + blush(49),
+    ritter: () => body("#94a3b8", "#cbd5e1") + `<rect x="46" y="74" width="8" height="22" fill="#dc2626"/><rect x="40" y="80" width="20" height="7" fill="#dc2626"/><circle cx="50" cy="40" r="23" fill="#94a3b8"/><rect x="30" y="34" width="40" height="10" rx="4" fill="#1f2937"/><rect x="48" y="44" width="4" height="14" fill="#64748b"/><path d="M50 18 Q60 -2 78 6 Q66 10 60 20Z" fill="#dc2626"/><path d="M34 26 Q50 16 66 26" stroke="#cbd5e1" stroke-width="3" fill="none"/>`,
+    maulwurf: () => body("#f97316", "#fdba74") + `<circle cx="22" cy="92" r="6" fill="#475569"/><circle cx="78" cy="92" r="6" fill="#475569"/><path d="M16 88 l-3 -5 M22 86 l-1 -6 M28 88 l2 -5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><ellipse cx="50" cy="44" rx="24" ry="22" fill="#64748b"/><circle cx="30" cy="30" r="6" fill="#64748b"/><circle cx="70" cy="30" r="6" fill="#64748b"/><ellipse cx="50" cy="55" rx="12" ry="9" fill="#94a3b8"/><ellipse cx="50" cy="50" rx="5" ry="4" fill="#f9a8d4"/>` + eyes(40, 10, 2) + `<path d="M36 52 H20 M36 56 L21 61 M64 52 H80 M64 56 L79 61" stroke="#e2e8f0" stroke-width="1.2"/><path d="M26 28 Q50 4 74 28Z" fill="#facc15"/><rect x="24" y="26" width="52" height="5" rx="2.5" fill="#eab308"/><circle cx="50" cy="19" r="5" fill="#fff" stroke="#eab308" stroke-width="2"/>`,
+    vampir: () => `<path d="M12 100 L22 62 L78 62 L88 100Z" fill="#111827"/><path d="M22 62 L50 90 L78 62 L78 72 L50 100 L22 72Z" fill="#b91c1c"/>` + body("#1e293b", "#f8fafc") + `<path d="M30 66 L36 56 L44 68Z M70 66 L64 56 L56 68Z" fill="#111827"/>` + head("#e5e7eb") + `<path d="M29 42 Q28 18 50 17 Q72 18 71 42 Q64 30 50 32 Q36 30 29 42Z" fill="#111827"/>` + `<circle cx="42" cy="45" r="2.4" fill="#dc2626"/><circle cx="58" cy="45" r="2.4" fill="#dc2626"/><path d="M42 53 Q50 57 58 53" fill="none" stroke="${K}" stroke-width="1.6"/><path d="M44 54 L45.6 59 L47.4 55 M56 54 L54.4 59 L52.6 55" fill="#fff"/>`,
+    astronaut: () => body("#f1f5f9", "#e2e8f0") + `<rect x="36" y="82" width="12" height="6" rx="2" fill="#ef4444"/><rect x="54" y="82" width="12" height="6" rx="2" fill="#3b82f6"/><circle cx="50" cy="42" r="28" fill="#f8fafc"/><circle cx="50" cy="42" r="23" fill="#38bdf8" opacity=".35"/>` + head() + `<circle cx="50" cy="42" r="23" fill="rgba(125,211,252,.28)" stroke="#e2e8f0" stroke-width="3"/><path d="M34 30 Q38 22 46 20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>` + face().replace(blush(), ""),
+    nachtwandler: () => body("#93c5fd", "#dbeafe") + `<path d="M24 80 H76 M22 90 H78" stroke="#fff" stroke-width="3"/>` + head() + `<path d="M29 32 Q50 14 71 32 Q84 38 92 60 Q76 46 68 42 Q50 34 32 40Z" fill="#3b82f6"/><circle cx="92" cy="62" r="6" fill="#fff"/><path d="M29 32 Q50 24 71 32 L71 38 Q50 30 29 38Z" fill="#fff"/>` + `<path d="M36 44 Q42 48 48 44 M52 44 Q58 48 64 44" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="50" cy="54" rx="3" ry="2.2" fill="#b45309"/>` + blush(),
+    pirat: () => body("#ef4444", "#fff") + `<path d="M20 80 H80 M21 92 H79" stroke="#fff" stroke-width="4"/>` + head() + `<path d="M29 36 Q50 10 71 36 Q50 28 29 36Z" fill="#111827"/><ellipse cx="50" cy="30" rx="30" ry="5" fill="#1f2937"/><circle cx="50" cy="20" r="3.2" fill="#fff"/><path d="M46 24 L54 28 M54 24 L46 28" stroke="#fff" stroke-width="1.2"/><rect x="31" y="40" width="14" height="10" rx="5" fill="#111827"/><path d="M32 38 L70 30" stroke="#111827" stroke-width="2"/>` + `<circle cx="58" cy="44" r="2.3" fill="${K}"/><path d="M42 54 Q50 58 62 52" fill="none" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><circle cx="28" cy="54" r="2.4" fill="#facc15"/>`,
+    roboter: () => `<rect x="44" y="60" width="12" height="9" fill="#94a3b8"/>` + body("#94a3b8", "#cbd5e1") + `<circle cx="38" cy="86" r="3" fill="#22d3ee"/><circle cx="50" cy="86" r="3" fill="#facc15"/><circle cx="62" cy="86" r="3" fill="#ef4444"/><path d="M50 22 V10" stroke="#64748b" stroke-width="2.4"/><circle cx="50" cy="8" r="4" fill="#ef4444"/><rect x="25" y="22" width="50" height="42" rx="12" fill="#cbd5e1"/><rect x="19" y="36" width="6" height="14" rx="3" fill="#64748b"/><rect x="75" y="36" width="6" height="14" rx="3" fill="#64748b"/><rect x="31" y="32" width="38" height="16" rx="8" fill="#1e293b"/><circle cx="42" cy="40" r="4" fill="#22d3ee"/><circle cx="58" cy="40" r="4" fill="#22d3ee"/><rect x="38" y="53" width="24" height="7" rx="2" fill="#475569"/><path d="M44 53 V60 M50 53 V60 M56 53 V60" stroke="#cbd5e1" stroke-width="1.4"/>`,
+    koenig: () => body("#dc2626") + `<path d="M26 72 Q50 84 74 72 L78 86 Q50 98 22 86Z" fill="#f8fafc"/><circle cx="36" cy="82" r="1.5" fill="#111827"/><circle cx="50" cy="88" r="1.5" fill="#111827"/><circle cx="64" cy="82" r="1.5" fill="#111827"/>` + head() + `<path d="M30 44 Q28 20 50 19 Q72 20 70 44 Q64 28 50 30 Q36 28 30 44Z" fill="#e2e8f0"/><path d="M32 52 Q50 80 68 52 Q60 62 50 60 Q40 62 32 52Z" fill="#f1f5f9"/>` + eyes() + `<path d="M31 24 L28 8 L40 17 L50 4 L60 17 L72 8 L69 24Z" fill="#facc15"/><rect x="31" y="21" width="38" height="5" fill="#eab308"/><circle cx="50" cy="10" r="2.2" fill="#ef4444"/>` + blush(),
+    drache: () => body("#16a34a", "#fef3c7") + `<path d="M50 66 V100" stroke="#fde68a" stroke-width="0"/><path d="M26 22 L22 4 L38 16Z M74 22 L78 4 L62 16Z" fill="#facc15"/><path d="M36 14 L42 4 L48 14 L54 4 L60 14Z" fill="#15803d"/><ellipse cx="50" cy="42" rx="24" ry="22" fill="#22c55e"/><ellipse cx="50" cy="54" rx="15" ry="10" fill="#86efac"/><circle cx="44" cy="52" r="1.8" fill="#14532d"/><circle cx="56" cy="52" r="1.8" fill="#14532d"/><circle cx="40" cy="38" r="5" fill="#fde047"/><circle cx="60" cy="38" r="5" fill="#fde047"/><circle cx="40" cy="38" r="2.2" fill="${K}"/><circle cx="60" cy="38" r="2.2" fill="${K}"/><path d="M42 60 Q50 64 58 60" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/>`,
+    wikinger: () => body("#78350f") + `<path d="M26 66 Q50 82 74 66 L72 76 Q50 90 28 76Z" fill="#d6c7a1"/>` + head() + `<path d="M34 54 Q50 98 66 54 Q58 60 50 58 Q42 60 34 54Z" fill="#ea580c"/><path d="M40 70 V86 M60 70 V86" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>` + eyes() + `<path d="M29 34 Q50 4 71 34Z" fill="#94a3b8"/><rect x="29" y="30" width="42" height="5" fill="#64748b"/><path d="M30 32 Q14 28 14 8 Q24 18 34 22Z M70 32 Q86 28 86 8 Q76 18 66 22Z" fill="#f8fafc"/>` + blush(),
+    fuchs: () => body("#fb923c") + `<path d="M24 68 Q50 84 76 68 L74 80 Q50 94 26 80Z" fill="#dc2626"/><path d="M34 74 L36 84 M44 78 L46 88" stroke="#fff" stroke-width="3"/><path d="M26 30 L30 6 L46 22Z M74 30 L70 6 L54 22Z" fill="#f97316"/><path d="M30 14 L33 24 L38 20Z M70 14 L67 24 L62 20Z" fill="#1f2937"/><ellipse cx="50" cy="44" rx="25" ry="21" fill="#fb923c"/><path d="M26 48 Q36 62 50 62 Q64 62 74 48 Q62 54 50 52 Q38 54 26 48Z" fill="#fff"/><circle cx="50" cy="52" r="3.4" fill="${K}"/>` + eyes(42, 11, 2.2) + `<path d="M46 57 Q50 60 54 57" fill="none" stroke="${K}" stroke-width="1.4"/>`,
+    alien: () => body("#94a3b8", "#cbd5e1") + `<path d="M36 22 Q30 6 22 6 M64 22 Q70 6 78 6" stroke="#22c55e" stroke-width="2.4" fill="none"/><circle cx="22" cy="6" r="3.6" fill="#facc15"/><circle cx="78" cy="6" r="3.6" fill="#facc15"/><ellipse cx="50" cy="40" rx="25" ry="26" fill="#4ade80"/><path d="M29 36 Q40 36 44 48 Q32 52 27 42Z M71 36 Q60 36 56 48 Q68 52 73 42Z" fill="#111827"/><circle cx="35" cy="42" r="1.8" fill="#fff"/><circle cx="65" cy="42" r="1.8" fill="#fff"/><path d="M45 58 Q50 61 55 58" fill="none" stroke="#166534" stroke-width="1.6" stroke-linecap="round"/>`,
+    superheld: () => `<path d="M14 100 L24 66 L76 66 L86 100Z" fill="#dc2626"/>` + body("#2563eb") + `<path d="M50 74 l3.2 6.6 7.2 1 -5.2 5 1.2 7.2 -6.4 -3.4 -6.4 3.4 1.2 -7.2 -5.2 -5 7.2 -1z" fill="#facc15"/>` + head() + `<path d="M28 38 Q28 14 50 14 L56 6 L58 16 L68 10 L66 20 Q74 26 72 38 Q64 26 50 30 Q36 26 28 38Z" fill="#111827"/><path d="M28 40 Q50 32 72 40 L70 50 Q60 46 56 50 H44 Q40 46 30 50Z" fill="#2563eb"/>` + `<ellipse cx="41" cy="44" rx="4.4" ry="3" fill="#fff"/><ellipse cx="59" cy="44" rx="4.4" ry="3" fill="#fff"/><circle cx="41.6" cy="44" r="1.6" fill="${K}"/><circle cx="59.6" cy="44" r="1.6" fill="${K}"/>` + smile(56, 4),
+    eule: () => `<path d="M24 100 Q20 66 50 62 Q80 66 76 100Z" fill="#92400e"/><ellipse cx="50" cy="86" rx="14" ry="14" fill="#fcd9a8"/><path d="M26 74 Q14 84 22 96 Q30 90 30 78Z M74 74 Q86 84 78 96 Q70 90 70 78Z" fill="#78350f"/><path d="M26 30 L24 10 L40 22Z M74 30 L76 10 L60 22Z" fill="#78350f"/><ellipse cx="50" cy="44" rx="26" ry="23" fill="#a16207"/><circle cx="38" cy="42" r="10" fill="#fef3c7"/><circle cx="62" cy="42" r="10" fill="#fef3c7"/><circle cx="38" cy="42" r="4.4" fill="${K}"/><circle cx="62" cy="42" r="4.4" fill="${K}"/><circle cx="39.4" cy="40.6" r="1.4" fill="#fff"/><circle cx="63.4" cy="40.6" r="1.4" fill="#fff"/><path d="M45 50 L50 59 L55 50Z" fill="#f97316"/><path d="M22 20 L78 20 L50 10Z" fill="#1f2937" opacity=".0"/>`
+  };
   const PRE = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   const isFig = (a) => typeof a === "string" && /^p\.[a-z]+$/.test(a) && !!PRE[a.slice(2)];
   const parse = (a) => { const v = isFig(a) ? PRE[a.slice(2)].cfg : [], o = {}; KEYS.forEach((k, i) => (o[k] = v[i] | 0)); return o; };
@@ -142,17 +184,25 @@
     }
   };
   // Zeichnet die Figur als SVG. 'a' ist ein Figurtext oder ein Teile-Objekt.
+  // Flacher Stil wie bei den alten Figuren: gefüllte Flächen ohne dicke Umrandung, nur reine Linien behalten ihre Kontur.
+  function flat(x) {
+    return x.replace(/<(path|circle|ellipse|rect)\b[^>]*>/g, (t) => {
+      if (!/stroke="#1a1523"/.test(t) || /fill="none"/.test(t)) return t;
+      return t.replace(/ stroke="#1a1523"/, "").replace(/ stroke-width="[\d.]+"/, "").replace(/ stroke-linejoin="round"/, "").replace(/ stroke-linecap="round"/, "");
+    });
+  }
   function svg(a) {
+    if (isFig(a) && HAND[a.slice(2)]) return W(HAND[a.slice(2)]());
     const o = typeof a === "string" ? parse(isFig(a) ? a : DEFAULT) : a; // a: Figur-Kennung oder Teile-Objekt
     const skin = SKIN[o.s] || SKIN[0], hc = HAIRC[o.c] || HAIRC[0], tc = TOPC[o.k] || TOPC[0];
     const hs = hair(o.h, hc), tp = top(o.t, tc), ac = acc(o.a, hc), dk = shade(skin, .16);
     const ears = `<ellipse cx="28" cy="46" rx="4" ry="5" fill="${skin}" ${ST} stroke-width="2"/><ellipse cx="72" cy="46" rx="4" ry="5" fill="${skin}" ${ST} stroke-width="2"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` +
+    return flat(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` +
       tp.back + hs.back +
       `<path d="M43 56 H57 V70 H43Z" fill="${dk}" ${ST}/>` + tp.body +
       ears + `<ellipse cx="50" cy="42" rx="22" ry="23" fill="${skin}" ${ST}/>` +
       `<ellipse cx="35" cy="52" rx="4" ry="2.6" fill="#f472b6" opacity=".35"/><ellipse cx="65" cy="52" rx="4" ry="2.6" fill="#f472b6" opacity=".35"/>` +
-      eye(o.e, 41, 1) + eye(o.e, 59, 0) + mouth(o.m) + ac.face + hs.front + ac.head + `</svg>`;
+      eye(o.e, 41, 1) + eye(o.e, 59, 0) + mouth(o.m) + ac.face + hs.front + ac.head + `</svg>`);
   }
   return { SKIN, HAIRC, TOPC, NAMES, KEYS, COUNT, PRESETS, DEFAULT, isFig, parse, presetLock, sanitize, svg };
 });
