@@ -1,9 +1,10 @@
 const express=require("express"),http=require("http"),{Server}=require("socket.io");
 const app=express(),srv=http.createServer(app),io=new Server(srv);
 app.use(express.static(__dirname+"/public"));
+require("./accounts")(app);
 let Edge=null;try{if(process.env.FREE_TTS!=="0")Edge=require("msedge-tts")}catch(e){}
 let edgeFails=0,edgeBad=0;const ttsOn=()=>!!TTS||(!!Edge&&Date.now()>edgeBad);
-const {BASE,buildStaticPool,gen:genQ,pickQuestion,pickEst,distractors}=require("./questions");
+const {BASE,buildStaticPool,gen:genQ,pickQuestion,pickEst,distractors,famKey}=require("./questions");
 const DIFFTXT={leicht:"leicht und allgemein bekannt",mittel:"mittel bis etwas schwer, nichts, was jeder sofort weiß",schwer:"schwer, für Quiz-Profis, aber fair und eindeutig"};
 const KEY=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
 const COL=["#7c3aed","#db2777","#f59e0b","#16a34a","#0ea5e9","#ef4444","#14b8a6","#64748b"],JT=["pass","hint","time"];
@@ -11,6 +12,7 @@ const clean=(x,n)=>String(x==null?"":x).replace(/[<>&"'`\u0000-\u001f]/g,"").sli
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.random()*a.length|0],shuf=a=>[...a].sort(()=>Math.random()-.5),rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const DUMB=["Pizza","Der Mond","Bayern München","42","Hund","Schnitzel","Napoleon","Ich sag mal Berlin","Mario","WLAN","Kartoffel","Dinosaurier"];
 const NAMES=["Lena","Max","Tobi","Jule","Finn","Mia","Ole","Emma","Ben"],AV=["🐸","🐼","🦁","🐙","🦄","🐵","🐧","🤖","👽","🧙","🥷","🦖","🐱","🐶","🐷"];
+const AVT=require("./public/avatar.js"),avIn=x=>AVT.isFig(x)?x:clean(x,4);
 const gen=()=>genQ();
 const fold=s=>String(s).toLowerCase().trim().replace(/[.!?]/g,"").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
@@ -57,15 +59,16 @@ async function refill(r){if(KEY)try{const t=await claude(`Erstelle 20 abwechslun
 const raw=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1)).map(x=>({q:x.t==="est"&&!/^Schätze/.test(x.q)?"Schätze: "+x.q:x.q,a:x.a.map(String),type:x.t==="est"?"est":"text",tol:x.tol||.15,hint:x.h}));
 const fresh=raw.filter(Q=>!r.seen.has(Q.q+(Q.img||""))),fresh2=fresh.filter(Q=>!globalSeen.has(hk(Q))),uniq=[],ks=new Set();
 for(const Q of(fresh2.length>=5?fresh2:fresh)){const k=normKey(Q);if(!ks.has(k)){ks.add(k);uniq.push(Q)}}r.pool=uniq}catch(e){r.aiOk=false}}
+const noteFam=(r,Q)=>{try{(r.recent=r.recent||[]).push(famKey(Q));if(r.recent.length>8)r.recent.shift()}catch(e){}};
 async function nextQ(r){
 for(let attempt=0;attempt<6;attempt++){const cands=[],keys=new Set();
 const add=(Q,src)=>{if(!Q)return;const k=Q.q+(Q.img||"");if(r.seen.has(k)||keys.has(k))return;keys.add(k);cands.push({Q,src})};
 const useAI=KEY&&r.aiOk!==false&&Math.random()<(r.set.topic?1:.5);
 if(useAI){if(r.pool.length<4)await refill(r);r.pool.slice(-6).forEach(Q=>add(Q,"ai"))}
-if(!cands.length)for(let i=0;i<14;i++)add(pickQuestion(r.set.cat,r.seen,r.set.diff,r.avoid),"base");
+if(!cands.length)for(let i=0;i<14;i++)add(pickQuestion(r.set.cat,r.seen,r.set.diff,r.avoid,r.recent),"base");
 const ch=pickFairQuestion(r,cands);
-if(ch){if(ch.src==="ai")r.pool.splice(r.pool.lastIndexOf(ch.Q),1);markSeen(r,ch.Q);return ch.Q}}
-r.seen.clear();const Q=pickQuestion(r.set.cat,r.seen,r.set.diff,r.avoid);markSeen(r,Q);return Q}
+if(ch){if(ch.src==="ai")r.pool.splice(r.pool.lastIndexOf(ch.Q),1);markSeen(r,ch.Q);noteFam(r,ch.Q);return ch.Q}}
+r.seen.clear();const Q=pickQuestion(r.set.cat,r.seen,r.set.diff,r.avoid,r.recent);markSeen(r,Q);noteFam(r,Q);return Q}
 
 function typo(s){if(s.length<4)return s;const i=1+Math.random()*(s.length-2)|0;return Math.random()<.5?s.slice(0,i)+s.slice(i+1):s.slice(0,i)+s[i]+s.slice(i)}
 function botAns(p,Q){const ok=Math.random()<p.skill,v=parseFloat(Q.a[0]);
@@ -82,7 +85,7 @@ const emit=(r,e,d)=>io.to(r.code).emit(e,d),host=r=>r.ps.find(p=>!p.bot);
 const sync=r=>emit(r,"room",{code:r.code,pub:r.pub,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot}))});
 function join(sock,r,d){const bu=cleanPid(d.pid)&&r.ban.get(cleanPid(d.pid));if(bu&&bu>Date.now())return sock.emit("err","Du wurdest aus diesem Raum entfernt. Versuche es in "+Math.ceil((bu-Date.now())/1000)+" Sekunden wieder.");if(r.on||r.ps.length>=10)return sock.emit("err","Raum ist voll oder das Spiel läuft schon.");
 clearTimeout(r.grace);sock.join(r.code);sock.rm=r;const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";
-const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),av:clean(d.av,4)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});sync(r);
+const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});sync(r);
 if(r.pub){if(r.ps.length>=10)begin(r,4);else if(!r.timer){r.timer=setTimeout(()=>begin(r,4),20000);emit(r,"count",20)}}}
 function drop(sock){const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;
 if(!r.on)r.ps=r.ps.filter(x=>x!==p);else{p.bot=true;p.skill=.5;p.off=true}
@@ -185,11 +188,11 @@ if(!s.noreq)for(const x of pendReq.get(s.fid)||[])if(!s.blocked.has(x.from))s.em
 for(const x of pendAcc.get(s.fid)||[])s.emit("friend",x);pendAcc.delete(s.fid)});
 s.on("frq",d=>{if(!s.fid||!d||!FID.test(String(d.to))||d.to===s.fid)return;const now=Date.now();s.rq=(s.rq||[]).filter(t=>now-t<60000);if(s.rq.length>=5)return s.emit("err","Zu viele Anfragen. Bitte warte kurz.");s.rq.push(now);
 s.rt=s.rt||{};if(now-(s.rt[d.to]||0)<30000)return s.emit("err","Du hast dieser Person gerade erst eine Anfrage gesendet.");s.rt[d.to]=now;
-const msg={from:s.fid,name:clean(d.name,14)||"Spieler",av:clean(d.av,4)||"🦊"};let sent=false;const tg=socksOf(d.to);if(tg.some(t=>t.noreq))return s.emit("frsent");
+const msg={from:s.fid,name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"🦊"};let sent=false;const tg=socksOf(d.to);if(tg.some(t=>t.noreq))return s.emit("frsent");
 for(const t of socksOf(d.to))if(!t.noreq&&!t.blocked.has(s.fid)&&!t.friends.has(s.fid)){t.emit("frq",msg);sent=true}
 if(!sent){const q=pendReq.get(d.to)||[];if(q.length<10&&!q.some(x=>x.from===s.fid)){q.push(msg);pendReq.set(d.to,q)}}
 s.emit("frsent")});
-s.on("fra",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const msg={fid:s.fid,name:clean(d.name,14)||"Spieler",av:clean(d.av,4)||"🦊"};const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("friend",msg));else{const q=pendAcc.get(d.to)||[];if(q.length<20){q.push(msg);pendAcc.set(d.to,q)}}});
+s.on("fra",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const msg={fid:s.fid,name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"🦊"};const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("friend",msg));else{const q=pendAcc.get(d.to)||[];if(q.length<20){q.push(msg);pendAcc.set(d.to,q)}}});
 s.on("pres",l=>{if(!Array.isArray(l))return;s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
 s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code})});
 s.on("report",d=>{const r=s.rm;if(!r||!d)return;const p=r.ps.find(x=>x.id===d.id);const me=r.ps.find(x=>x.id===s.id);if(!p||!me||p===me||p.bot)return;
@@ -208,7 +211,7 @@ emit(r,"kickInfo",{name:p.name});sync(r)}
 s.on("kick",id=>hostKick(s,id));s.on("host:kick",id=>hostKick(s,id));
 s.on("profile",d=>{const r=s.rm;if(!r||!d||typeof d!=="object")return;const now=Date.now();if(now-(s.lp||0)<700)return;s.lp=now;const p=r.ps.find(x=>x.id===s.id);if(!p||p.bot)return;
 if(d.st)p.st=UN.normStats(d.st);const st=p.st||UN.normStats({});
-const cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),av:clean(d.av,4)||p.av},st);
+const cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),av:avIn(d.av)||p.av},st);
 p.name=clean(d.name,14)||p.name;p.motto=clean(d.motto,30);p.av=cos.av;p.ttl=cos.ttl;p.bnr=cos.bnr;p.anm=cos.anm;p.frm=cos.frm;p.crd=cos.crd;p.lvl=Math.min(99,UN.lvl(st));
 if(/^#[0-9a-f]{6}$/i.test(d.color))p.color=d.color;
 if("pic" in d){const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";p.pic=r.set.pics===false?"":pic}

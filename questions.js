@@ -134,24 +134,27 @@ const LWT = { leicht: { 1: 5, 2: 1, 3: 0.1 }, mittel: { 1: 0.25, 2: 4, 3: 0.55 }
 const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
 const CATS = [...new Set(BASE.map((x) => x.cat))];
 const famOf = (x) => x.f || x.g || "~" + x.cat;
-function pickQuestion(cat, seen, diff, avoid) {
+const famKey = (x) => (x.cat || "") + "|" + famOf(x);
+function pickQuestion(cat, seen, diff, avoid, recent) {
+  const rc = recent && recent.length ? recent : [], lastCat = rc.length ? rc[rc.length - 1].split("|")[0] : null, rfam = new Set(rc.map((k) => k.slice(0, 80)));
   const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
   const fresh = (x) => free(x) && !(avoid && avoid.has(x.h));
-  const order = !cat || cat === "Mix" ? shuf(CATS) : [cat];
+  let order = !cat || cat === "Mix" ? shuf(CATS) : [cat];
+  if (order.length > 1 && lastCat) order = [...order.filter((c) => c !== lastCat), ...order.filter((c) => c === lastCat)];   // nie zweimal dieselbe Kategorie direkt hintereinander
   let c = order[0], list = [], aged = false;
   for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && fresh(x)); if (l.length) { c = cc; list = l; break; } }
   if (!list.length) for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && free(x)); if (l.length) { c = cc; list = l; aged = true; break; } }
   const by = {};
   for (const x of list) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
   const kinds = Object.keys(by).map((k) => [k, (KW[k] || 0.1) * (by[k].reduce((s, x) => s + LW(x, diff), 0) / by[k].length)]);
-  if (c === "Sprache & Logik") kinds.push(["gen", 0.1 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.02) return gen();
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.1 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.07 && !rfam.has("Sprache & Logik|~Sprache & Logik")) return gen();
   if (!kinds.length) return gen();
   const k = wPick(kinds, (x) => x[1])[0];
   if (k === "gen") return gen();
   const fam = {};
   for (const x of by[k]) (fam[famOf(x)] = fam[famOf(x)] || []).push(x);
   const fl = Object.values(fam);
-  const f = wPick(fl, (l) => Math.sqrt(l.length) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length));
+  const f = wPick(fl, (l) => Math.sqrt(l.length) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
   return wPick(f, (x) => LW(x, diff) * (aged ? (avoid.get(x.h) || 10) : 1));
 }
 
@@ -199,4 +202,4 @@ function distractors(Q, n) {
   return out;
 }
 
-module.exports = { BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
+module.exports = { famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
