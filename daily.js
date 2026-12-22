@@ -41,7 +41,7 @@ function dayData(day) {
   const old = db.day === day ? db : null;
   if (old) return old;
   const r = rng(seedOf("df-daily|" + day));
-  const pool = Q.BASE.filter((x) => x.type === "text" && x.lvl <= 2 && !x.img && x.q.length < 110 && (x.d || x.g) && !/Ergänze|Rätsel/.test(x.q));
+  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && x.q.length < 110 && (x.d || x.g) && !/Ergänze|Rätsel/.test(x.q));
   const cats = shuffle([...new Set(pool.map((x) => x.cat))], r);
   const qs = [];
   for (let i = 0; i < N; i++) {

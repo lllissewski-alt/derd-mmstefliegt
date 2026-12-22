@@ -12,6 +12,7 @@ const { hk } = require("./fairness");
 const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const shuf = (a) => [...a].sort(() => Math.random() - 0.5);
+const BANNED = new Set();   // Fragen, die oft gemeldet wurden (siehe reports.js)
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
 // ---------- Hilfen für die Datenmodule ----------
@@ -139,7 +140,7 @@ function gen() {
 }
 
 const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
-const KW = { text: 0.62, est: 0.12, wf: 0.03, img: 0.1, emoji: 0.06 };
+const KW = { text: 0.58, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.065 };
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
@@ -151,7 +152,7 @@ const famOf = (x) => x.f || x.g || "~" + x.cat;
 const famKey = (x) => (x.cat || "") + "|" + famOf(x);
 function pickQuestion(cat, seen, diff, avoid, recent) {
   const rc = recent && recent.length ? recent : [], lastCat = rc.length ? rc[rc.length - 1].split("|")[0] : null, rfam = new Set(rc.map((k) => k.slice(0, 80)));
-  const free = (x) => !(seen && seen.has(x.q + (x.img || "")));
+  const free = (x) => !BANNED.has(x.h) && !(seen && seen.has(x.q + (x.img || "")));
   const fresh = (x) => free(x) && !(avoid && avoid.has(x.h));
   let order = !cat || cat === "Mix" ? shuf(CATS) : [cat];
   if (order.length > 1 && lastCat) order = [...order.filter((c) => c !== lastCat), ...order.filter((c) => c === lastCat)];   // nie zweimal dieselbe Kategorie direkt hintereinander
@@ -174,7 +175,7 @@ function pickQuestion(cat, seen, diff, avoid, recent) {
 
 function pickEst(cat, seen, avoid) {
   const all = BASE.filter((x) => x.type === "est");
-  const ok = (x) => !(seen && seen.has(x.q)), fr = (x) => ok(x) && !(avoid && avoid.has(x.h));
+  const ok = (x) => !BANNED.has(x.h) && !(seen && seen.has(x.q)), fr = (x) => ok(x) && !(avoid && avoid.has(x.h));
   const inCat = all.filter((x) => (!cat || cat === "Mix" || x.cat === cat) && fr(x));
   const any = all.filter(fr), any2 = all.filter(ok);
   return pick(inCat.length ? inCat : any.length ? any : any2.length ? any2 : all);
@@ -233,4 +234,4 @@ function distractors(Q, n) {
   return out;
 }
 
-module.exports = { famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
+module.exports = { BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };

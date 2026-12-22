@@ -24,3 +24,10 @@ Den geheimen Schlüssel niemals in GitHub oder auf die Webseite schreiben.
 ## Tägliche Challenge
 
 Die Tages-Rangliste wird automatisch in derselben Supabase-Tabelle `accounts` gespeichert (Zeile `__daily__`). Du musst nichts extra einrichten. Sie bleibt erhalten, auch wenn du neue Dateien bei GitHub hochlädst und Render neu startet. Die Zeile bitte nicht löschen.
+
+---
+
+## Neu: Rangliste „Überleben“ und gemeldete Fragen
+
+- Die **Bestenliste von „Überleben“** liegt (wie die Tägliche Challenge) in Supabase in der Tabelle `accounts`, in der Zeile `__survive__`. Die Meldungen zu Fragen liegen in der Zeile `__reports__`. **Diese Zeilen bitte nicht löschen.** Du musst nichts Neues in Supabase einrichten.
+- **Gemeldete Fragen ansehen (freiwillig):** Lege bei Render unter *Environment* einen Eintrag `ADMIN_KEY` an. Der Wert ist ein langes Passwort, das du dir ausdenkst. Danach zeigt `https://deine-seite.onrender.com/api/reports?key=DEIN_PASSWORT` eine Liste aller Meldungen. Eine Frage, die 3 verschiedene Spieler melden, kommt nicht mehr vor.
