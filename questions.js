@@ -71,12 +71,24 @@ for (const f of files) {
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
 
 // Automatische Feinjustierung der Schwierigkeit
+const MID_CAP = new Set("Amsterdam Kopenhagen Dublin Bukarest Sofia Belgrad Zagreb Ljubljana Bratislava Vilnius Riga Tallinn Minsk Kiew Reykjavik Ankara Nairobi Lima Santiago Bogotá Havanna Brasília Brasilia Seoul Bangkok Hanoi Manila Jakarta Teheran Bagdad Riad Kabul Islamabad Pretoria Wellington Abuja Mexiko-Stadt Buenos_Aires Neu-Delhi Jerusalem Lissabon Luxemburg Valletta Nikosia Sarajevo Skopje Tirana Chisinau Kairo Rabat Tunis Algier Caracas Quito Montevideo Asunción La_Paz Kingston Dhaka Kathmandu Colombo Taipeh Singapur Kuala_Lumpur Addis_Abeba Accra Dakar".replace(/_/g," ").split(" ")).add("Buenos Aires").add("Neu-Delhi").add("Addis Abeba").add("Kuala Lumpur").add("La Paz").add("Mexiko-Stadt");
 const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
 for (const x of BASE) {
   x.h = fnv(x.q + (x.img || ""));
   if (x.fixed) continue;
   if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
-  if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : Math.max(x.lvl, 2);
+  if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : MID_CAP.has(x.a[0]) ? 2 : 3;
+}
+// „Normal“ soll Allgemeinwissen sein: Was nur Spezialisten wissen, rutscht in „Schwer“ (lvl 3).
+const FAMOUS_C = new Set("Deutschland Österreich Schweiz Frankreich Italien Spanien Portugal Großbritannien Vereinigtes Königreich Niederlande Belgien Polen Tschechien Ungarn Griechenland Türkei Russland Ukraine Schweden Norwegen Dänemark Finnland Irland USA Kanada Mexiko Brasilien Argentinien Chile Kolumbien Peru Kuba China Japan Indien Südkorea Thailand Vietnam Indonesien Australien Neuseeland Ägypten Südafrika Marokko Nigeria Kenia Israel Iran Irak Saudi-Arabien Island Kroatien Serbien Rumänien Bulgarien Slowakei Slowenien".split(" "));
+const FAMOUS_P = /Einstein|Newton|Edison|Curie|Galilei|Darwin|Bell|Mozart|Beethoven|Vinci|Picasso|Kolumbus|Columbus|Freud|Kopernikus|Pasteur|Gutenberg|Röntgen|Hawking|Tesla|Marx|Goethe|Schiller|Bach|Van Gogh|Michelangelo/;
+for (const x of BASE) {
+  if (x.fixed || x.lvl >= 3 || x.type !== "text") continue;
+  let m;
+  if (/Hauptstadt des US-Bundesstaates/.test(x.q)) x.lvl = /Kalifornien|Texas|Florida|New York/.test(x.q) ? 2 : 3;
+  else if ((m = x.q.match(/^Welche (Währung gilt|Sprache ist Amtssprache) in (.+?)\?$/))) { if (!FAMOUS_C.has(m[2])) x.lvl = 3; }
+  else if (/^Wofür ist .+ vor allem bekannt/.test(x.q) && !FAMOUS_P.test(x.q)) x.lvl = 3;
+  else if (/^Was bedeutet das Fremdwort/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
 }
 
 // Index: Gruppe -> eindeutige Antworten (für Tipps und Bot-Antworten)
@@ -130,7 +142,7 @@ const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
 // "avoid" = Fragen, die Mitspieler in den letzten 10 Spielen schon hatten (Hash -> wie viele Spiele her).
-const LWT = { leicht: { 1: 5, 2: 1, 3: 0.1 }, mittel: { 1: 0.25, 2: 4, 3: 0.55 }, schwer: { 1: 0.1, 2: 1, 3: 5 } };
+const LWT = { leicht: { 1: 6, 2: 0.4, 3: 0 }, mittel: { 1: 3, 2: 2, 3: 0.03 }, schwer: { 1: 0.05, 2: 1.2, 3: 5 } };
 const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
 const CATS = [...new Set(BASE.map((x) => x.cat))];
 const famOf = (x) => x.f || x.g || "~" + x.cat;
