@@ -9,16 +9,16 @@ test("normStats verwirft Müll und Negatives", () => {
 test("normStats(undefined) ergibt Nullstatistik", () => assert.equal(U.normStats(undefined).xp, 0));
 test("Nicht freigeschaltete Kosmetik fällt auf Standard zurück", () => {
   const c = U.sanitize({ ttl: "legende", bnr: "rainbow", anm: "bolt", av: "~G" }, U.normStats({}));
-  assert.deepEqual(c, { ttl: "neuling", bnr: "std", anm: "none", frm: "none", crd: "none", av: "🦊" });
+  assert.deepEqual(c, { ttl: "neuling", bnr: "std", anm: "none", frm: "none", crd: "none", nms: "std", av: "🦊" });
 });
 test("Freigeschaltete Kosmetik bleibt erhalten", () => {
   const st = U.normStats({ wins: 10, best: 10, xp: 40 * 19 * 19 });
   const c = U.sanitize({ ttl: "legende", bnr: "rainbow", anm: "bolt", av: "~G" }, st);
-  assert.deepEqual(c, { ttl: "legende", bnr: "rainbow", anm: "bolt", frm: "none", crd: "none", av: "~G" });
+  assert.deepEqual(c, { ttl: "legende", bnr: "rainbow", anm: "bolt", frm: "none", crd: "none", nms: "std", av: "~G" });
 });
 test("Unbekannte IDs werden zurückgesetzt, normale Emoji-Avatare bleiben", () => {
   const c = U.sanitize({ ttl: "hax", bnr: "", anm: undefined, av: "🐸" }, U.normStats({}));
-  assert.deepEqual(c, { ttl: "neuling", bnr: "std", anm: "none", frm: "none", crd: "none", av: "🐸" });
+  assert.deepEqual(c, { ttl: "neuling", bnr: "std", anm: "none", frm: "none", crd: "none", nms: "std", av: "🐸" });
 });
 test("Jeder Katalog beginnt mit einem immer freigeschalteten Eintrag", () => {
   for (const list of Object.values(U.CATALOG)) assert.ok(list[0][3](U.normStats({})));
