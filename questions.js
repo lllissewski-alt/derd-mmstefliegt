@@ -69,12 +69,14 @@ for (const f of files) {
   }
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
+let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
 
 // Automatische Feinjustierung der Schwierigkeit
 const MID_CAP = new Set("Amsterdam Kopenhagen Dublin Bukarest Sofia Belgrad Zagreb Ljubljana Bratislava Vilnius Riga Tallinn Minsk Kiew Reykjavik Ankara Nairobi Lima Santiago Bogotá Havanna Brasília Brasilia Seoul Bangkok Hanoi Manila Jakarta Teheran Bagdad Riad Kabul Islamabad Pretoria Wellington Abuja Mexiko-Stadt Buenos_Aires Neu-Delhi Jerusalem Lissabon Luxemburg Valletta Nikosia Sarajevo Skopje Tirana Chisinau Kairo Rabat Tunis Algier Caracas Quito Montevideo Asunción La_Paz Kingston Dhaka Kathmandu Colombo Taipeh Singapur Kuala_Lumpur Addis_Abeba Accra Dakar".replace(/_/g," ").split(" ")).add("Buenos Aires").add("Neu-Delhi").add("Addis Abeba").add("Kuala Lumpur").add("La Paz").add("Mexiko-Stadt");
 const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
 for (const x of BASE) {
   x.h = fnv(x.q + (x.img || ""));
+  if (HANDD[x.h] && !x.d) x.d = HANDD[x.h];   // handgeschriebene falsche Antworten
   if (x.fixed) continue;
   if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
   if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : MID_CAP.has(x.a[0]) ? 2 : 3;
@@ -211,6 +213,23 @@ function distractors(Q, n) {
   }
   scored.sort((p, q) => q[0] - p[0]);
   for (const [, t] of scored) if (add(t)) break;
+  if (out.length >= n) return out;
+  // Zahlen: passende Nachbarwerte erzeugen (Jahre bleiben Jahre, kleine Zahlen bleiben klein)
+  if (isNum) {
+    const v = +Q.a[0], big = v >= 1000 && v <= 2100;
+    const steps = big ? [5, 10, 20, 50, 100, 2, 1] : v < 20 ? [1, 2, 3, 4, 5, 6] : [Math.ceil(v * 0.1), Math.ceil(v * 0.25), Math.ceil(v * 0.5), v];
+    for (const st of shuf(steps)) for (const sg of shuf([-1, 1])) { const c = v + sg * st; if (c > 0 && !(big && c > 2100)) add(String(c)); if (out.length >= n) return out; }
+    return out;
+  }
+  // Gleiche Antwortform in derselben Kategorie (Person, Einzelwort, ...) als letzter Ausweg
+  const shape = (t) => /\d/.test(t) ? "n" : /^[A-ZÄÖÜ][\wäöüß.'-]+( [A-ZÄÖÜ][\wäöüß.'-]+){1,2}$/.test(t) ? "p" : /^[A-ZÄÖÜ][\wäöüß-]+$/.test(t) ? "w" : "x";
+  const sh = shape(Q.a[0]);
+  if (sh !== "x" && sh !== "n") {
+    const pool = [];
+    for (const x of BASE) { if (x.type !== "text" || x.cat !== Q.cat || x.q.startsWith("Wahr oder falsch") || !!x.img !== !!Q.img || shape(x.a[0]) !== sh) continue; pool.push([Math.abs(x.a[0].length - len) + Math.random() * 6, x.a[0]]); }
+    pool.sort((p, q) => p[0] - q[0]);
+    for (const [, t] of pool.slice(0, 40)) if (add(t) && out.length >= n) break;
+  }
   return out;
 }
 

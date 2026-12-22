@@ -96,7 +96,7 @@ const ask=(r,ids,ms)=>new Promise(res=>{const got={};let t,end=Date.now()+ms;con
 r.pend={ids,got,done,left:()=>Math.max(0,end-Date.now()),ext:x=>{clearTimeout(t);const l=Math.max(0,end-Date.now())+x;end=Date.now()+l;t=setTimeout(done,l)}}});
 function begin(r,min,d){if(r.on||r.dead||!host(r))return;clearTimeout(r.timer);r.timer=null;r.ps.forEach(x=>{x.rd=false});
 if(d){const c=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));r.set={hearts:c(d.hearts,1,5),t:[10,15,20].includes(+d.t)?+d.t:15,per:c(d.per,1,3),fin:+d.fin===10?10:5,cat:String(d.cat||"Mix").slice(0,20),jok:c(d.jok,0,3),diff:["leicht","mittel","schwer"].includes(d.diff)?d.diff:"mittel",topic:String(d.topic||"").replace(/[^\p{L}\p{N} &\-]/gu,"").trim().slice(0,40),pics:d.pics!==false}}
-if(r.set.pics===false)r.ps.forEach(p=>p.pic="");r.last={min,d};r.avoid=new Map();for(const p of r.ps)if(!p.bot&&p.hist)for(const [h,a] of p.hist)r.avoid.set(h,Math.min(a,r.avoid.get(h)||99));r.game=new Set();const want=Math.max(min,r.ps.length);while(r.ps.length<want){const n=pick(NAMES.filter(x=>!r.ps.some(p=>p.name===x)));const used=r.ps.map(p=>p.av);r.ps.push({id:"bot"+Math.random(),name:n,av:pick(AV.filter(a=>!used.includes(a))),color:pick(COL),motto:"",h:3,log:[],dots:[],jk:[],bot:true,skill:.45+Math.random()*.35})}
+if(r.set.pics===false)r.ps.forEach(p=>p.pic="");r.last={min,d};r.avoid=new Map();for(const p of r.ps)if(!p.bot&&p.hist)for(const [h,a] of p.hist)r.avoid.set(h,Math.min(a,r.avoid.get(h)||99));r.game=new Set();const want=Math.max(min,r.ps.length);while(r.ps.length<want){const n=pick(NAMES.filter(x=>!r.ps.some(p=>p.name===x)));const used=r.ps.map(p=>p.av);r.ps.push({id:"bot"+Math.random(),name:n,av:pick(AVT.PRESETS.map(x=>"p."+x.id).filter(a=>!used.includes(a))),color:pick(COL),crd:pick(UN.CARDS.map(x=>x[0]).filter(x=>x!=="none")),bnr:pick(UN.BANNERS.map(x=>x[0])),nms:pick(UN.NAMEFX.map(x=>x[0])),lvl:1+Math.floor(Math.random()*14),h:3,log:[],dots:[],jk:[],bot:true,skill:.45+Math.random()*.35})}
 r.ps.forEach(p=>{p.h=r.set.hearts;p.jk=p.bot?[]:JT.slice(0,r.set.jok);p.dots=[];p.log=[];p.hr=null});r.fin=false;r.rnd=0;r.on=true;sync(r);play(r).catch(e=>{if(e!=="x")console.error(e)})}
 async function play(r){
 const T=r.set.t*1000,nap=async ms=>{await sleep(ms);if(r.dead)throw"x"},alive=()=>r.ps.filter(p=>p.h>0),sayMs=t=>1500+t.length*110+(ttsOn()?2500:0);
@@ -147,8 +147,8 @@ emit(r,"end",{id:w.id,name:w.name,av:w.av,sc});await hear(w.name+" gewinnt!",400
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}
 const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
 const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
-const EV=["de-DE-ConradNeural","de-DE-KatjaNeural","de-DE-AmalaNeural","de-DE-KillianNeural","de-DE-FlorianMultilingualNeural","de-DE-SeraphinaMultilingualNeural","de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
-function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-DE-ConradNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+const EV=["de-DE-FlorianMultilingualNeural","de-DE-ConradNeural","de-DE-KatjaNeural","de-DE-AmalaNeural","de-DE-KillianNeural","de-DE-SeraphinaMultilingualNeural","de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
+function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-DE-FlorianMultilingualNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
 const {audioStream}=t.toStream(esc(text));const ch=[];audioStream.on("data",d=>ch.push(d));audioStream.on("end",()=>ch.length?res(Buffer.concat(ch)):rej(new Error("leer")));audioStream.on("close",()=>ch.length&&res(Buffer.concat(ch)));audioStream.on("error",rej);setTimeout(()=>rej(new Error("zeit")),12000)}catch(e){rej(e)}})}
 app.get("/tts",async(q,res)=>{const t=String(q.query.t||"").slice(0,300);if(!ttsOn()||!t)return res.sendStatus(404);
 const n=(hits.get(q.ip)||0)+1;hits.set(q.ip,n);if(n>150)return res.sendStatus(429);
@@ -221,4 +221,5 @@ sync(r)});
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
+require("./daily")(io);
 srv.listen(process.env.PORT||3000,()=>console.log("läuft auf Port "+(process.env.PORT||3000)));
