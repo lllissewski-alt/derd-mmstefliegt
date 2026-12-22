@@ -54,7 +54,7 @@ button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:640px){.lvt{disp
 @media(min-width:900px){.lob:has(#dd.open) .party{right:470px}}
 @media(max-width:640px){#app .rcc{top:84px;padding:5px 14px;font-size:14px}#app .rcn{font-size:20px}#app .party{top:130px}.pchip{max-width:calc(100% - 70px)}}
 
-body:has(#app.home) .bg i{display:none}
+.bg i{display:none}
 .rcc{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:8px 18px;font-size:16px;z-index:4;white-space:nowrap}.rcn{font-size:26px;letter-spacing:6px;margin-left:6px}
 #fl{position:absolute;top:92px;left:10px;width:min(380px,calc(100% - 20px));max-height:0;overflow:hidden;transition:max-height .45s ease;background:var(--bg);border-radius:18px;z-index:30;border:0 solid var(--bd)}#fl.open{max-height:60%;overflow:auto;border-width:1px;padding:10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .party{position:absolute;left:0;right:0;top:92px;bottom:190px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;padding:6px 12px;overflow:auto}
@@ -115,9 +115,10 @@ const accSet=a=>{ACC=a;try{a?localStorage.setItem("df_acc",JSON.stringify(a)):lo
 let accT=0;
 function accSave(){if(!ACC)return;clearTimeout(accT);accT=setTimeout(()=>{fetch("/api/save",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+ACC.token},body:JSON.stringify({data:{S,ST,H}})}).then(r=>{if(r.status===401){accSet(null);toast("Bitte melde dich neu an.")}}).catch(()=>{})},3000)}
 const save=()=>{try{localStorage.setItem("df",JSON.stringify(S))}catch(e){}try{liveSync()}catch(e){}try{accSave()}catch(e){}};
-let lsT=0;function liveSync(){if(!room||!sock.connected)return;clearTimeout(lsT);lsT=setTimeout(()=>sock.emit("profile",{name:S.name,av:S.av,color:S.color,ttl:S.ttl,bnr:S.bnr,anm:S.anm,frm:S.frm,crd:S.crd,nms:S.nms,pic:S.pic||"",st:ST}),250)}
+let lsT=0;function liveSync(now){if(!sock.connected)return;try{hello()}catch(e){}if(!room)return;clearTimeout(lsT);lsT=setTimeout(()=>sock.emit("profile",{name:S.name,av:S.av,color:S.color,ttl:S.ttl,bnr:S.bnr,anm:S.anm,frm:S.frm,crd:S.crd,nms:S.nms,pic:S.pic||"",st:ST}),now?0:250)}
 const hostEl=()=>$("#pm")||$("#dd")||app;
-function closePm(){const o=$("#pmo");if(o)o.remove()}
+function saveProf(){save();liveSync(true);toast("Gespeichert ✓ Auch in der Lobby sichtbar.",true)}
+function closePm(){const o=$("#pmo");if(o)o.remove();liveSync(true)}
 function back(){$("#pmo")?closePm():menu()}
 function openPm(k){if($("#pmo"))return;const o=document.createElement("div");o.id="pmo";o.innerHTML='<div id="pm"></div>';document.body.appendChild(o);k==="s"?settings():profil()}
 function kickP(id){const p=room&&room.ps.find(x=>x.id===id);if(p&&confirm(p.name+" wirklich aus dem Raum entfernen?"))sock.emit("host:kick",id)}
@@ -143,7 +144,7 @@ function gainXp(n){const a=lvl(ST);ST.xp+=n;saveST();const b=lvl(ST);if(b>a)toas
 const okId=(id,list)=>list.some(x=>x[0]===id)?id:list[0][0],unl=(list,id)=>{const x=list.find(y=>y[0]===id);return !!x&&x[3](ST)},titleOf=id=>(TITLES.find(t=>t[0]===id)||TITLES[0])[1];
 function fixCosm(){if(!unl(TITLES,S.ttl))S.ttl="neuling";if(!unl(BANNERS,S.bnr))S.bnr="std";if(!unl(ANIMS,S.anm))S.anm="none";if(!unl(FRAMES,S.frm))S.frm="ink";if(!unl(NAMEFX,S.nms))S.nms="std";if(!unl(CARDS,S.crd))S.crd="rays";if(/^~k\d+$/.test(S.av)||/^b(\.\d+)+$/.test(S.av))S.av=AVATAR.DEFAULT;if(AVATAR.isFig(S.av))S.av=AVATAR.sanitize(S.av,ST);else if(AVLOCK[S.av]&&!AVLOCK[S.av][1](ST))S.av="🦊";save()}
 let showRc=false,showFid=false,onl={};const rcode=()=>S.streamer&&!showRc?"••••":room.code;
-const hello=()=>sock.emit("hello",{fid:S.fid,noreq:!!S.streamer,blocked:S.blocked,friends:S.friends.map(f=>f.fid)});
+const hello=()=>sock.emit("hello",{name:S.name,av:S.av,fid:S.fid,noreq:!!S.streamer,blocked:S.blocked,friends:S.friends.map(f=>f.fid)});
 
 function stats(){const L=lvl(ST),pr=Math.round((ST.xp-xpFor(L))/(xpFor(L+1)-xpFor(L))*100),acc=ST.answers?Math.round(ST.correct/ST.answers*100):0,wq=ST.games?Math.round(ST.wins/ST.games*100):0,n=BADGES.filter(b=>b[3](ST)).length;
 app.innerHTML=`<div class="top"><h2>Statistiken</h2><button onclick="menu()">Zurück</button></div><div class="card"><b>Level ${L}</b> · ${ST.xp} XP<div class="tbar"><div style="height:100%;width:${pr}%;background:linear-gradient(90deg,#7c3aed,#db2777)"></div></div></div><div class="card"><div class="row" style="flex-wrap:wrap">${[["🎮",ST.games,"Spiele"],["🏆",ST.wins,"Siege"],["📈",wq+" %","Siegquote"],["✅",acc+" %","richtige Antworten"],["🔥",ST.best,"beste Serie"],["🃏",ST.jokers,"Joker genutzt"],["💔",ST.hl,"Herzen verloren"],["🎉",ST.perfect,"perfekte Runden"]].map(([i,v,l])=>`<div style="flex:1 1 40%;text-align:center;padding:8px"><div style="font-size:28px">${i}</div><div style="font-size:24px;font-weight:800">${v}</div><div class="mu">${l}</div></div>`).join("")}</div></div><div class="card"><b>Auszeichnungen</b> (${n}/${BADGES.length})<div class="badges">${BADGES.map(([i,t,d,f])=>`<div class="bd ${f(ST)?"on":""}"><div style="font-size:30px">${i}</div><div style="font-weight:700;font-size:13px">${t}</div><div class="mu" style="font-size:11px">${d}</div></div>`).join("")}</div></div><p class="mu">Deine Werte liegen auf diesem Gerät. Die Rangliste deines Raums siehst du in der Lobby. Eine Rangliste über alle Spieler bräuchte eine Datenbank.</p>`}
@@ -232,7 +233,7 @@ function cardCard(){return `<div class="card"><b>Kartenhintergrund</b><div class
 function lockCard(list,key,title){return `<div class="card"><b>${title}</b><div class="opts">${list.map(([id,n,how,f])=>{const ok=f(ST);return `<button class="opt ${S[key]===id?"sel":""} ${ok?"":"lock"}" ${ok?`onclick="S.${key}='${id}';save();profil()"`:""}>${ok?"":"🔒 "}${n}<small>${ok?"":how}</small></button>`}).join("")}</div></div>`}
 let ptab="f";
 function profil(){const L=lvl(ST),pr=Math.round((ST.xp-xpFor(L))/(xpFor(L+1)-xpFor(L))*100);
-hostEl().innerHTML=`<div class="top"><h2>Profil</h2><button onclick="back()">Zurück</button></div><div class="pgrid"><div class="pl1"><div class="card"><div class="tile bn-${S.bnr} an-${S.anm} ${S.bnr!=="std"?"bnx":""}" style="--c:${S.color};height:150px;max-width:240px;margin:0 auto 12px;cursor:default">${cardEl(okId(S.crd,CARDS))}${S.pic?`<img class="pic" src="${S.pic}">`:`<span class="em">${avc(S.av)}</span>`}<span class="ti">Lv ${L} · ${titleOf(S.ttl)}</span><span class="nm">${S.name}</span><span class="emb"></span><span class="frm frm-${okId(S.frm,FRAMES)}"></span></div>
+hostEl().innerHTML=`<div class="top"><h2>Profil</h2><span><button onclick="saveProf()">💾 Speichern</button> <button onclick="back()">Zurück</button></span></div><div class="pgrid"><div class="pl1"><div class="card"><div class="tile bn-${S.bnr} an-${S.anm} ${S.bnr!=="std"?"bnx":""}" style="--c:${S.color};height:150px;max-width:240px;margin:0 auto 12px;cursor:default">${cardEl(okId(S.crd,CARDS))}${S.pic?`<img class="pic" src="${S.pic}">`:`<span class="em">${avc(S.av)}</span>`}<span class="ti">Lv ${L} · ${titleOf(S.ttl)}</span><span class="nm">${S.name}</span><span class="emb"></span><span class="frm frm-${okId(S.frm,FRAMES)}"></span></div>
 <div class="mu">Level ${L} · ${ST.xp} XP</div><div class="tbar"><div style="height:100%;width:${pr}%;background:linear-gradient(90deg,#7c3aed,#db2777)"></div></div>
 <label class="mu">Eigenes Bild hochladen<input type="file" accept="image/*" onchange="pickPic(this.files[0])" style="display:block;margin:6px 0"></label>${S.pic?'<button onclick="S.pic=\'\';save();profil()">Bild entfernen</button>':""}</div>
 <div class="card">Dein Name<input id="n" maxlength="14" value="${S.name}"></div>
@@ -344,6 +345,9 @@ function blk(f){S.reqs=S.reqs.filter(x=>x.from!==f);if(!S.blocked.includes(f))S.
 function rmFriend(f){S.friends=S.friends.filter(x=>x.fid!==f);save();hello();drawFriends()}
 let pendInv=[];function invite(f){if(room&&room.pub)return toast("In einer öffentlichen Lobby kannst du niemanden einladen. Erstelle eine private Session.");if(!room){pendInv.push(f);toast("Raum wird erstellt …",true);return go("create",S)}sock.emit("inv",{to:f});toast("Einladung gesendet.",true)}
 function rep(id){const p=room&&room.ps.find(x=>x.id===id);if(!p||$("#ov"))return;const d=document.createElement("div");d.id="ov";d.innerHTML=`<div class="card"><b>${p.name} melden</b><p class="mu">Was ist das Problem?</p>${[["name","Name"],["bild","Profilbild"],["antwort","Antworten"],["sonstiges","Sonstiges"]].map(([k,l])=>`<button class="big" onclick="sock.emit('report',{id:'${id}',reason:'${k}'});document.getElementById('ov').remove()">${l}</button>`).join("")}<button onclick="document.getElementById('ov').remove()">Abbrechen</button></div>`;document.body.appendChild(d)}
+/* Bewegung reduzieren: Szenen (SMIL) anhalten */
+(()=>{let t=0;const rm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||document.body.classList.contains("noanim"),run=()=>{const on=rm();document.querySelectorAll("svg").forEach(v=>{try{on?v.pauseAnimations():v.unpauseAnimations()}catch(e){}})};
+new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})})();
 /* ---- Tägliche Challenge ---- */
 let dqOn=false,dqSt=null;
 const dqK=()=>{try{return JSON.parse(localStorage.getItem("df_daily")||"{}")}catch(e){return{}}};
@@ -361,6 +365,7 @@ app.innerHTML=`<div class="top"><h2>📅 Geschafft!</h2><button onclick="dqOn=fa
 sock.on("dq:status",m=>{if(dqOn)dqStatus(m)});sock.on("dq:q",dqQ);sock.on("dq:res",dqRes);sock.on("dq:end",dqEnd);
 sock.on("frq",m=>{if(S.blocked.includes(m.from)||S.friends.some(f=>f.fid===m.from)||S.reqs.some(r=>r.from===m.from))return;S.reqs.push(m);save();toast("👥 Neue Freundschaftsanfrage von "+m.name,true);drawFriends()});
 sock.on("friend",m=>{if(!S.friends.some(f=>f.fid===m.fid)){S.friends.push(m);save();hello();toast("👥 "+m.name+" ist jetzt dein Freund",true);drawFriends()}});
+sock.on("fnames",l=>{let ch=false;l.forEach(x=>{const f=S.friends.find(y=>y.fid===x.fid);if(f&&(f.name!==x.name||f.av!==x.av)){f.name=x.name;f.av=x.av;ch=true}});if(ch){save();drawFriends&&$("#frw")&&drawFriends()}});
 sock.on("pres",l=>{onl={};l.forEach(x=>onl[x]=1);drawFriends();friendPop(l);drawFL&&$("#fl.open")&&drawFL()});
 sock.on("frsent",()=>toast("Anfrage gesendet.",true));
 sock.on("reported",()=>toast("Danke, die Meldung ist angekommen.",true));
