@@ -87,6 +87,7 @@ module.exports = function mount(app) {
     if (limit("reg" + ip, 6)) return res.status(429).json({ err: "Zu viele Versuche. Bitte warte eine Minute." });
     const user = String(req.body.user || "").trim(), pw = String(req.body.pass || "");
     if (!NAME_RE.test(user)) return res.status(400).json({ err: "Der Nutzername braucht 3 bis 16 Zeichen (Buchstaben, Zahlen, _)." });
+    if (user.startsWith("__")) return res.status(400).json({ err: "Dieser Nutzername ist reserviert." });
     if (pw.length < 6 || pw.length > 100) return res.status(400).json({ err: "Das Passwort braucht mindestens 6 Zeichen." });
     let data; try { data = cleanData(req.body.data); } catch (e) { return res.status(400).json({ err: "Die Profildaten sind zu groß." }); }
     const salt = crypto.randomBytes(16).toString("hex");
