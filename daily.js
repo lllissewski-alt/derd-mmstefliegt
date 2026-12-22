@@ -6,9 +6,31 @@ const FILE = process.env.DAILY_FILE || path.join(__dirname, "daily.json");
 const N = 10, MS = 15000, REVEAL = +process.env.DAILY_REVEAL || 2300;
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 let db = {}; try { db = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { db = {}; }
+// Dauerhaft in Supabase, wenn SUPABASE_URL/SUPABASE_KEY gesetzt sind. Sonst nur Datei.
+const cleanUrl = (u) => { u = String(u || "").trim().replace(/^["']|["']$/g, "").replace(/\/rest\/v1.*$/, "").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) u = "https://" + u; return u; };
+const URL_ = cleanUrl(process.env.SUPABASE_URL), KEY = String(process.env.SUPABASE_KEY || "").trim().replace(/^["']|["']$/g, "");
+const REMOTE = !!(URL_ && KEY);
+const sb = (method, q, body, prefer) => fetch(URL_ + "/rest/v1/" + q, { method, signal: AbortSignal.timeout(9000), headers: { apikey: KEY, ...(KEY.startsWith("eyJ") ? { authorization: "Bearer " + KEY } : {}), "content-type": "application/json", ...(prefer ? { prefer } : {}) }, body: body ? JSON.stringify(body) : undefined });
+// Die Rangliste liegt in einer Zeile der vorhandenen Tabelle "accounts" (Nutzername __daily__, niemand kann sich damit anmelden).
+// So überlebt sie jedes Hochladen neuer Dateien bei GitHub und jeden Render-Neustart, ohne dass du etwas in Supabase einrichten musst.
+const ROW = "__daily__";
+let remoteOk = true;
+const ready = (async () => {
+  if (!REMOTE) return;
+  try {
+    const r = await sb("GET", "accounts?username=eq." + ROW + "&select=data");
+    if (r.ok) { const j = await r.json(); if (j[0] && j[0].data && j[0].data.day) db = j[0].data; }
+    else remoteOk = false;
+  } catch (e) { remoteOk = false; }
+  if (!remoteOk) console.log("[Challenge] Supabase nicht erreichbar – Rangliste liegt nur in einer Datei.");
+})();
 let dirty = false;
 const save = () => { dirty = true; };
-setInterval(() => { if (!dirty) return; dirty = false; try { fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE); } catch (e) { dirty = true; } }, 4000).unref();
+setInterval(async () => {
+  if (!dirty) return; dirty = false;
+  try { fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE); } catch (e) { /* Datei ist nur Reserve */ }
+  if (REMOTE && remoteOk) { try { const r = await sb("POST", "accounts?on_conflict=username", { username: ROW, display: "daily", salt: "x", pass_hash: "!" , data: db, updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal"); if (!r.ok) { dirty = true; console.log("[Challenge] Speichern in Supabase fehlgeschlagen, Status " + r.status); } } catch (e) { dirty = true; } }
+}, 4000).unref();
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const seedOf = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
@@ -67,12 +89,14 @@ module.exports = (io) => {
       s.emit("dq:res", { ok, ans: q.ans, pick: k, gain, score: run.score, i: run.i });
       run.i++; run.timer = setTimeout(() => (run.i >= d.qs.length ? finish() : ask()), REVEAL);
     };
-    s.on("dq:status", (m) => {
+    s.on("dq:status", async (m) => {
+      await ready;
       const fid = clean(m && m.fid, 10), d = dayData(today());
       const mine = d.board.find((b) => b.fid === fid);
       s.emit("dq:status", { day: d.day, played: !!(fid && d.played[fid]), mine: mine ? { score: mine.score, ok: mine.ok, rank: rankOf(d, fid) } : null, total: d.board.length, board: pub(d), n: d.qs.length });
     });
-    s.on("dq:start", (m) => {
+    s.on("dq:start", async (m) => {
+      await ready;
       const fid = clean(m && m.fid, 10); if (!/^[A-Z0-9]{6,10}$/.test(fid)) return;
       const d = dayData(today());
       if (d.played[fid] || (s.dq && !s.dq.done)) return s.emit("dq:status", { day: d.day, played: true, mine: (() => { const b = d.board.find((x) => x.fid === fid); return b ? { score: b.score, ok: b.ok, rank: rankOf(d, fid) } : null; })(), total: d.board.length, board: pub(d), n: d.qs.length });
