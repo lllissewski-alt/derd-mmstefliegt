@@ -28,7 +28,7 @@ const hintCache=new Map();
 function ctxHint(Q){const a=Q.a[0],w=a.split(/\s+/).length,cat=Q.cat||"";
 if(Q.q.startsWith("Wahr oder falsch"))return "Achte auf Wörter wie „nur“, „immer“ oder „nie“ in der Aussage.";
 const th={"Geografie":"Erdkunde","Wissenschaft":"Wissenschaft und Technik","Geschichte":"Geschichte","Film & Musik":"Film, Fernsehen oder Musik","Sport":"Sport","Sprache & Logik":"Sprache oder Logik","Natur & Tiere":"Natur und Tiere","Essen & Trinken":"Essen und Trinken","Technik & Games":"Technik oder Videospiele","Comics & Märchen":"Comics, Märchen oder Geschichten"}[cat];
-return (th?"Das Thema gehört zu "+th+". ":"")+(w>1?"Die Antwort besteht aus mehreren Wörtern.":"Die Antwort ist ein einzelner Begriff.")}
+const L=a.replace(/[^A-Za-zÄÖÜäöüß]/g,"").length;return (w>1?"Die Antwort besteht aus "+w+" Wörtern":"Die Antwort ist ein einzelner Begriff")+(L>=3&&L<=22?" mit "+L+" Buchstaben und beginnt mit „"+a[0].toUpperCase()+"“.":".")}
 function hintFor(Q){if(Q.hint)return Q.hint;const a=Q.a[0],v=parseFloat(a);
 if(Q.q.startsWith("Wahr oder falsch"))return ctxHint(Q);
 if(Q.type==="est"){const r2=x=>Math.abs(x)<20?Math.round(x*10)/10:(()=>{const d=Math.pow(10,Math.floor(Math.log10(Math.abs(x)))-1);return Math.round(x/d)*d})();return "Es ist ungefähr eine dieser Zahlen: "+[...new Set([.5,.75,1,1.3,2].map(m=>r2(v*m)))].join("  ·  ")}
