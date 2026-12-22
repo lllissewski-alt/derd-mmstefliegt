@@ -157,7 +157,7 @@ if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"PO
 else{try{try{b=await edgeSpeak(t,vv)}catch(e){b=await edgeSpeak(t,vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
 cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
 res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
-const online=new Map(),pendReq=new Map(),pendAcc=new Map();
+const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map();
 const socksOf=fid=>[...(online.get(fid)||[])].map(i=>io.sockets.sockets.get(i)).filter(Boolean);
 const FID=/^[A-Z0-9]{6,10}$/;
 app.get("/health",(q,res)=>res.send("ok"));
@@ -184,7 +184,7 @@ sync(r);if(r.on&&r.cur&&r.cur.Q)s.emit("q",{id:r.cur.id,text:r.cur.Q.q,img:r.cur
 if(r.on)return s.emit("err","Das Spiel läuft schon.");join(s,r,d)});
 s.on("spoken",k=>{const r=s.rm;if(!r||k!==r.k||!r.acks)return;r.acks.add(s.id);if(r.ackWait&&r.ps.filter(p=>!p.bot).every(p=>r.acks.has(p.id)))r.ackWait()});
 s.on("hello",d=>{if(!d||!FID.test(String(d.fid)))return;if(s.fid&&online.get(s.fid))online.get(s.fid).delete(s.id);
-s.fid=d.fid;s.noreq=!!d.noreq;s.blocked=new Set((Array.isArray(d.blocked)?d.blocked:[]).filter(x=>FID.test(String(x))).slice(0,300));s.friends=new Set((Array.isArray(d.friends)?d.friends:[]).filter(x=>FID.test(String(x))).slice(0,300));
+s.fid=d.fid;if(d.name)known.set(d.fid,{name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"p.cowboy"});if(known.size>20000)known.delete(known.keys().next().value);s.noreq=!!d.noreq;s.blocked=new Set((Array.isArray(d.blocked)?d.blocked:[]).filter(x=>FID.test(String(x))).slice(0,300));s.friends=new Set((Array.isArray(d.friends)?d.friends:[]).filter(x=>FID.test(String(x))).slice(0,300));
 if(!online.has(s.fid))online.set(s.fid,new Set());online.get(s.fid).add(s.id);
 if(!s.noreq)for(const x of pendReq.get(s.fid)||[])if(!s.blocked.has(x.from))s.emit("frq",x);pendReq.delete(s.fid);
 for(const x of pendAcc.get(s.fid)||[])s.emit("friend",x);pendAcc.delete(s.fid)});
@@ -195,7 +195,7 @@ for(const t of socksOf(d.to))if(!t.noreq&&!t.blocked.has(s.fid)&&!t.friends.has(
 if(!sent){const q=pendReq.get(d.to)||[];if(q.length<10&&!q.some(x=>x.from===s.fid)){q.push(msg);pendReq.set(d.to,q)}}
 s.emit("frsent")});
 s.on("fra",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const msg={fid:s.fid,name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"🦊"};const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("friend",msg));else{const q=pendAcc.get(d.to)||[];if(q.length<20){q.push(msg);pendAcc.set(d.to,q)}}});
-s.on("pres",l=>{if(!Array.isArray(l))return;s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
+s.on("pres",l=>{if(!Array.isArray(l))return;{const fn=l.filter(x=>FID.test(String(x))&&known.has(x)&&s.friends&&s.friends.has(x)).slice(0,300).map(x=>({fid:x,...known.get(x)}));if(fn.length)s.emit("fnames",fn)}s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
 s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code})});
 s.on("report",d=>{const r=s.rm;if(!r||!d)return;const p=r.ps.find(x=>x.id===d.id);const me=r.ps.find(x=>x.id===s.id);if(!p||!me||p===me||p.bot)return;
 const why=["name","bild","antwort","sonstiges"].includes(d.reason)?d.reason:"sonstiges";const k=p.pid||p.id,rp=(r.reports[k]=r.reports[k]||{});(rp[why]=rp[why]||new Set()).add(me.pid||me.id);
@@ -211,13 +211,14 @@ if(r.pend){r.pend.ids=r.pend.ids.filter(i=>i!==p.id);if(r.pend.ids.every(i=>i in
 if(t){t.emit("kicked");t.leave(r.code);t.rm=null}
 emit(r,"kickInfo",{name:p.name});sync(r)}
 s.on("kick",id=>hostKick(s,id));s.on("host:kick",id=>hostKick(s,id));
-s.on("profile",d=>{const r=s.rm;if(!r||!d||typeof d!=="object")return;const now=Date.now();if(now-(s.lp||0)<700)return;s.lp=now;const p=r.ps.find(x=>x.id===s.id);if(!p||p.bot)return;
+const applyProf=d=>{const r=s.rm;if(!r||!d||typeof d!=="object")return;s.lp=Date.now();const p=r.ps.find(x=>x.id===s.id);if(!p||p.bot)return;
 if(d.st)p.st=UN.normStats(d.st);const st=p.st||UN.normStats({});
 const cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||p.av},st);
 p.name=clean(d.name,14)||p.name;p.motto=clean(d.motto,30);p.av=cos.av;p.ttl=cos.ttl;p.bnr=cos.bnr;p.anm=cos.anm;p.frm=cos.frm;p.crd=cos.crd;p.nms=cos.nms;p.lvl=Math.min(99,UN.lvl(st));
 if(/^#[0-9a-f]{6}$/i.test(d.color))p.color=d.color;
 if("pic" in d){const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";p.pic=r.set.pics===false?"":pic}
-sync(r)});
+sync(r)};
+s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.lp||0));clearTimeout(s.lpT);if(w>0)s.lpT=setTimeout(()=>applyProf(d),w);else applyProf(d)});
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
