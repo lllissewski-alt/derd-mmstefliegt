@@ -12,7 +12,8 @@
     // Comic-Figuren (~k1, ~k2 und ~k4 sind von Anfang an frei)
     "~k3":["Level 3",s=>lvl(s)>=3],"~k5":["Level 5",s=>lvl(s)>=5],"~k6":["Serie 5",s=>s.best>=5],"~k7":["Level 7",s=>lvl(s)>=7],"~k8":["10 Siege",s=>s.wins>=10],"~k9":["Erster Sieg",s=>s.wins>=1],"~k10":["Level 10",s=>lvl(s)>=10],"~k11":["Perfekte Runde",s=>s.perfect>=1],"~k12":["75 % richtig (100 Antworten)",s=>s.answers>=100&&s.correct/s.answers>=.75]};
   // Feld im Spielerprofil -> Liste. Neue Kategorien (z. B. frm, card) hier ergänzen.
-  const CATALOG = { ttl: TITLES, bnr: BANNERS, anm: ANIMS, frm: FRAMES, crd: CARDS };
+  const NAMEFX = [["std","Standard","Immer",()=>true],["comic","Comic","Level 2",s=>lvl(s)>=2],["neon","Neon","Level 3",s=>lvl(s)>=3],["retro","Retro","Level 5",s=>lvl(s)>=5],["gold","Gold","Erster Sieg",s=>s.wins>=1],["glitzer","Glitzer","Level 8",s=>lvl(s)>=8],["eis","Eis","Perfekte Runde",s=>s.perfect>=1],["feuer","Feuer","Serie 5",s=>s.best>=5],["galaxie","Galaxie","Level 10",s=>lvl(s)>=10],["regenbogen","Regenbogen","10 Siege",s=>s.wins>=10]];
+  const CATALOG = { nms: NAMEFX, ttl: TITLES, bnr: BANNERS, anm: ANIMS, frm: FRAMES, crd: CARDS };
   const FIELDS = ["games","wins","finals","answers","correct","streak","best","jokers","hl","perfect","xp"];
 
   // Statistik vom Client säubern: nur bekannte Felder, nur endliche, nicht-negative Ganzzahlen.
@@ -31,5 +32,5 @@
     else out.av = (/^~k\d+$/.test(c.av) || /^b(\.\d+)+$/.test(c.av)) ? (AVT ? AVT.DEFAULT : "🦊") : AVLOCK[c.av] && !AVLOCK[c.av][1](st) ? "🦊" : c.av;
     return out;
   }
-  return { lvl, xpFor, TITLES, BANNERS, ANIMS, FRAMES, CARDS, AVLOCK, CATALOG, normStats, isUnlocked, sanitize };
+  return { lvl, xpFor, NAMEFX, TITLES, BANNERS, ANIMS, FRAMES, CARDS, AVLOCK, CATALOG, normStats, isUnlocked, sanitize };
 });
