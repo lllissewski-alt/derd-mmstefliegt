@@ -26,6 +26,7 @@ const ready = (async () => {
 })();
 let dirty = false;
 const save = () => { dirty = true; };
+require("./hooks").on("forget", (fid) => { if (db && db.board) { db.board = db.board.filter((b) => b.fid !== fid); save(); } });
 setInterval(async () => {
   if (!dirty) return; dirty = false;
   try { fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE); } catch (e) { /* Datei ist nur Reserve */ }

@@ -5,6 +5,7 @@ const store = require("./store");
 const FILE = process.env.SURVIVE_FILE || path.join(__dirname, "survive.json");
 const MS = 15000, MS_HARD = 10000, REVEAL = +process.env.SURVIVE_REVEAL || 1600, HEARTS = 3;
 const db = store("__survive__", FILE, () => ({ top: [] }));
+require("./hooks").on("forget", async (fid) => { await db.ready; db.data.top = db.data.top.filter((x) => x.fid !== fid); db.save(); });
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const lvlsFor = (n) => (n < 5 ? [1] : n < 10 ? [1, 2] : n < 16 ? [2] : n < 22 ? [2, 3] : [3]);
 const msFor = (n) => (n >= 12 ? MS_HARD : MS);

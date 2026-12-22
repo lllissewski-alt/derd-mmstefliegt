@@ -1,5 +1,6 @@
 // Konten: Nutzername + Passwort. Die Daten liegen in Supabase (dauerhaft). Ohne Supabase-Einstellungen
 // werden sie nur in einer Datei gespeichert (geht bei Render nach einem Neustart verloren) - gut zum Testen.
+const hooks = require("./hooks");
 const crypto = require("crypto"), fs = require("fs"), path = require("path"), express = require("express");
 const cleanUrl = (u) => { u = String(u || "").trim().replace(/^["\']|["\']$/g, "").replace(/\/rest\/v1.*$/, "").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) u = "https://" + u; return u; };
 const URL_ = cleanUrl(process.env.SUPABASE_URL), KEY = String(process.env.SUPABASE_KEY || "").trim().replace(/^["']|["']$/g, "");
@@ -34,6 +35,11 @@ const addAcc = async (a) => {
   if (r.status === 409) return false;
   if (!r.ok) throw new Error("db " + r.status);
   return true;
+};
+const delAcc = async (u) => {
+  if (!USE_DB) { delete mem[u]; dirty = true; return; }
+  const r = await sb("DELETE", `accounts?username=eq.${encodeURIComponent(u)}`, null, "return=minimal");
+  if (!r.ok) throw new Error("db " + r.status);
 };
 const setData = async (u, data) => {
   if (!USE_DB) { if (mem[u]) { mem[u].data = data; dirty = true; } return; }
@@ -84,11 +90,12 @@ module.exports = function mount(app) {
 
   app.post("/api/register", wrap(async (req, res) => {
     const ip = req.ip;
-    if (limit("reg" + ip, 6)) return res.status(429).json({ err: "Zu viele Versuche. Bitte warte eine Minute." });
+    if (limit("reg" + ip, +process.env.REG_LIMIT || 6)) return res.status(429).json({ err: "Zu viele Versuche. Bitte warte eine Minute." });
     const user = String(req.body.user || "").trim(), pw = String(req.body.pass || "");
     if (!NAME_RE.test(user)) return res.status(400).json({ err: "Der Nutzername braucht 3 bis 16 Zeichen (Buchstaben, Zahlen, _)." });
     if (user.startsWith("__")) return res.status(400).json({ err: "Dieser Nutzername ist reserviert." });
     if (pw.length < 6 || pw.length > 100) return res.status(400).json({ err: "Das Passwort braucht mindestens 6 Zeichen." });
+    if (req.body.agree !== true) return res.status(400).json({ err: "Bitte bestätige, dass du mindestens 16 Jahre alt bist und die Datenschutzerklärung gelesen hast." });
     let data; try { data = cleanData(req.body.data); } catch (e) { return res.status(400).json({ err: "Die Profildaten sind zu groß." }); }
     const salt = crypto.randomBytes(16).toString("hex");
     const ok = await addAcc({ username: user.toLowerCase(), display: user, salt, pass_hash: hashPw(pw, salt), data });
@@ -129,6 +136,18 @@ module.exports = function mount(app) {
     const salt = crypto.randomBytes(16).toString("hex");
     if (USE_DB) { const r = await sb("PATCH", `accounts?username=eq.${encodeURIComponent(u)}`, { salt, pass_hash: hashPw(nw, salt) }, "return=minimal"); if (!r.ok) throw new Error("db"); }
     else { mem[u].salt = salt; mem[u].pass_hash = hashPw(nw, salt); dirty = true; }
+    res.json({ ok: true });
+  }));
+  // Konto endgültig löschen (nur mit Passwort). Entfernt auch die Einträge in den Ranglisten.
+  app.post("/api/delete", wrap(async (req, res) => {
+    const u = auth(req); if (!u) return res.status(401).json({ err: "Bitte melde dich neu an." });
+    if (limit("del" + u, 5)) return res.status(429).json({ err: "Zu viele Versuche. Bitte warte eine Minute." });
+    const a = await getAcc(u); if (!a) return res.status(401).json({ err: "Bitte melde dich neu an." });
+    const h = hashPw(String(req.body.pass || "").slice(0, 100), a.salt);
+    if (h.length !== a.pass_hash.length || !crypto.timingSafeEqual(Buffer.from(h), Buffer.from(a.pass_hash))) return res.status(401).json({ err: "Das Passwort stimmt nicht." });
+    await delAcc(u);
+    const fid = a.data && a.data.S && a.data.S.fid;
+    if (/^[A-Z0-9]{6,10}$/.test(String(fid))) hooks.emit("forget", fid);
     res.json({ ok: true });
   }));
   process.once("exit", flush);
