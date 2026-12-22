@@ -1,0 +1,25 @@
+// Kompletter Spieldurchlauf mit 2 Menschen (A=Host, B) + Bots. node tests/soak.js
+const {spawn}=require("child_process"),{io}=require("socket.io-client"),path=require("path");
+const PORT=3700+Math.floor(Math.random()*200),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const proc=spawn("node",["server.js"],{cwd:path.join(__dirname,".."),env:{...process.env,PORT,SEEN_FILE:"/tmp/seen-soak.json",FREE_TTS:"0",ANTHROPIC_API_KEY:""}});
+const log=[],errs=[];proc.stderr.on("data",d=>errs.push(String(d)));
+const mk=(name,pid)=>new Promise(res=>{const s=io("http://localhost:"+PORT,{transports:["websocket"]});s.room=null;s.name=name;s.ev={};
+ s.onAny((e,d)=>{s.ev[e]=(s.ev[e]||0)+1;if(e==="err")errs.push(name+" err: "+d)});
+ s.on("room",d=>s.room=d);s.on("ackreq",k=>s.emit("spoken",k));
+ s.on("q",d=>{if(d.id===s.id||d.id==="all")setTimeout(()=>s.emit("answer",d.opts&&d.opts.length?d.opts[0]:(d.kind==="est"?"100":"Test")),300+Math.random()*700)});
+ s.on("vote",d=>{const o=(d.ps||[]).find(p=>p.id!==s.id);if(o)setTimeout(()=>s.emit("vote",o.id),400)});
+ s.on("tie",d=>{});s.on("connect",()=>res(s))});
+(async()=>{await wait(1500);
+ const me=n=>({name:n,av:"p.cowboy",color:"#7c3aed",pid:"pid"+n+"123456789",hist:[],nms:"std",crd:"wueste"});
+ const A=await mk("Anna"),B=await mk("Bob");A.emit("create",me("Anna"));await wait(500);const code=A.room.code;B.emit("join",{...me("Bob"),code});await wait(500);
+ let ok=true;const chk=(c,m)=>{console.log((c?"OK  ":"FEHLER ")+m);if(!c)ok=false};
+ chk(A.room.ps.length===2,"2 Spieler in der Lobby");
+ A.emit("start",{fill:4,hearts:1,t:10,per:1,fin:3,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:true});await wait(400);chk(!A.room.on,"Start ohne Bereit wird abgelehnt");
+ B.emit("ready",true);await wait(300);chk(A.room.ps.find(p=>p.id===B.id).rd,"Bereit-Status beim Host sichtbar");
+ A.emit("start",{fill:4,hearts:1,t:10,per:1,fin:3,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:true});
+ const t0=Date.now();let ended=false;A.on("end",()=>ended=true);
+ while(!ended&&Date.now()-t0<240000)await wait(500);
+ chk(ended,"Spiel endet regulär ("+Math.round((Date.now()-t0)/1000)+" s)");
+ console.log("Events A:",JSON.stringify(A.ev));
+ chk(errs.length===0,"keine Fehler: "+errs.join("|").slice(0,300));
+ A.close();B.close();proc.kill();process.exit(ok?0:1)})();
