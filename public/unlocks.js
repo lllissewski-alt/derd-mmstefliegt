@@ -13,26 +13,31 @@
     "~k3":["Level 3",s=>lvl(s)>=3],"~k5":["Level 5",s=>lvl(s)>=5],"~k6":["Serie 5",s=>s.best>=5],"~k7":["Level 7",s=>lvl(s)>=7],"~k8":["10 Siege",s=>s.wins>=10],"~k9":["Erster Sieg",s=>s.wins>=1],"~k10":["Level 10",s=>lvl(s)>=10],"~k11":["Perfekte Runde",s=>s.perfect>=1],"~k12":["75 % richtig (100 Antworten)",s=>s.answers>=100&&s.correct/s.answers>=.75]};
   // Feld im Spielerprofil -> Liste. Neue Kategorien (z. B. frm, card) hier ergänzen.
   const NAMEFX = [["std","Standard","Immer",()=>true],["comic","Comic","Level 2",s=>lvl(s)>=2],["neon","Neon","Level 3",s=>lvl(s)>=3],["retro","Retro","Level 5",s=>lvl(s)>=5],["gold","Gold","Erster Sieg",s=>s.wins>=1],["glitzer","Glitzer","Level 8",s=>lvl(s)>=8],["eis","Eis","Perfekte Runde",s=>s.perfect>=1],["feuer","Feuer","Serie 5",s=>s.best>=5],["galaxie","Galaxie","Level 10",s=>lvl(s)>=10],["regenbogen","Regenbogen","10 Siege",s=>s.wins>=10]];
-  // Kleine Flagge auf der Spielerkarte (Bilder liegen in public/assets/flags, alle frei wählbar)
-  const FLAGS = [["none","Keine","Immer",()=>true],["al","Albanien","Immer",()=>true],["ar","Argentinien","Immer",()=>true],["am","Armenien","Immer",()=>true],["au","Australien","Immer",()=>true],["be","Belgien","Immer",()=>true],["br","Brasilien","Immer",()=>true],["bg","Bulgarien","Immer",()=>true],["cl","Chile","Immer",()=>true],["cn","China","Immer",()=>true],["de","Deutschland","Immer",()=>true],["dk","Dänemark","Immer",()=>true],["ee","Estland","Immer",()=>true],["eu","Europa","Immer",()=>true],["fi","Finnland","Immer",()=>true],["fr","Frankreich","Immer",()=>true],["ge","Georgien","Immer",()=>true],["gr","Griechenland","Immer",()=>true],["gb","Großbritannien","Immer",()=>true],["in","Indien","Immer",()=>true],["id","Indonesien","Immer",()=>true],["ie","Irland","Immer",()=>true],["is","Island","Immer",()=>true],["il","Israel","Immer",()=>true],["it","Italien","Immer",()=>true],["jm","Jamaika","Immer",()=>true],["jp","Japan","Immer",()=>true],["ca","Kanada","Immer",()=>true],["ke","Kenia","Immer",()=>true],["co","Kolumbien","Immer",()=>true],["hr","Kroatien","Immer",()=>true],["cu","Kuba","Immer",()=>true],["lv","Lettland","Immer",()=>true],["lt","Litauen","Immer",()=>true],["lu","Luxemburg","Immer",()=>true],["mt","Malta","Immer",()=>true],["ma","Marokko","Immer",()=>true],["mx","Mexiko","Immer",()=>true],["nz","Neuseeland","Immer",()=>true],["nl","Niederlande","Immer",()=>true],["ng","Nigeria","Immer",()=>true],["no","Norwegen","Immer",()=>true],["pk","Pakistan","Immer",()=>true],["pe","Peru","Immer",()=>true],["ph","Philippinen","Immer",()=>true],["pl","Polen","Immer",()=>true],["pt","Portugal","Immer",()=>true],["pr","Puerto Rico","Immer",()=>true],["ro","Rumänien","Immer",()=>true],["ru","Russland","Immer",()=>true],["sa","Saudi-Arabien","Immer",()=>true],["se","Schweden","Immer",()=>true],["ch","Schweiz","Immer",()=>true],["sk","Slowakei","Immer",()=>true],["si","Slowenien","Immer",()=>true],["es","Spanien","Immer",()=>true],["za","Südafrika","Immer",()=>true],["kr","Südkorea","Immer",()=>true],["th","Thailand","Immer",()=>true],["cz","Tschechien","Immer",()=>true],["tn","Tunesien","Immer",()=>true],["tr","Türkei","Immer",()=>true],["us","USA","Immer",()=>true],["ua","Ukraine","Immer",()=>true],["hu","Ungarn","Immer",()=>true],["ae","Vereinigte Arabische Emirate","Immer",()=>true],["vn","Vietnam","Immer",()=>true],["cy","Zypern","Immer",()=>true],["eg","Ägypten","Immer",()=>true],["at","Österreich","Immer",()=>true]];
-  const CATALOG = { nms: NAMEFX, ttl: TITLES, bnr: BANNERS, anm: ANIMS, frm: FRAMES, crd: CARDS, flg: FLAGS };
+  const CATALOG = { nms: NAMEFX, ttl: TITLES, bnr: BANNERS, anm: ANIMS, frm: FRAMES, crd: CARDS };
   const FIELDS = ["games","wins","finals","answers","correct","streak","best","jokers","hl","perfect","xp","sday","sn","sbest","sfz","shist","duw","surv"];
+
+  // Freischalt-Codes: Der Server trägt eingelöste Rechte in stats.cx ein ("all", "pro" oder "crd:nebel" = Kategorie:Kennung).
+  const CX_RE = /^(all|pro|(nms|ttl|bnr|anm|frm|crd):[a-z0-9_]{1,24})$/;
+  const hasCx = (st, token) => !!(st && Array.isArray(st.cx) && st.cx.includes(token));
+  // "all" (Code GOAT o. Ä.): alle Bedingungen gelten als erfüllt. Nur zum Prüfen von Freischaltungen benutzen, nicht zum Anzeigen von Level.
+  const eff = (st) => hasCx(st, "all") ? Object.assign({}, st, { xp: 4e6, games: 9999, wins: 9999, finals: 9999, answers: 99999, correct: 90000, streak: 999, best: 999, jokers: 999, hl: 999, perfect: 999, sbest: 999, duw: 999, surv: 999 }) : st;
 
   // Statistik vom Client säubern: nur bekannte Felder, nur endliche, nicht-negative Ganzzahlen.
   function normStats(raw) {
     const o = {}, r = raw && typeof raw === "object" ? raw : {};
     for (const k of FIELDS) { const v = Number(r[k]); o[k] = Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e7) : 0; }
+    o.cx = Array.isArray(r.cx) ? [...new Set(r.cx.filter((t) => typeof t === "string" && CX_RE.test(t)))].slice(0, 200) : [];
     return o;
   }
-  const isUnlocked = (list, id, st) => { const x = list.find((y) => y[0] === id); return !!x && !!x[3](st); };
+  const isUnlocked = (list, id, st, field) => { const x = list.find((y) => y[0] === id); return !!x && (!!x[3](eff(st)) || (!!field && hasCx(st, field + ":" + id))); };
   // Setzt nicht freigeschaltete oder unbekannte Kosmetik auf den Standard zurück.
   function sanitize(c, st) {
-    const out = {};
-    for (const [field, list] of Object.entries(CATALOG)) out[field] = isUnlocked(list, c[field], st) ? c[field] : list[0][0];
+    const out = {}, ef = eff(st);
+    for (const [field, list] of Object.entries(CATALOG)) out[field] = isUnlocked(list, c[field], st, field) ? c[field] : list[0][0];
     const AVT = typeof AVATAR !== "undefined" ? AVATAR : (typeof require === "function" ? require("./avatar.js") : null);
-    if (AVT && AVT.isFig(c.av)) out.av = AVT.sanitize(c.av, st);
-    else out.av = (/^~k\d+$/.test(c.av) || /^b(\.\d+)+$/.test(c.av)) ? (AVT ? AVT.DEFAULT : "🦊") : AVLOCK[c.av] && !AVLOCK[c.av][1](st) ? "🦊" : c.av;
+    if (AVT && AVT.isFig(c.av)) out.av = AVT.sanitize(c.av, ef);
+    else out.av = (/^~k\d+$/.test(c.av) || /^b(\.\d+)+$/.test(c.av)) ? (AVT ? AVT.DEFAULT : "🦊") : AVLOCK[c.av] && !AVLOCK[c.av][1](ef) ? "🦊" : c.av;
     return out;
   }
-  return { lvl, xpFor, NAMEFX, TITLES, BANNERS, ANIMS, FRAMES, CARDS, FLAGS, AVLOCK, CATALOG, normStats, isUnlocked, sanitize };
+  return { lvl, xpFor, NAMEFX, TITLES, BANNERS, ANIMS, FRAMES, CARDS, AVLOCK, CATALOG, normStats, isUnlocked, sanitize, eff, hasCx, CX_RE };
 });
