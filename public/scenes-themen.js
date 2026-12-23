@@ -149,9 +149,13 @@ ${Array.from({ length: 3 }, (_, i) => `<circle cx="44" cy="-46" r="5" fill="#f1f
   // ===================== DSCHUNGEL =====================
   const fern = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><g>${rock(3, 0, 0, 5)}${[-60, -30, 0, 30, 60].map((a) => `<path d="M0 0 Q${Math.sin(a * Math.PI / 180) * 20} -22 ${Math.sin(a * Math.PI / 180) * 34} -${(26 - Math.abs(a) * .12).toFixed(0)}" stroke="${c || "#15803d"}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("")}</g></g>`;
   SC.wasserfall = sky("wf", "#bbf7d0", "#14532d", `${cloud(-40, 16, 1, 70, 0, .6)}
+<path d="M54 150 V48 Q122 36 190 46 V150Z" fill="#78716c" ${ink()}/><path d="M54 48 Q122 36 190 46 V57 Q122 47 54 59Z" fill="#15803d" ${ink(1.5)}/>
+<path d="M66 82 q8 6 6 16 M176 78 q-6 8 -4 18 M70 120 q6 -3 12 0 M164 112 q6 -4 12 0" stroke="#57534e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 <path d="M0 150 V50 Q30 30 60 48 L72 150Z" fill="#57534e" ${ink()}/><path d="M240 150 V44 Q210 28 184 46 L172 150Z" fill="#57534e" ${ink()}/>
 <path d="M0 50 Q30 30 60 48 V60 Q30 50 0 64Z M240 44 Q210 28 184 46 V58 Q210 46 240 60Z" fill="#15803d" ${ink(1.5)}/>
-<rect x="72" y="50" width="100" height="84" fill="#bae6fd" ${ink()}/>${Array.from({ length: 9 }, (_, i) => `<path d="M${80 + i * 10} 50 V130" stroke="#fff" stroke-width="3.4" stroke-dasharray="10 8" opacity=".85"><animate attributeName="stroke-dashoffset" values="0;-36" dur="${(.9 + (i % 3) * .2).toFixed(1)}s" repeatCount="indefinite"/></path>`).join("")}
+<path d="M84 49 Q122 41 160 49 V60 H84Z" fill="#7dd3fc" ${ink(1.5)}/><path d="M92 52 H112 M126 50 H148" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"><animate attributeName="opacity" values=".8;.3;.8" dur="2s" repeatCount="indefinite"/></path>
+<rect x="88" y="58" width="68" height="76" fill="#bae6fd"/><path d="M88 58 V134 M156 58 V134" stroke="#0369a1" stroke-width="2" opacity=".5"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${93 + i * 7.4} 60 V130" stroke="#fff" stroke-width="3.2" stroke-dasharray="10 8" opacity=".85"><animate attributeName="stroke-dashoffset" values="0;-36" dur="${(.9 + (i % 3) * .2).toFixed(1)}s" repeatCount="indefinite"/></path>`).join("")}
+<path d="M80 136 q4 -10 14 -8 q5 4 2 10Z M150 136 q4 -9 14 -8 q6 3 4 10Z" fill="#a8a29e" ${ink(1.4)}/>
 <ellipse cx="122" cy="136" rx="62" ry="12" fill="#38bdf8" ${ink()}/><g clip-path="url(#wf-c)">${waves(138, "#e0f2fe", .9, 3)}</g><circle cx="122" cy="128" r="14" fill="#fff" opacity=".5">${blink(.5, .1, 2)}</circle>
 ${fern(16, 140, 1.1)}${fern(228, 140, 1.2, "#16a34a")}${fern(62, 144, .9, "#22c55e")}${fern(184, 146, .8)}${tree(34, 92, 1, "#166534")}${tree(212, 90, 1, "#15803d")}
 <g transform="translate(0 0)"><g>${slide(260, -6, 20, 0)}<g transform="translate(-30 58)"><path d="M0 0 Q-6 -8 -2 -3Z M0 0 Q6 -8 2 -3Z" fill="#f97316" ${ink(1.1)}>${blink(1, .4, .3)}</path></g></g></g>`, `<clipPath id="wf-c"><ellipse cx="122" cy="136" rx="60" ry="10"/></clipPath>`);
@@ -167,6 +171,6 @@ ${[[22, 132, 1.5, "#166534"], [220, 128, 1.6, "#15803d"]].map(([x, y, s, c]) => 
   SC.dschungelnacht = sky("dn", "#052e16", "#0f3d2e", `${stars(71, 22, 56)}<circle cx="176" cy="36" r="30" fill="#fef9c3" opacity=".14">${blink(.1, .22, 6)}</circle>${moon(176, 36, 17)}
 <path d="M0 150 V70 Q30 58 56 86 Q84 60 116 90 Q150 64 190 90 Q220 66 240 84 V150Z" fill="#052e16" ${ink()}/>
 ${[[24, 146, 1.6], [214, 146, 1.7], [120, 150, 1.4]].map(([x, y, s]) => palm(x, y, s, "#14532d")).join("")}${fern(60, 148, 1.3, "#14532d")}${fern(168, 148, 1.3, "#166534")}${fern(96, 150, 1, "#14532d")}${fern(144, 150, 1.1, "#166534")}
-<g transform="translate(120 108)"><path d="M-12 0 Q-14 -12 0 -14 Q14 -12 12 0Z" fill="#0f172a"/><g>${blink(1, 1, 5)}<circle cx="-5" cy="-8" r="2.4" fill="#facc15"><animate attributeName="r" values="2.4;2.4;.2;2.4;2.4" dur="5s" repeatCount="indefinite"/></circle><circle cx="5" cy="-8" r="2.4" fill="#facc15"><animate attributeName="r" values="2.4;2.4;.2;2.4;2.4" dur="5s" repeatCount="indefinite"/></circle></g></g>
+${TIERE.panther(112, 141, .8, 1, 0)}
 ${flies(17, 26, 6, 234, 84, 142)}${flies(18, 8, 6, 234, 84, 142, "#86efac")}`);
 })(typeof self !== "undefined" ? self : this);

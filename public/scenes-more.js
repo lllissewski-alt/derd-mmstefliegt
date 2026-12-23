@@ -26,7 +26,7 @@
   // ===== Orte =====
   SC.park = sky("pk", "#7dd3fc", "#d9f99d", `${sun(196, 30, 12)}${cloud(-40, 24, 1, 60, 0)}${cloud(-40, 46, .7, 80, -30, .8)}${bird(-30, 36, .7, 18, -3)}
 ${land(98, "#86efac", 10)}<ellipse cx="170" cy="118" rx="48" ry="14" fill="#38bdf8" ${ink()}/><g clip-path="url(#pkc)">${waveRow(118, "#e0f2fe", .9, 4)}</g>
-<g transform="translate(150 118)"><g>${slide(36, 0, 8, 0)}<ellipse rx="7" ry="4.5" fill="#fff" ${ink(1.4)}/><circle cx="6" cy="-3" r="3" fill="#fff" ${ink(1.4)}/><path d="M8 -3 l4 1 -4 1z" fill="#f59e0b"/></g></g>
+<g transform="translate(150 0)"><g>${slide(36, 0, 8, 0)}${TIERE.swan(0, 120, .8, 1, 0)}</g></g>
 ${tree(36, 112, 1.3, "#22c55e")}${tree(76, 104, 1, "#16a34a")}${tree(214, 100, .9, "#22c55e")}
 <g transform="translate(112 134)"><rect x="-16" y="-8" width="32" height="4" rx="1" fill="#b45309" ${ink(1.4)}/><rect x="-16" y="-16" width="32" height="4" rx="1" fill="#b45309" ${ink(1.4)}/><path d="M-13 -4 V4 M13 -4 V4" ${ink(2)}/></g>
 <path d="M0 148 Q90 128 240 142 V150H0Z" fill="#d6b98c" ${ink()}/>`, `<clipPath id="pkc"><ellipse cx="170" cy="118" rx="46" ry="12"/></clipPath>`);
@@ -67,7 +67,7 @@ ${land(104, "#4ade80", 10)}
 <g transform="translate(168 108)"><rect x="-10" y="-16" width="20" height="16" fill="#fff" ${ink(1.6)}/><path d="M-13 -16 L0 -28 L13 -16Z" fill="#b45309" ${ink(1.6)}/><rect x="-14" y="-42" width="10" height="26" fill="#fff" ${ink(1.6)}/><path d="M-15 -42 Q-9 -62 -3 -42 Q-9 -38 -15 -42Z" fill="#15803d" ${ink(1.6)}/><path d="M-9 -60 V-66" ${ink(1.6)}/></g>
 ${pine(30, 112, 1.2)}${pine(52, 116, .9)}${pine(210, 114, 1)}
 <path d="M0 126 Q80 112 150 126 T240 120 V150H0Z" fill="#86efac" ${ink()}/>
-<g transform="translate(60 130)"><g>${slide(60, 0, 20, 0)}<ellipse rx="8" ry="5" fill="#fff" ${ink(1.4)}/><circle cx="-8" cy="-2" r="3.4" fill="#fff" ${ink(1.4)}/><circle cx="-4" cy="-1" r="1.5" fill="${INK}"/><path d="M-6 4 V9 M5 4 V9" ${ink(1.6)}/></g></g>`);
+<g transform="translate(60 0)"><g>${slide(60, 0, 20, 0)}${TIERE.sheep(0, 134, 1, 1, 0)}</g></g>`);
 
   SC.fachwerk = sky("fw", "#bae6fd", "#fef3c7", `${cloud(-40, 22, 1, 60, 0)}${cloud(-40, 40, .7, 80, -30, .7)}${sun(32, 30, 11)}
 ${land(96, "#86efac", 8)}
@@ -101,7 +101,7 @@ ${[[30, 40, "#fcd9a8", "#c2410c"], [78, 34, "#fecaca", "#9a3412"], [150, 40, "#f
 ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${-20 + i * 14} ${150} L${100 + i * 14} ${96 + i * 4}" stroke="#7c3aed" stroke-width="${10 - i}" opacity="${.9 - i * .08}"/>`).join("")}
 ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M0 ${150 - i * 8} Q80 ${132 - i * 8} 240 ${146 - i * 8}" stroke="${i % 2 ? "#a78bfa" : "#8b5cf6"}" stroke-width="7" fill="none" opacity=".9"/>`).join("")}
 ${house(176, 100, 22, 16, "#fcd9a8", "#c2410c")}
-<g transform="translate(60 96)"><path d="M0 0 L-6 -22 H6Z" fill="#e2e8f0" ${ink(1.6)}/><g transform="translate(0 -20)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/><path d="M0 0 L-14 -4 M0 0 L14 4 M0 0 L4 -14 M0 0 L-4 14" stroke="#fff" stroke-width="3.4" ${ink(1)}/></g></g></g>
+${TIERE.windmill(58, 104, .85, 7)}
 ${bird(-30, 46, .7, 20, -6)}`);
 
   SC.paris = sky("pa", "#fda4af", "#e0e7ff", `${sun(190, 40, 14, "#fef3c7")}${cloud(-40, 26, 1, 70, 0, .8)}${cloud(-40, 50, .7, 90, -35, .6)}
@@ -114,7 +114,7 @@ ${[[24, 36], [64, 44], [160, 40], [206, 34]].map(([x, h], i) => `<g transform="t
   SC.tulpen = sky("tp", "#7dd3fc", "#fef9c3", `${sun(30, 32, 11)}${cloud(-40, 26, 1, 60, 0)}${cloud(-40, 48, .8, 80, -30, .8)}
 ${land(92, "#86efac", 6)}
 ${[0, 1, 2, 3, 4].map((i) => `<path d="M0 ${150 - i * 10} Q80 ${138 - i * 10} 240 ${148 - i * 10}" stroke="${["#ef4444", "#facc15", "#ec4899", "#f97316", "#ef4444"][i]}" stroke-width="8" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>`).join("")}
-<g transform="translate(176 100)"><path d="M-14 0 L-9 -34 H9 L14 0Z" fill="#fef3c7" ${ink()}/><path d="M-12 -34 L0 -44 L12 -34Z" fill="#b91c1c" ${ink(1.6)}/><g transform="translate(0 -26)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/><path d="M0 0 L-30 -4 M0 0 L30 4 M0 0 L4 -30 M0 0 L-4 30" stroke="#92400e" stroke-width="3"/><path d="M-30 -4 L-30 -12 L-18 -10Z M30 4 L30 12 L18 10Z M4 -30 L12 -30 L10 -18Z M-4 30 L-12 30 L-10 18Z" fill="#fff" ${ink(1.2)}/></g></g></g>
+${TIERE.windmill(176, 104, 1.05, 9)}
 ${bird(-30, 62, .7, 18, -5)}`);
 
   // ===== Spanien =====
@@ -144,7 +144,7 @@ ${bird(-30, 40, .8, 18, -4)}`);
 <path d="M0 104 Q60 90 120 102 T240 98 V150H0Z" fill="#fcd34d" ${ink()}/>
 <path d="M70 108 L130 42 L190 108Z" fill="#f59e0b" ${ink()}/><path d="M130 42 L190 108 H150Z" fill="#d97706" opacity=".6"/><path d="M20 112 L62 66 L104 112Z" fill="#fbbf24" ${ink()}/><path d="M62 66 L104 112 H80Z" fill="#d97706" opacity=".5"/>
 <path d="M0 124 Q80 108 160 122 T240 118 V150H0Z" fill="#fbbf24" ${ink()}/><path d="M0 142 Q100 130 240 140 V150H0Z" fill="#f59e0b" ${ink()}/>
-<g transform="translate(30 130)"><g>${slide(190, 0, 22, 0)}<path d="M-12 0 Q-12 -12 -4 -10 Q0 -22 6 -10 Q14 -12 14 0 V8 H10 V0 H4 V8 H0 V0 H-6 V8 H-10 V0Z" fill="#c2873b" ${ink(1.4)}/><path d="M10 -10 Q16 -20 22 -16" ${ink(1.6)} fill="none"/></g></g>
+<g transform="translate(30 0)"><g>${slide(190, 0, 22, 0)}${TIERE.camel(0, 134, .85, 1, 0)}</g></g>
 ${bird(-30, 38, .7, 20, -4)}`);
 
   SC.kappadokien = sky("kp", "#c4b5fd", "#fed7aa", `${sun(50, 70, 16, "#fff7ae")}
@@ -211,22 +211,22 @@ ${tree(26, 120, 1.4, "#15803d")}${tree(60, 126, 1.1, "#16a34a")}${tree(200, 122,
 <path d="M0 108 Q60 96 120 106 T240 100 V150H0Z" fill="#d4a24c" ${ink()}/><path d="M0 130 Q80 118 160 128 T240 126 V150H0Z" fill="#b9822e" ${ink()}/>
 <g transform="translate(46 106)"><path d="M0 0 V-34" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M0 0 V-34" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M-24 -34 Q0 -50 24 -34 Q0 -40 -24 -34Z" fill="#4d7c0f" ${ink(1.6)}/><path d="M-16 -38 Q0 -52 16 -38" fill="#65a30d" ${ink(1.4)}/></g>
 <g transform="translate(180 108)"><path d="M0 0 V-24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-18 -24 Q0 -38 18 -24 Q0 -30 -18 -24Z" fill="#4d7c0f" ${ink(1.6)}/></g>
-<g transform="translate(110 128)"><g>${slide(60, 0, 26, 0)}<g>${bob(-1.5, 1.4)}<rect x="-6" y="-14" width="14" height="9" rx="3" fill="#fbbf24" ${ink(1.4)}/><path d="M-4 -5 V4 M4 -5 V4" ${ink(1.6)}/><path d="M-3 -14 L-5 -34 H-1 L1 -14Z" fill="#fbbf24" ${ink(1.4)}/><circle cx="-2" cy="-36" r="3.6" fill="#fbbf24" ${ink(1.4)}/><circle cx="-3" cy="-37" r=".9" fill="${INK}"/><circle cx="-5" cy="-33" r="1.2" fill="#92400e"/><circle cx="2" cy="-10" r="1.2" fill="#92400e"/><circle cx="-8" cy="-9" r="1.2" fill="#92400e"/></g></g></g>`);
+<g transform="translate(110 0)"><g>${slide(60, 0, 26, 0)}${TIERE.giraffe(0, 132, .62, 1, 0)}</g></g>`);
 
   SC.outback = sky("ob", "#fb923c", "#fef08a", `${sun(190, 50, 20, "#fff7ae")}${cloud(-40, 26, 1, 90, 0, .6)}${bird(-30, 36, .7, 18, -4)}
 <path d="M0 112 Q60 100 120 110 T240 104 V150H0Z" fill="#ea580c" ${ink()}/>
 <g transform="translate(70 108)"><path d="M-30 0 Q-30 -30 -14 -34 Q-6 -46 14 -40 Q30 -36 32 0Z" fill="#c2410c" ${ink()}/><path d="M-14 -34 Q-8 -20 -10 0 M14 -40 Q10 -20 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></g>
 <path d="M0 128 Q80 116 160 126 T240 122 V150H0Z" fill="#d97706" ${ink()}/><path d="M0 142 Q100 134 240 140 V150H0Z" fill="#b45309" ${ink()}/>
 ${[40, 150, 214].map((x, i) => `<path d="M${x} 126 q4 -10 8 0 q4 -10 8 0" fill="none" stroke="#65a30d" stroke-width="2"/>`).join("")}
-<g transform="translate(40 136)"><g>${slide(170, 0, 12, 0)}<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur=".9s" repeatCount="indefinite"/><ellipse rx="9" ry="6" fill="#c2873b" ${ink(1.4)}/><circle cx="9" cy="-7" r="3.4" fill="#c2873b" ${ink(1.4)}/><path d="M8 -10 l-1 -4 M11 -10 l2 -4" ${ink(1.2)}/><path d="M-9 2 Q-20 6 -22 -2" fill="none" ${ink(2)}/><path d="M2 6 L8 8 L12 6" ${ink(1.4)} fill="none"/></g></g></g>`);
+<g transform="translate(40 0)"><g>${slide(170, 0, 12, 0)}${TIERE.kangaroo(0, 140, .62, 1, 0)}</g></g>`);
 
   // ===== Europa weiter =====
   SC.irland = sky("ir", "#94a3b8", "#d9f99d", `${cloud(-40, 20, 1.3, 70, 0, .9)}${cloud(-40, 40, 1, 90, -25, .85)}
 <rect y="90" width="240" height="60" fill="#0e7490"/>${waveRow(100, "#a5f3fc", .8, 5)}
 <path d="M0 150 V80 Q40 66 90 74 Q120 78 130 96 V150Z" fill="#65a30d" ${ink()}/><path d="M130 150 Q140 100 180 96 Q220 90 240 100 V150Z" fill="#4d7c0f" ${ink()}/>
 <path d="M0 80 Q20 84 40 80 Q50 100 62 150 M0 94 Q30 100 56 150" stroke="#78716c" stroke-width="2" fill="none" opacity=".7"/>
-<g transform="translate(110 150)"><path d="M-30 0 L-22 -34 H22 L30 0Z" fill="#9ca3af" ${ink()}/><path d="M-4 -34 V-46 H4 V-34" fill="#9ca3af" ${ink(1.6)}/></g>
-${[[40, 110], [70, 118], [180, 124]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><g>${bob(1, 3 + i, -i)}<ellipse rx="8" ry="5.5" fill="#f5f5f4" ${ink(1.4)}/><circle cx="-8" cy="-1" r="3.6" fill="#44403c" ${ink(1.2)}/><path d="M-4 5 V9 M4 5 V9" ${ink(1.6)}/></g></g>`).join("")}
+<g transform="translate(106 124)"><path d="M-8 0 L-6 -46 H6 L8 0Z" fill="#a8a29e" ${ink()}/><path d="M-6.6 -46 L0 -64 L6.6 -46Z" fill="#78716c" ${ink(1.6)}/><path d="M-7.4 -12 H7.4 M-6.8 -26 H6.8 M-6.2 -38 H6.2" ${ink(.8)} opacity=".5"/><path d="M-3 0 V-9 Q0 -14 3 -9 V0Z" fill="#44403c"/><rect x="-1.6" y="-34" width="3.2" height="6" rx="1.6" fill="#1f2937"/></g>
+${[[22, 112, 1, 1], [84, 124, .9, 1], [188, 128, 1, 1]].map(([x, y, sc, fl], i) => TIERE.sheep(x, y, sc, fl, -i * 1.3)).join("")}
 ${bird(-30, 62, .7, 16, -4)}`);
 
   SC.russland = sky("ru", "#bfdbfe", "#f8fafc", `${sun(200, 30, 12, "#fff")}${cloud(-40, 22, 1, 70, 0, .9)}
