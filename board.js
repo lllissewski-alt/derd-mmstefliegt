@@ -1,5 +1,6 @@
-// Quiz-Board: 5 Themen mit je 5 Feldern (100 bis 500 Punkte). Reihum wählt einer ein Feld, ALLE beantworten die Frage.
-// Richtig = Feldwert, falsch = halber Feldwert abgezogen, nichts antworten = 0. Wer am schnellsten richtig war, wählt das nächste Feld.
+// Quiz-Board: 5 Themen mit je 5 Feldern (100 bis 500 Punkte). Wer ein Feld wählt, darf zuerst antworten.
+// Richtig = Feldwert und er wählt weiter. Falsch = Feldwert wird abgezogen, dann können die anderen buzzern:
+// Wer zuerst buzzert, darf antworten (richtig = Punkte und nächste Runde, falsch = Minus, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
 const mcq = require("./mcq");
@@ -7,7 +8,7 @@ const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim()
 const FID = /^[A-Z0-9]{6,10}$/;
 const VALUES = [100, 200, 300, 400, 500];
 const LVLS = [[1], [1], [2], [2, 3], [3]];
-const MS = +process.env.BOARD_MS || 20000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
+const MS = +process.env.BOARD_MS || 20000, BUZZ = +process.env.BOARD_BUZZ || 8000, BA = +process.env.BOARD_BA || 12000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map();
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
@@ -50,9 +51,13 @@ module.exports = (io) => {
     if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
     if (L.phase === "lobby") return sync(L);
     to(L, "bd:left", { name: was.name });
-    if (L.ps.length < 2 && L.phase !== "end") return finish(L, "Alle anderen haben das Spiel verlassen.");
-    if (L.chooser === was) { L.chooser = L.ps[i % L.ps.length]; if (L.phase === "pick" || L.phase === "wager") toPick(L); }
-    else if (L.phase === "q" || L.phase === "wager") checkAllAnswered(L);
+    if (L.ps.length < 2 && L.phase !== "end" && !L.ps.some((p) => p.bot)) return finish(L, "Alle anderen haben das Spiel verlassen.");
+    const wasChooser = L.chooser === was;
+    if (wasChooser) L.chooser = L.ps[i % L.ps.length];
+    const u = L.cur;
+    if ((L.phase === "q" || L.phase === "ba") && u && u.turn === was) { u.tried.add(was); goBuzz(L); }
+    else if (L.phase === "buzz" && u) { if (!buzzers(L).length) reveal(L, null); else to(L, "bd:buzzopen", buzzMsg(L)); }
+    else if (wasChooser && (L.phase === "pick" || L.phase === "wager")) toPick(L);
   }
 
   function start(L) {
@@ -67,8 +72,7 @@ module.exports = (io) => {
     return true;
   }
   function toPick(L) {
-    clearTimeout(L.timer); L.phase = "pick"; L.cur = null;
-    clearBots(L);
+    clearTimeout(L.timer); clearBots(L); L.phase = "pick"; L.cur = null;
     to(L, "bd:board", { board: pubBoard(L), players: pubPlayers(L), chooser: L.chooser.s.id, left: L.cols.reduce((n, c) => n + c.cells.filter((x) => !x.done).length, 0) });
     if (L.chooser.bot) later(L, rnd(1600, 3200), () => {
       const free = []; L.cols.forEach((c, ci) => c.cells.forEach((x, r) => { if (!x.done) free.push([ci, r]); }));
@@ -80,7 +84,7 @@ module.exports = (io) => {
     c = Math.floor(+c); r = Math.floor(+r);
     const cell = L.cols[c] && L.cols[c].cells[r]; if (!cell || cell.done) return;
     cell.done = true;
-    L.cur = { c, r, cell, value: VALUES[r], dd: !!(L.dd && L.dd[0] === c && L.dd[1] === r), ans: new Map(), got: new Set() };
+    L.cur = { c, r, cell, value: VALUES[r], dd: !!(L.dd && L.dd[0] === c && L.dd[1] === r), tried: new Set(), dead: [], delta: new Map(), turn: null };
     if (L.cur.dd) {
       L.phase = "wager";
       const max = Math.max(500, p.score), opts = [...new Set([100, 300, 500, max])].filter((x) => x <= max).sort((a, b) => a - b);
@@ -95,45 +99,58 @@ module.exports = (io) => {
     v = Math.floor(+v); if (!L.cur.opts.includes(v)) return;
     clearTimeout(L.timer); L.cur.value = v; showQ(L);
   }
+  const qInfo = (L) => { const u = L.cur, q = u.cell.q; return { c: u.c, r: u.r, cat: L.cols[u.c].cat, value: u.value, dd: u.dd, who: u.turn.s.id, text: q.q, img: q.img, opts: q.opts, dead: u.dead, board: pubBoard(L) }; };
+  // Stufe 1: Der Wählende antwortet allein.
   function showQ(L) {
-    L.phase = "q"; const u = L.cur, q = u.cell.q; u.t0 = Date.now();
-    to(L, "bd:q", { c: u.c, r: u.r, cat: L.cols[u.c].cat, value: u.value, dd: u.dd, chooser: L.chooser.s.id, text: q.q, img: q.img, opts: q.opts, ms: MS, board: pubBoard(L) });
-    L.timer = setTimeout(() => reveal(L), MS + 1200);
-    clearBots(L);
-    for (const b of eligible(L)) if (b.bot) {
-      const right = Math.random() < BOTP[u.r] , k = right ? q.ans : [0, 1, 2, 3].filter((x) => x !== q.ans)[Math.floor(Math.random() * 3)];
-      later(L, rnd(MS * 0.12, MS * 0.65), () => answer(L, b, k));
-    }
+    L.phase = "q"; const u = L.cur, q = u.cell.q; u.turn = L.chooser; clearBots(L);
+    to(L, "bd:q", { ...qInfo(L), ms: MS });
+    L.timer = setTimeout(() => { u.tried.add(u.turn); to(L, "bd:fb", { id: u.turn.s.id, k: -1, d: 0, dead: u.dead, players: pubPlayers(L) }); goBuzz(L); }, MS + 1200);
+    if (u.turn.bot) botAnswer(L, u.turn, rnd(MS * 0.12, MS * 0.5));
   }
-  const eligible = (L) => (L.cur.dd ? [L.chooser] : L.ps);
+  const botAnswer = (L, b, ms) => {
+    const u = L.cur, q = u.cell.q, right = Math.random() < BOTP[u.r];
+    const wrong = [0, 1, 2, 3].filter((x) => x !== q.ans && !u.dead.includes(x));
+    later(L, ms, () => answer(L, b, right || !wrong.length ? q.ans : wrong[Math.floor(Math.random() * wrong.length)]));
+  };
   function answer(L, p, k) {
-    if (L.phase !== "q" || !L.cur) return;
-    if (L.cur.dd && p !== L.chooser) return;
-    if (L.cur.ans.has(p)) return;
-    k = Math.floor(+k); if (!(k >= 0 && k < 4)) return;
-    L.cur.ans.set(p, { k, t: Date.now() - L.cur.t0 });
-    for (const o of L.ps) if (o !== p) o.s.emit("bd:got", { id: p.s.id });
-    checkAllAnswered(L);
+    const u = L.cur; if (!u || (L.phase !== "q" && L.phase !== "ba") || u.turn !== p) return;
+    k = Math.floor(+k); if (!(k >= 0 && k < 4) || u.dead.includes(k)) return;
+    clearTimeout(L.timer); clearBots(L);
+    const ok = k === u.cell.q.ans, d = ok ? u.value : -u.value;
+    p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
+    if (ok) return reveal(L, p);
+    u.dead.push(k);
+    to(L, "bd:fb", { id: p.s.id, k, d, dead: u.dead, players: pubPlayers(L) });
+    if (u.dd) return reveal(L, null);
+    goBuzz(L);
   }
-  function checkAllAnswered(L) {
-    if (L.phase !== "q" || !L.cur) return;
-    if (eligible(L).every((p) => L.cur.ans.has(p) || !L.ps.includes(p))) reveal(L);
+  // Stufe 2: Die anderen können buzzern.
+  const buzzers = (L) => L.ps.filter((p) => !L.cur.tried.has(p));
+  const buzzMsg = (L) => ({ ids: buzzers(L).map((p) => p.s.id), dead: L.cur.dead, ms: BUZZ });
+  function goBuzz(L) {
+    clearTimeout(L.timer); clearBots(L); const u = L.cur;
+    if (u.dd || L.cur.dead.length >= 3 || !buzzers(L).length) return reveal(L, null);
+    L.phase = "buzz"; u.turn = null;
+    to(L, "bd:buzzopen", buzzMsg(L));
+    L.timer = setTimeout(() => reveal(L, null), BUZZ);
+    for (const b of buzzers(L)) if (b.bot && Math.random() < BOTP[u.r]) later(L, rnd(900, BUZZ * 0.7), () => buzz(L, b));
   }
-  function reveal(L) {
-    if (L.phase !== "q") return; clearTimeout(L.timer); clearBots(L); L.phase = "reveal";
-    const u = L.cur, q = u.cell.q, res = [];
-    let fastest = null;
-    for (const p of eligible(L)) {
-      const a = u.ans.get(p); let d = 0, ok = false;
-      if (a && a.t <= MS + 1200) {
-        if (a.k === q.ans) { ok = true; d = u.value; if (!fastest || a.t < fastest.t) fastest = { p, t: a.t }; }
-        else d = -(u.dd ? u.value : Math.round(u.value / 2));
-      }
-      p.score += d; if (L.ps.includes(p)) res.push({ id: p.s.id, pick: a ? a.k : -1, ok, d });
-    }
-    if (fastest && L.ps.includes(fastest.p)) L.chooser = fastest.p;
-    else { const i = L.ps.indexOf(L.chooser); L.chooser = L.ps[(i + 1) % L.ps.length]; }
-    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, res, players: pubPlayers(L), next: L.chooser.s.id });
+  function buzz(L, p) {
+    const u = L.cur; if (L.phase !== "buzz" || !u || u.tried.has(p) || !L.ps.includes(p)) return;
+    clearTimeout(L.timer); clearBots(L); L.phase = "ba"; u.turn = p;
+    to(L, "bd:buzzed", { id: p.s.id, dead: u.dead, ms: BA });
+    L.timer = setTimeout(() => {   // gebuzzert, aber nicht rechtzeitig geantwortet: zählt als falsch
+      const d = -u.value; p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
+      to(L, "bd:fb", { id: p.s.id, k: -1, d, dead: u.dead, players: pubPlayers(L) }); goBuzz(L);
+    }, BA + 1200);
+    if (p.bot) botAnswer(L, p, rnd(1200, 4500));
+  }
+  function reveal(L, winner) {
+    if (L.phase === "reveal") return; clearTimeout(L.timer); clearBots(L); L.phase = "reveal";
+    const u = L.cur, q = u.cell.q;
+    const res = [...u.delta].filter(([p]) => L.ps.includes(p)).map(([p, d]) => ({ id: p.s.id, d }));
+    if (winner && L.ps.includes(winner)) L.chooser = winner;
+    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
     const left = L.cols.some((c) => c.cells.some((x) => !x.done));
     L.timer = setTimeout(() => (left ? toPick(L) : finish(L)), REVEAL);
   }
@@ -186,6 +203,7 @@ module.exports = (io) => {
     s.on("bd:pick", guard((m) => { const L = find(s); const p = L && L.ps.find((x) => x.s === s); if (p) pick(L, p, m.c, m.r); }));
     s.on("bd:wager", guard((m) => { const L = find(s); const p = L && L.ps.find((x) => x.s === s); if (p) wager(L, p, m.v); }));
     s.on("bd:ans", guard((m) => { const L = find(s); const p = L && L.ps.find((x) => x.s === s); if (p) answer(L, p, m.k); }));
+    s.on("bd:buzz", guard(() => { const L = find(s); const p = L && L.ps.find((x) => x.s === s); if (p) buzz(L, p); }));
     s.on("bd:again", guard(() => {
       const L = find(s); if (!L || L.phase !== "end" || L.ps[0].s !== s) return;
       L.phase = "lobby"; for (const p of L.ps) p.score = 0; sync(L);
