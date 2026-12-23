@@ -63,3 +63,10 @@ test("Fragen für Duell/Überleben: richtige Antwort steckt an der gemerkten Ste
     assert.ok(!/^https?:/.test(q.img));
   }
 });
+test("Schwierigkeit: Überleben und Duell", () => {
+  const l = require("../survive")._lvlsFor, mcq = require("../mcq");
+  assert.deepEqual(l(0, "leicht"), [1]); assert.deepEqual(l(0, "mittel"), [1, 2]); assert.deepEqual(l(0, "schwer"), [2]);
+  assert.deepEqual(l(20, "schwer"), [3]); assert.deepEqual(l(20, "mittel"), [3]);
+  const hard = mcq.many(8, [3], [3]); assert.equal(hard.length, 8); assert.ok(hard.every(q => q.lvl === 3), "schwer = nur Stufe 3");
+  const mid = mcq.many(8, [2], [2, 3]); assert.ok(mid.every(q => q.lvl >= 2));
+});
