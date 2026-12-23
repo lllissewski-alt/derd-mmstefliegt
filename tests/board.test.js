@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-process.env.BOARD_REVEAL = "30"; process.env.BOARD_MS = "3000";
+process.env.BOARD_REVEAL = "30"; process.env.BOARD_MS = "600";
 const { Server } = require("socket.io"), http = require("http"), ioc = require("socket.io-client");
 const board = require("../board");
 
@@ -60,4 +60,36 @@ test("Verlässt der zweite Spieler mitten im Spiel, endet es für den Rest", asy
   a.emit("bd:create", { name: "A" }); const lob = await wait(a, "bd:lobby"); b.emit("bd:join", { code: lob.code, name: "B" });
   await new Promise((r) => setTimeout(r, 100)); a.emit("bd:start", {}); await wait(a, "bd:board"); b.close();
   const e = await wait(a, "bd:end"); assert.ok(/verlassen/.test(e.why)); a.close(); io.close(); srv.close();
+});
+
+test("Themenwahl und Bots: gewählte Themen kommen aufs Brett, Bots spielen die Runde mit", async () => {
+  const srv = http.createServer(), io = new Server(srv); board(io);
+  await new Promise((r) => srv.listen(0, r)); const url = "http://localhost:" + srv.address().port;
+  const a = ioc(url, { transports: ["websocket"] }); a.log = {}; a.onAny((ev, d) => { (a.log[ev] = a.log[ev] || []).push(d); });
+  await new Promise((r) => a.on("connect", r));
+  const last = (ev) => (a.log[ev] || [])[(a.log[ev] || []).length - 1];
+  const until = (f, ms = 20000) => new Promise((res, rej) => { const t0 = Date.now(), t = setInterval(() => { const v = f(); if (v) { clearInterval(t); res(v); } else if (Date.now() - t0 > ms) { clearInterval(t); rej(new Error("Zeit abgelaufen")); } }, 10); });
+  a.emit("bd:create", { name: "Solo" }); await until(() => last("bd:lobby"));
+  const cats = last("bd:lobby").cats; assert.ok(cats.length >= 5);
+  a.emit("bd:cats", { list: [cats[0], cats[1], cats[2], cats[3], cats[4], cats[5], "Quatsch"] });
+  await until(() => last("bd:lobby").sel.length === 5); assert.equal(last("bd:lobby").sel.includes("Quatsch"), false);
+  a.emit("bd:cats", { list: [cats[2], cats[7]] }); await until(() => last("bd:lobby").sel.length === 2);
+  a.emit("bd:bots", { act: "fill" }); await until(() => last("bd:lobby").players.length === 4);
+  assert.equal(last("bd:lobby").players.filter((p) => p.bot).length, 3);
+  a.emit("bd:bots", { act: "add" }); await until(() => last("bd:lobby").players.length === 5);
+  a.emit("bd:bots", { act: "clear" }); await until(() => last("bd:lobby").players.length === 1);
+  a.emit("bd:bots", { act: "fill" }); await until(() => last("bd:lobby").players.length === 4);
+  a.emit("bd:start", {}); const st = await until(() => last("bd:start"));
+  assert.ok(st.cats.includes(cats[2]) && st.cats.includes(cats[7]) && st.cats.length === 5);
+  let done = false; a.on("bd:end", () => { done = true; });
+  let seenBoard = 0, seenQ = 0;
+  const t = setInterval(() => {
+    const b = last("bd:board"), q = last("bd:q"), d = last("bd:dd");
+    if (b && b !== a._b) { a._b = b; if (b.chooser === a.id) { let c, r; outer: for (c = 0; c < 5; c++) for (r = 0; r < 5; r++) if (!b.board[c].done[r]) break outer; a.emit("bd:pick", { c, r }); } }
+    if (d && d !== a._d) { a._d = d; if (d.chooser === a.id) a.emit("bd:wager", { v: d.opts[0] }); }
+    if (q && q !== a._q) { a._q = q; seenQ++; if (!q.dd || q.chooser === a.id) a.emit("bd:ans", { k: 0 }); }
+  }, 10);
+  await until(() => done, 90000); clearInterval(t);
+  const end = last("bd:end"); assert.equal(end.players.length, 4); assert.equal(end.players.filter((p) => p.bot).length, 3); assert.ok(seenQ >= 20);
+  a.close(); io.close(); srv.close();
 });
