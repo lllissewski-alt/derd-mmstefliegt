@@ -49,6 +49,9 @@ test("Ablauf mit Buzzer: Wählender zuerst, bei Fehler buzzern die anderen, Punk
   assert.ok(buz.length > 0, "nach einer falschen Antwort wurde gebuzzert");
   for (const m of buz) assert.ok(m.ids.length >= 1 && m.dead.length >= 1);
   assert.equal(last(a, "bd:q").dead.length, 0);
+  // Reihum: Der Wählende wechselt nach jeder Frage zum anderen Spieler, egal wer richtig lag.
+  const boards = a.log["bd:board"]; assert.equal(boards.length, 25);
+  for (let i = 1; i < boards.length; i++) assert.notEqual(boards[i].chooser, boards[i - 1].chooser);
   stop();
 });
 
