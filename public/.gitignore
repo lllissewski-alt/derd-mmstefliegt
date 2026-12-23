@@ -1,0 +1,10 @@
+node_modules
+seen.json
+accounts.json
+daily.json
+survive.json
+reports.json
+*.tmp
+*.zip
+tmp
+.DS_Store
