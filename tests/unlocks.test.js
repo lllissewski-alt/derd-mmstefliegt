@@ -23,3 +23,9 @@ test("Unbekannte IDs werden zurückgesetzt, normale Emoji-Avatare bleiben", () =
 test("Jeder Katalog beginnt mit einem immer freigeschalteten Eintrag", () => {
   for (const list of Object.values(U.CATALOG)) assert.ok(list[0][3](U.normStats({})));
 });
+test("Krieger-Gott ab Level 150", () => {
+  const A = require("../public/avatar.js"), xp = (l) => 40 * (l - 1) * (l - 1);
+  assert.ok(A.presetLock("p.krieger", { xp: xp(149) }) && !A.presetLock("p.krieger", { xp: xp(150) }));
+  assert.ok(A.svg("p.krieger").includes("<svg"));
+  for (const old of ["marmor", "silber", "gold"]) assert.ok(!A.PRESETS.some((x) => x.id === old), old + " ist entfernt");
+});
