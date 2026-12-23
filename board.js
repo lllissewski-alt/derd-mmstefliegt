@@ -1,6 +1,6 @@
 // Quiz-Board: 5 Themen mit je 5 Feldern (100 bis 500 Punkte). Wer ein Feld wählt, darf zuerst antworten.
-// Richtig = Feldwert und er wählt weiter. Falsch = Feldwert wird abgezogen, dann können die anderen buzzern:
-// Wer zuerst buzzert, darf antworten (richtig = Punkte und nächste Runde, falsch = Minus, die anderen dürfen buzzern).
+// Richtig = Feldwert. Falsch = Feldwert wird abgezogen, dann können die anderen buzzern:
+// Wer zuerst buzzert, darf antworten (richtig = Punkte, falsch = Minus, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
 const mcq = require("./mcq");
@@ -84,7 +84,7 @@ module.exports = (io) => {
     c = Math.floor(+c); r = Math.floor(+r);
     const cell = L.cols[c] && L.cols[c].cells[r]; if (!cell || cell.done) return;
     cell.done = true;
-    L.cur = { c, r, cell, value: VALUES[r], dd: !!(L.dd && L.dd[0] === c && L.dd[1] === r), tried: new Set(), dead: [], delta: new Map(), turn: null };
+    L.cur = { c, r, cell, value: VALUES[r], dd: !!(L.dd && L.dd[0] === c && L.dd[1] === r), tried: new Set(), dead: [], delta: new Map(), turn: null, picker: p };
     if (L.cur.dd) {
       L.phase = "wager";
       const max = Math.max(500, p.score), opts = [...new Set([100, 300, 500, max])].filter((x) => x <= max).sort((a, b) => a - b);
@@ -149,7 +149,8 @@ module.exports = (io) => {
     if (L.phase === "reveal") return; clearTimeout(L.timer); clearBots(L); L.phase = "reveal";
     const u = L.cur, q = u.cell.q;
     const res = [...u.delta].filter(([p]) => L.ps.includes(p)).map(([p, d]) => ({ id: p.s.id, d }));
-    if (winner && L.ps.includes(winner)) L.chooser = winner;
+    // Reihum: Nach jeder Frage ist der Nächste dran, egal wer richtig lag. (Ist der Wählende gegangen, wurde schon ein Nachfolger bestimmt.)
+    const i = L.ps.indexOf(u.picker); if (i >= 0) L.chooser = L.ps[(i + 1) % L.ps.length];
     to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
     const left = L.cols.some((c) => c.cells.some((x) => !x.done));
     L.timer = setTimeout(() => (left ? toPick(L) : finish(L)), REVEAL);
