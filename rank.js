@@ -65,4 +65,18 @@ const byFids = (list) => {
   for (const r of Object.values(db.data.p)) if (r.elo != null && want.has(r.fid)) { const v = view(r); out[r.fid] = { label: v.label, ico: v.ico, tier: v.tier, elo: v.elo }; }
   return out;
 };
-module.exports = { byFids, db, info, diffFor, ensure, get, eloOf, view, board, pos, result, PLACE, PROV, TOP, K };
+// Nur für dich als Betreiber (ADMIN_KEY bei Render): /api/admin/rank?key=GEHEIM&user=KONTONAME&elo=1000 setzt die Wertung. Gold 2 = 1000.
+const admin = (app) => {
+  if (!app || !process.env.ADMIN_KEY) return;
+  app.get("/api/admin/rank", async (req, res) => {
+    if (String(req.query.key || "").trim() !== String(process.env.ADMIN_KEY).trim()) return res.status(403).send("falscher Schlüssel");
+    await db.ready;
+    const u = String(req.query.user || "").trim().toLowerCase(), elo = Math.floor(+req.query.elo);
+    const r = get(u);
+    if (!r) return res.status(404).send("Dieses Konto hat noch nie Ranked gespielt oder den Namen gibt es nicht. Spiel einmal ein Ranked-Duell mit dem Konto.");
+    if (!(elo >= 0 && elo <= 3000)) return res.status(400).send("elo muss zwischen 0 und 3000 liegen.");
+    r.elo = elo; r.g = Math.max(r.g, PLACE); db.save();
+    res.send(u + " steht jetzt bei " + elo + " Elo = " + info(elo).label + ".");
+  });
+};
+module.exports = { admin, byFids, db, info, diffFor, ensure, get, eloOf, view, board, pos, result, PLACE, PROV, TOP, K };
