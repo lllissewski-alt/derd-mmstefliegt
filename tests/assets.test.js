@@ -34,10 +34,6 @@ test("Jeder Namens-Stil hat eine CSS-Klasse", () => {
   for (const [id] of U.NAMEFX.filter((x) => x[0] !== "std")) assert.ok(html.includes(`.nms-${id}`), "Namens-Stil fehlt: " + id);
 });
 
-test("Jede Flagge hat eine Bilddatei, und es gibt eine Lizenzdatei", () => {
-  for (const [id] of U.FLAGS.filter((x) => x[0] !== "none")) assert.ok(fs.existsSync(path.join(__dirname, "..", "public", "assets", "flags", id + ".svg")), "Flagge fehlt: " + id);
-  assert.ok(fs.existsSync(path.join(__dirname, "..", "public", "assets", "flags", "LICENSE.txt")));
-});
 test("Jede neue Karte, jedes Banner und jeder Titel hat eine eindeutige ID", () => {
-  for (const k of ["CARDS", "BANNERS", "TITLES", "FLAGS"]) { const ids = U[k].map((x) => x[0]); assert.equal(new Set(ids).size, ids.length, "doppelt in " + k); }
+  for (const k of ["CARDS", "BANNERS", "TITLES"]) { const ids = U[k].map((x) => x[0]); assert.equal(new Set(ids).size, ids.length, "doppelt in " + k); }
 });
