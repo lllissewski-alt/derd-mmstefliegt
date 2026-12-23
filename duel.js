@@ -114,6 +114,10 @@ module.exports = (io) => {
       const u = await rview(d); if (!u) return s.emit("rk:status", { acc: false, board: rank.board() });
       s.emit("rk:status", { acc: true, me: rank.view(rank.get(u)), pos: rank.pos(u), board: rank.board(), place: rank.PLACE });
     });
+    s.on("rk:friends", async (l) => {
+      if (!Array.isArray(l)) return; await rank.db.ready;
+      s.emit("rk:friends", rank.byFids(l.filter((x) => /^[A-Z0-9]{6,10}$/.test(String(x))).slice(0, 300)));
+    });
     s.on("du:rfind", async (d) => {
       if (!who(d)) return; const u = await rview(d);
       if (!u) return s.emit("du:err", "Ranked geht nur mit Konto. Bitte melde dich an.");

@@ -59,4 +59,10 @@ function result(ra, rb, sc, ok, n, w, forfeit, capped) {
   db.save();
   return out;
 }
-module.exports = { db, info, diffFor, ensure, get, eloOf, view, board, pos, result, PLACE, PROV, TOP, K };
+// Ränge von Freunden (nur wer schon einen Rang hat). Gesucht wird über den Freundescode.
+const byFids = (list) => {
+  const out = {}, want = new Set(list); if (!want.size) return out;
+  for (const r of Object.values(db.data.p)) if (r.elo != null && want.has(r.fid)) { const v = view(r); out[r.fid] = { label: v.label, ico: v.ico, tier: v.tier, elo: v.elo }; }
+  return out;
+};
+module.exports = { byFids, db, info, diffFor, ensure, get, eloOf, view, board, pos, result, PLACE, PROV, TOP, K };
