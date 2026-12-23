@@ -156,6 +156,8 @@ html,body{overflow-x:hidden;width:100%}#app{margin-left:auto;margin-right:auto;b
 .tile>.emb{top:6px!important;right:auto!important;left:50%!important;margin:0 0 0 -16px!important;width:32px!important;height:32px!important}
 @media(max-width:700px){.tile>.emb{top:auto!important;bottom:6px!important;left:auto!important;right:5px!important;margin:0!important;width:24px!important;height:24px!important}.tile .nm{max-width:calc(100% - 44px)!important}}
 .hero>.frm{border-radius:20px;border-width:11px!important;border-image-width:11px!important;border-image-slice:36!important;z-index:1}
+.hero>.hnp{left:18px;right:auto;bottom:18px;width:min(46%,240px);z-index:4}
+.tile.bnx .nm{background-image:inherit!important;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 </style><link rel="stylesheet" href="/comic.css"></head><body><div class="bg"><i></i><i></i><i></i><b></b></div><div id="app"></div><div id="legal"><a href="/impressum.html" target="_blank">Impressum</a> · <a href="/datenschutz.html" target="_blank">Datenschutz</a></div><div id="st">⏳ Verbinde …</div><div id="tt"></div>
 <script src="/socket.io/socket.io.js"></script><script src="/avatar.js"></script><script src="/scenes.js"></script><script src="/scenes-more.js"></script><script src="/scenes-themen.js"></script><script src="/cards-data.js"></script><script src="/unlocks.js"></script><script src="/comic.js"></script><script>
 const $=s=>document.querySelector(s),app=$("#app"),sock=io();
@@ -353,7 +355,7 @@ app.innerHTML=`<div class="hmx"><div class="hdr">${chipHTML()}<span class="hbt">
 <div class="hside"><button onclick="stats()"><span>🏅</span><small>Erfolge</small></button><button onclick="friendsUI()"><span>👥</span><small>Freunde</small>${nq?`<i class="bdg">${nq}</i>`:""}</button></div>
 <div id="dd"></div><div id="fpop"></div>
 ${lr?`<button class="hrej" onclick="go('rejoin',{...S,code:'${lr.code}'})">↩️ Zurück in Raum ${S.streamer?"••••":lr.code}</button>`:""}
-<div class="hero"><div class="hsc">${cardEl(cd)}</div>${figHTML(S.av,S.pic)}<span class="frm frm-${fr}"></span></div>
+<div class="hero"><div class="hsc">${cardEl(cd)}</div>${figHTML(S.av,S.pic)}<span class="frm frm-${fr}"></span><div class="pnp hnp bn-${bn} ${bn!=="std"?"bnx":""}"><span class="pn">${nmHTML(S.name,S.nms)}</span><small>Lv ${L}${S.ttl&&S.ttl!=="neuling"?" · "+titleOf(S.ttl):""}</small><span class="emb"></span></div></div>
 <p class="mu hmsg" id="er"></p><div class="hbar" id="hb">${bottomBar()}</div></div>`;fixHeroFrame();pollFriends()}
 /* Rahmen der großen Mittelkarte: Bild mit fester Größe, damit das Muster wie in der Lobby aussieht */
 function fixHeroFrame(){try{const f=document.querySelector(".hero>.frm");if(!f)return;const src=getComputedStyle(f).borderImageSource,m=/url\("?data:image\/svg\+xml,([^"]*)"?\)/.exec(src);if(!m)return;let svg=decodeURIComponent(m[1]);if(/<svg[^>]*\bwidth=/.test(svg))return;svg=svg.replace("<svg ",'<svg width="210" height="210" ');f.style.borderImageSource='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}catch(e){}}
