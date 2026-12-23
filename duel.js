@@ -1,9 +1,13 @@
 // Duell: Zwei Spieler beantworten gleichzeitig dieselben Fragen. Richtig = 100 Punkte, dazu bis 50 für Tempo.
 // Schnellsuche (zufälliger Gegner), Raumcode für Freunde, Computer-Gegner und Revanche.
 const mcq = require("./mcq");
+const rank = require("./rank");
+const readToken = require("./accounts").readToken;
 const N = +process.env.DUEL_ROUNDS || 8, MS = +process.env.DUEL_MS || 12000, REVEAL = +process.env.DUEL_REVEAL || 2200;
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const queue = [];            // wartende Spieler (Schnellsuche)
+const rqueue = [];           // wartende Spieler (Ranked), mit Wartezeit
+const recent = new Map();    // Spielerpaar -> Zeiten der letzten Ranked-Spiele (gegen Wertungs-Tausch)
 const codes = new Map();     // Raumcode -> wartender Spieler
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (codes.has(c)); return c; };
@@ -13,15 +17,17 @@ const BOTS = [["Robo", "p.cowboy"], ["Pixel", "p.cowboy"], ["Quizbot", "p.cowboy
 module.exports = (io) => {
   const DIFFS = { leicht: [[1, 2], [2]], mittel: [[2], [2, 3]], schwer: [[3], [3]] };
   const pl = (s) => ({ s, fid: s.dfid, name: s.dname, av: s.dav, bot: false, diff: s.ddiff || "mittel" });
-  const unq = (s) => { const i = queue.findIndex((p) => p.s === s); if (i >= 0) queue.splice(i, 1); for (const [c, p] of codes) if (p.s === s) codes.delete(c); };
+  const unq = (s) => { const i = queue.findIndex((p) => p.s === s); if (i >= 0) queue.splice(i, 1); const j = rqueue.findIndex((p) => p.s === s); if (j >= 0) rqueue.splice(j, 1); for (const [c, p] of codes) if (p.s === s) codes.delete(c); };
   const send = (p, ev, d) => { if (!p.bot) p.s.emit(ev, d); };
 
-  function startMatch(a, b) {
-    const m = { a, b, diff: a.diff || "mittel", qs: mcq.many(N, ...DIFFS[a.diff || "mittel"]), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
-    if (m.qs.length < 3) { m.qs = mcq.many(N, [1, 2]); m.diff = "leicht"; if (m.qs.length < 3) return; }
+  function startMatch(a, b, ranked) {
+    const rk = ranked ? rank.diffFor(Math.round((rank.eloOf(a.rec) + rank.eloOf(b.rec)) / 2)) : null;
+    const m = { a, b, ranked: !!ranked, diff: ranked ? "ranked" : a.diff || "mittel", qs: mcq.many(N, ...(rk || DIFFS[a.diff || "mittel"])), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
+    if (m.qs.length < 3) { m.qs = mcq.many(N, [1, 2]); m.diff = ranked ? "ranked" : "leicht"; if (m.qs.length < 3) return; }
     a.s && (a.s.dm = m); b.s && (b.s.dm = m);
-    send(a, "du:match", { opp: { name: b.name, av: b.av, bot: b.bot }, n: m.qs.length, diff: m.diff });
-    send(b, "du:match", { opp: { name: a.name, av: a.av, bot: a.bot }, n: m.qs.length, diff: m.diff });
+    const rv = (p) => (ranked ? rank.view(p.rec) : undefined);
+    send(a, "du:match", { opp: { name: b.name, av: b.av, bot: b.bot, rk: rv(b) }, n: m.qs.length, diff: m.diff, ranked: !!ranked });
+    send(b, "du:match", { opp: { name: a.name, av: a.av, bot: a.bot, rk: rv(a) }, n: m.qs.length, diff: m.diff, ranked: !!ranked });
     m.timer = setTimeout(() => ask(m), 2200);
   }
   function ask(m) {
@@ -58,17 +64,35 @@ module.exports = (io) => {
   function end(m, why, leaver) {
     if (m.over) return; m.over = true; clearTimeout(m.timer); clearTimeout(m.botT);
     const w = leaver === 0 ? 1 : leaver === 1 ? 0 : m.score[0] === m.score[1] ? -1 : m.score[0] > m.score[1] ? 0 : 1;
+    let rk = null;
+    if (m.ranked && m.a.rec && m.b.rec) {
+      const key = [m.a.u, m.b.u].sort().join("|"), now = Date.now(), list = (recent.get(key) || []).filter((t) => now - t < 36e5);
+      const capped = list.length >= 4;   // gleiche zwei Spieler zu oft: keine Wertung mehr (gegen Tauschen)
+      list.push(now); recent.set(key, list);
+      rk = rank.result(m.a.rec, m.b.rec, m.score, m.ok, m.qs.length, w, leaver === 0 || leaver === 1, capped);
+    }
     for (const side of [0, 1]) {
       const p = side ? m.b : m.a, o = side ? m.a : m.b;
-      send(p, "du:end", { win: w === -1 ? null : w === side, me: m.score[side], opp: m.score[1 - side], ok: m.ok[side], n: m.qs.length, why, oppName: o.name });
+      send(p, "du:end", { win: w === -1 ? null : w === side, me: m.score[side], opp: m.score[1 - side], ok: m.ok[side], n: m.qs.length, why, oppName: o.name, ranked: m.ranked, rk: rk ? rk[side] : undefined });
     }
   }
   const rematch = (m, side) => {
-    if (!m.over) return; m.again[side] = true;
+    if (!m.over || m.ranked) return; m.again[side] = true;
     const o = side ? m.a : m.b; if (o.bot) m.again[1 - side] = true;
     send(o, "du:again", {});
     if (m.again[0] && m.again[1]) { if (m.a.s) m.a.s.dm = null; if (m.b.s) m.b.s.dm = null; startMatch(m.a, m.b); }
   };
+
+  // Gegner für Ranked: erst ähnliche Wertung, mit der Wartezeit wird der Bereich größer (200, dann +100 alle 8 Sekunden).
+  function tryRanked() {
+    const now = Date.now();
+    for (let i = 0; i < rqueue.length; i++) for (let j = i + 1; j < rqueue.length; j++) {
+      const a = rqueue[i], b = rqueue[j]; if (!a.s.connected || !b.s.connected || a.u === b.u) continue;
+      const wait = Math.max(now - a.t0, now - b.t0), win = 200 + 100 * Math.floor(wait / 8000);
+      if (Math.abs(rank.eloOf(a.rec) - rank.eloOf(b.rec)) <= win) { rqueue.splice(j, 1); rqueue.splice(i, 1); startMatch(a, b, true); return tryRanked(); }
+    }
+  }
+  setInterval(tryRanked, 2000).unref();
 
   io.on("connection", (s) => {
     const who = (d) => { s.dfid = clean(d && d.fid, 10); s.dname = clean(d && d.name, 14) || "Spieler"; s.dav = clean(d && d.av, 40) || "p.cowboy"; s.ddiff = DIFFS[d && d.diff] ? d.diff : "mittel"; return /^[A-Z0-9]{6,10}$/.test(s.dfid); };
@@ -81,6 +105,23 @@ module.exports = (io) => {
       const i = queue.findIndex((p) => p.fid !== s.dfid && p.s.connected);
       if (i >= 0) { const o = queue.splice(i, 1)[0]; startMatch(o, pl(s)); }
       else { queue.push(pl(s)); s.emit("du:wait", {}); }
+    });
+    const rview = async (d) => {
+      await rank.db.ready; const u = readToken(d && d.token); if (!u) return null;
+      return u;
+    };
+    s.on("rk:status", async (d) => {
+      const u = await rview(d); if (!u) return s.emit("rk:status", { acc: false, board: rank.board() });
+      s.emit("rk:status", { acc: true, me: rank.view(rank.get(u)), pos: rank.pos(u), board: rank.board(), place: rank.PLACE });
+    });
+    s.on("du:rfind", async (d) => {
+      if (!who(d)) return; const u = await rview(d);
+      if (!u) return s.emit("du:err", "Ranked geht nur mit Konto. Bitte melde dich an.");
+      leave();
+      if (rqueue.some((p) => p.u === u)) return s.emit("du:err", "Du suchst schon in einem anderen Fenster.");
+      const rec = rank.ensure(u, s.dfid, s.dname, s.dav);
+      rqueue.push({ ...pl(s), u, rec, ranked: true, t0: Date.now() });
+      s.emit("du:wait", { ranked: true, me: rank.view(rec) }); tryRanked();
     });
     s.on("du:create", (d) => { if (!who(d)) return; leave(); const c = newCode(); codes.set(c, pl(s)); s.emit("du:wait", { code: c }); });
     s.on("du:join", (d) => {

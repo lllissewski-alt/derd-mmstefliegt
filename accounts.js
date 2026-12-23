@@ -190,7 +190,10 @@ module.exports = function mount(app) {
     await delAcc(u);
     const fid = a.data && a.data.S && a.data.S.fid;
     if (/^[A-Z0-9]{6,10}$/.test(String(fid))) hooks.emit("forget", fid);
+    hooks.emit("forgetUser", u);
     res.json({ ok: true });
   }));
   process.once("exit", flush);
 };
+module.exports.readToken = readToken;
+module.exports.makeToken = makeToken;
