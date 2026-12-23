@@ -19,10 +19,10 @@ function one(lvls, used, lastCat) {
   return null;
 }
 // n Fragen für ein Duell: gemischte Themen, überwiegend leicht und mittel.
-function many(n, lvls) {
+function many(n, lvls, third) {
   const out = [], used = new Set(); let last = null;
   for (let i = 0; i < n * 3 && out.length < n; i++) {
-    const q = one(i % 3 === 2 ? [2] : lvls, used, last); if (!q) continue;
+    const q = one(i % 3 === 2 ? (third || [2]) : lvls, used, last); if (!q) continue;
     used.add(q.h); last = q.cat; out.push(q);
   }
   return out;

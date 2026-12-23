@@ -11,16 +11,17 @@ const BOTMS = +process.env.DUEL_BOT_MS || 8000;
 const BOTS = [["Robo", "p.cowboy"], ["Pixel", "p.cowboy"], ["Quizbot", "p.cowboy"]];
 
 module.exports = (io) => {
-  const pl = (s) => ({ s, fid: s.dfid, name: s.dname, av: s.dav, bot: false });
+  const DIFFS = { leicht: [[1, 2], [2]], mittel: [[2], [2, 3]], schwer: [[3], [3]] };
+  const pl = (s) => ({ s, fid: s.dfid, name: s.dname, av: s.dav, bot: false, diff: s.ddiff || "mittel" });
   const unq = (s) => { const i = queue.findIndex((p) => p.s === s); if (i >= 0) queue.splice(i, 1); for (const [c, p] of codes) if (p.s === s) codes.delete(c); };
   const send = (p, ev, d) => { if (!p.bot) p.s.emit(ev, d); };
 
   function startMatch(a, b) {
-    const m = { a, b, qs: mcq.many(N, [1, 2]), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
-    if (m.qs.length < 3) return;
+    const m = { a, b, diff: a.diff || "mittel", qs: mcq.many(N, ...DIFFS[a.diff || "mittel"]), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
+    if (m.qs.length < 3) { m.qs = mcq.many(N, [1, 2]); m.diff = "leicht"; if (m.qs.length < 3) return; }
     a.s && (a.s.dm = m); b.s && (b.s.dm = m);
-    send(a, "du:match", { opp: { name: b.name, av: b.av, bot: b.bot }, n: m.qs.length });
-    send(b, "du:match", { opp: { name: a.name, av: a.av, bot: a.bot }, n: m.qs.length });
+    send(a, "du:match", { opp: { name: b.name, av: b.av, bot: b.bot }, n: m.qs.length, diff: m.diff });
+    send(b, "du:match", { opp: { name: a.name, av: a.av, bot: a.bot }, n: m.qs.length, diff: m.diff });
     m.timer = setTimeout(() => ask(m), 2200);
   }
   function ask(m) {
@@ -70,7 +71,7 @@ module.exports = (io) => {
   };
 
   io.on("connection", (s) => {
-    const who = (d) => { s.dfid = clean(d && d.fid, 10); s.dname = clean(d && d.name, 14) || "Spieler"; s.dav = clean(d && d.av, 40) || "p.cowboy"; return /^[A-Z0-9]{6,10}$/.test(s.dfid); };
+    const who = (d) => { s.dfid = clean(d && d.fid, 10); s.dname = clean(d && d.name, 14) || "Spieler"; s.dav = clean(d && d.av, 40) || "p.cowboy"; s.ddiff = DIFFS[d && d.diff] ? d.diff : "mittel"; return /^[A-Z0-9]{6,10}$/.test(s.dfid); };
     const leave = () => {
       unq(s); const m = s.dm; s.dm = null;
       if (m && !m.over) end(m, "Dein Gegner hat das Spiel verlassen.", m.a.s === s ? 0 : 1);
