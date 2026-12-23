@@ -157,7 +157,7 @@ if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"PO
 else{try{try{b=await edgeSpeak(t,vv)}catch(e){b=await edgeSpeak(t,vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
 cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
 res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
-const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map();
+const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map(),pendRem=new Map();
 const socksOf=fid=>[...(online.get(fid)||[])].map(i=>io.sockets.sockets.get(i)).filter(Boolean);
 const FID=/^[A-Z0-9]{6,10}$/;
 app.get("/health",(q,res)=>res.send("ok"));
@@ -187,7 +187,7 @@ s.on("hello",d=>{if(!d||!FID.test(String(d.fid)))return;if(s.fid&&online.get(s.f
 s.fid=d.fid;if(d.name)known.set(d.fid,{name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"p.cowboy"});if(known.size>20000)known.delete(known.keys().next().value);s.noreq=!!d.noreq;s.blocked=new Set((Array.isArray(d.blocked)?d.blocked:[]).filter(x=>FID.test(String(x))).slice(0,300));s.friends=new Set((Array.isArray(d.friends)?d.friends:[]).filter(x=>FID.test(String(x))).slice(0,300));
 if(!online.has(s.fid))online.set(s.fid,new Set());online.get(s.fid).add(s.id);
 if(!s.noreq)for(const x of pendReq.get(s.fid)||[])if(!s.blocked.has(x.from))s.emit("frq",x);pendReq.delete(s.fid);
-for(const x of pendAcc.get(s.fid)||[])s.emit("friend",x);pendAcc.delete(s.fid)});
+for(const x of pendAcc.get(s.fid)||[])s.emit("friend",x);pendAcc.delete(s.fid);for(const x of pendRem.get(s.fid)||[])s.emit("unfriend",{fid:x});pendRem.delete(s.fid)});
 s.on("frq",d=>{if(!s.fid||!d||!FID.test(String(d.to))||d.to===s.fid)return;const now=Date.now();s.rq=(s.rq||[]).filter(t=>now-t<60000);if(s.rq.length>=5)return s.emit("err","Zu viele Anfragen. Bitte warte kurz.");s.rq.push(now);
 s.rt=s.rt||{};if(now-(s.rt[d.to]||0)<30000)return s.emit("err","Du hast dieser Person gerade erst eine Anfrage gesendet.");s.rt[d.to]=now;
 const msg={from:s.fid,name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"🦊"};let sent=false;const tg=socksOf(d.to);if(tg.some(t=>t.noreq))return s.emit("frsent");
@@ -195,6 +195,8 @@ for(const t of socksOf(d.to))if(!t.noreq&&!t.blocked.has(s.fid)&&!t.friends.has(
 if(!sent){const q=pendReq.get(d.to)||[];if(q.length<10&&!q.some(x=>x.from===s.fid)){q.push(msg);pendReq.set(d.to,q)}}
 s.emit("frsent")});
 s.on("fra",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const msg={fid:s.fid,name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"🦊"};const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("friend",msg));else{const q=pendAcc.get(d.to)||[];if(q.length<20){q.push(msg);pendAcc.set(d.to,q)}}});
+s.on("frx",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("unfriend",{fid:s.fid}));else{const q=pendRem.get(d.to)||new Set();if(q.size<50){q.add(s.fid);pendRem.set(d.to,q)}}
+const q2=pendAcc.get(d.to);if(q2)pendAcc.set(d.to,q2.filter(m=>m.fid!==s.fid));const q3=pendAcc.get(s.fid);if(q3)pendAcc.set(s.fid,q3.filter(m=>m.fid!==d.to))});
 s.on("pres",l=>{if(!Array.isArray(l))return;{const fn=l.filter(x=>FID.test(String(x))&&known.has(x)&&s.friends&&s.friends.has(x)).slice(0,300).map(x=>({fid:x,...known.get(x)}));if(fn.length)s.emit("fnames",fn)}s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
 s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code})});
 s.on("report",d=>{const r=s.rm;if(!r||!d)return;const p=r.ps.find(x=>x.id===d.id);const me=r.ps.find(x=>x.id===s.id);if(!p||!me||p===me||p.bot)return;
