@@ -69,12 +69,13 @@
     const front = [[33, 33], [42, 31], [51, 30], [60, 31], [67, 33]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${i % 2 ? p.h3 : p.h}" stroke="${p.h2}" stroke-width="1"/>`).join("");
     const jaw = "M29.5 38 Q29 19 50 19 Q71 19 70.5 38 L70 49 Q69.5 57 63 61.5 Q57 65.5 50 65.8 Q43 65.5 37 61.5 Q30.5 57 30 49Z";
     return defs + `<g transform="translate(50 100) scale(.86) translate(-50 -100)">`
-      + `<path d="M12 100 Q12 78 32 70 L42 66 Q50 71 58 66 L68 70 Q88 78 88 100Z" fill="url(#wt${K})"/>`
-      + `<path d="M12 100 Q12 78 32 70 L42 66 L40 100Z" fill="${p.s2}" opacity=".22"/>`
-      + `<path d="M38 68 Q30 70 24 78 M62 68 Q70 70 76 78" fill="none" stroke="${p.hl}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`
-      + `<path d="M31 80 Q36 90 49 85 M69 80 Q64 90 51 85" fill="none" stroke="${p.s2}" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>`
-      + `<path d="M50 74 V100" stroke="${p.s2}" stroke-width="1.1" opacity=".5"/><path d="M42 94 H50 M58 94 H50" stroke="${p.s2}" stroke-width="1" stroke-linecap="round" opacity=".45"/>`
-      + `<path d="M17 94 Q16 82 25 76 M83 94 Q84 82 75 76" fill="none" stroke="${p.s2}" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`
+      + `<path d="M6 100 Q4 86 9 79 Q15 73 28 70 L42 66 Q50 71 58 66 L72 70 Q85 73 91 79 Q96 86 94 100Z" fill="url(#wt${K})"/>`
+      + `<path d="M6 100 Q4 86 9 79 Q15 73 28 70 L42 66 L40 100Z" fill="${p.s2}" opacity=".22"/>`
+      + `<path d="M38 68 Q26 70 14 77 M62 68 Q74 70 86 77" fill="none" stroke="${p.hl}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`
+      + `<ellipse cx="13" cy="91" rx="3.6" ry="7.4" fill="${p.hl}" opacity=".3"/><ellipse cx="87" cy="91" rx="3.6" ry="7.4" fill="${p.hl}" opacity=".22"/><path d="M8 90 Q13 94 18 90" fill="none" stroke="${p.s2}" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>`
+      + `<path d="M22 75 Q27 87 23 100 M78 75 Q73 87 77 100" fill="none" stroke="${p.s2}" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><path d="M7 81 Q13 73 22 76 M93 81 Q87 73 78 76" fill="none" stroke="${p.s2}" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><path d="M9 98 Q8 92 10 89 M91 98 Q92 92 90 89" fill="none" stroke="${p.s2}" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>`
+      + `<path d="M31 78 Q33 93 49 88 M69 78 Q67 93 51 88" fill="none" stroke="${p.s2}" stroke-width="1.7" stroke-linecap="round" opacity=".9"/><path d="M30 76 Q40 81 49 77 M70 76 Q60 81 51 77" fill="none" stroke="${p.s2}" stroke-width="1.1" stroke-linecap="round" opacity=".5"/><ellipse cx="38" cy="82" rx="8" ry="4" fill="${p.hl}" opacity=".25"/><ellipse cx="62" cy="82" rx="8" ry="4" fill="${p.hl}" opacity=".18"/>`
+      + `<path d="M50 77 V100" stroke="${p.s2}" stroke-width="1.2" opacity=".6"/><path d="M42 93 H58 M43 98.5 H57" stroke="${p.s2}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/><path d="M31 92 Q35 96 33 100 M69 92 Q65 96 67 100" fill="none" stroke="${p.s2}" stroke-width="1" stroke-linecap="round" opacity=".45"/>`
       + `<path d="M42 56 L40 69 Q50 74 60 69 L58 56Z" fill="${p.s2}"/><path d="M44 62 Q48 69 50 72 M56 62 Q52 69 50 72" fill="none" stroke="${p.s2}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`
       + `<ellipse cx="30" cy="46" rx="3.4" ry="5.4" fill="${p.s}" stroke="${p.s2}" stroke-width=".8"/><ellipse cx="70" cy="46" rx="3.4" ry="5.4" fill="${p.s}" stroke="${p.s2}" stroke-width=".8"/>`
       + curls.slice(0, 10).join("") + `<path d="${jaw}" fill="url(#wf${K})"/>` + `<path d="M31 42 Q31 54 38 61 L42 63 Q35 56 34 44Z M69 42 Q69 54 62 61 L58 63 Q65 56 66 44Z" fill="${p.s2}" opacity=".5"/><path d="M42 65 Q50 68 58 65 L56.6 66.4 Q50 68.4 43.4 66.4Z" fill="${p.s2}" opacity=".7"/>`
@@ -86,6 +87,7 @@
       + `<path d="M43.6 59.4 Q50 61.2 56.4 59.4" fill="none" stroke="${p.m}" stroke-width="1.9" stroke-linecap="round"/>`
       + `<path d="M13 100 V9" stroke="${G2}" stroke-width="3.2" stroke-linecap="round"/><path d="M13 100 V9" stroke="${G}" stroke-width="1.6" stroke-linecap="round"/><path d="M13 -2 L17.6 11 H8.4Z" fill="${G}" stroke="${G2}" stroke-width="1"/><path d="M13 -1 V9" stroke="${GL}" stroke-width=".9"/><rect x="10.4" y="11" width="5.2" height="3.4" rx="1" fill="${G2}"/>`
       + `<circle cx="86" cy="86" r="19" fill="${p.sh}" stroke="${G2}" stroke-width="1.6"/><circle cx="86" cy="86" r="17.2" fill="none" stroke="${G}" stroke-width="2.6"/><circle cx="86" cy="86" r="12.6" fill="none" stroke="${G}" stroke-width="1" stroke-dasharray="2.4 2"/><circle cx="86" cy="86" r="4.6" fill="${G}" stroke="${G2}" stroke-width=".8"/><path d="M72 80 Q76 70 86 68" fill="none" stroke="${GL}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`
+      + `<rect x="8.2" y="87" width="9.6" height="8.6" rx="4" fill="${p.s}" stroke="${p.s2}" stroke-width="1"/><path d="M10 90.2 H16 M10 92.8 H16" stroke="${p.s2}" stroke-width=".8" opacity=".7"/>`
       + (p.gloss || "") + `</g>`;
   };
   const WARP = {
