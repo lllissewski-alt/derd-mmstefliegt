@@ -525,7 +525,8 @@ function addFriend(){const x=($("#ff").value||"").toUpperCase().replace(/[^A-Z0-
 function acc(f){const r=S.reqs.find(x=>x.from===f);if(!r)return;S.friends.push({fid:r.from,name:r.name,av:r.av});S.reqs=S.reqs.filter(x=>x.from!==f);save();sock.emit("fra",{to:f,name:S.name,av:S.av});hello();drawFriends()}
 function dec(f){S.reqs=S.reqs.filter(x=>x.from!==f);save();drawFriends()}
 function blk(f){S.reqs=S.reqs.filter(x=>x.from!==f);if(!S.blocked.includes(f))S.blocked.push(f);save();hello();drawFriends()}
-function rmFriend(f){S.friends=S.friends.filter(x=>x.fid!==f);save();hello();drawFriends()}
+function rmFriend(f){const fr=S.friends.find(x=>x.fid===f);if(!fr||$("#ov"))return;const d=document.createElement("div");d.id="ov";d.innerHTML=`<div class="card"><b>${esc(fr.name)} wirklich aus deiner Freundesliste entfernen?</b><p class="mu" style="margin:8px 0 0">Ihr seid dann bei beiden nicht mehr befreundet. Ihr könnt euch später wieder eine Anfrage schicken.</p><div class="row" style="margin-top:12px"><button onclick="document.getElementById('ov').remove()">Abbrechen</button><button class="p" onclick="rmFriendDo('${f}')">Ja, entfernen</button></div></div>`;document.body.appendChild(d)}
+function rmFriendDo(f){const o=$("#ov");if(o)o.remove();S.friends=S.friends.filter(x=>x.fid!==f);save();hello();sock.emit("frx",{to:f});drawFriends()}
 let pendInv=[];function invite(f){if(room&&room.pub)return toast("In einer öffentlichen Lobby kannst du niemanden einladen. Erstelle eine private Session.");if(!room){pendInv.push(f);toast("Raum wird erstellt …",true);return go("create",S)}sock.emit("inv",{to:f});toast("Einladung gesendet.",true)}
 function rep(id){const p=room&&room.ps.find(x=>x.id===id);if(!p||$("#ov"))return;const d=document.createElement("div");d.id="ov";d.innerHTML=`<div class="card"><b>${p.name} melden</b><p class="mu">Was ist das Problem?</p>${[["name","Name"],["bild","Profilbild"],["antwort","Antworten"],["sonstiges","Sonstiges"]].map(([k,l])=>`<button class="big" onclick="sock.emit('report',{id:'${id}',reason:'${k}'});document.getElementById('ov').remove()">${l}</button>`).join("")}<button onclick="document.getElementById('ov').remove()">Abbrechen</button></div>`;document.body.appendChild(d)}
 /* Bewegung reduzieren: Szenen (SMIL) anhalten */
@@ -548,6 +549,7 @@ app.innerHTML=`<div class="top"><h2>📅 Geschafft!</h2><button onclick="dqOn=fa
 sock.on("dq:status",m=>{if(dqOn)dqStatus(m)});sock.on("dq:q",dqQ);sock.on("dq:res",dqRes);sock.on("dq:end",dqEnd);
 sock.on("frq",m=>{if(S.blocked.includes(m.from)||S.friends.some(f=>f.fid===m.from)||S.reqs.some(r=>r.from===m.from))return;S.reqs.push(m);save();toast("👥 Neue Freundschaftsanfrage von "+m.name,true);drawFriends()});
 sock.on("friend",m=>{if(!S.friends.some(f=>f.fid===m.fid)){S.friends.push(m);save();hello();toast("👥 "+m.name+" ist jetzt dein Freund",true);drawFriends()}});
+sock.on("unfriend",m=>{if(!m||!S.friends.some(f=>f.fid===m.fid))return;S.friends=S.friends.filter(f=>f.fid!==m.fid);save();hello();if($("#frw"))drawFriends();if($("#fl.open"))drawFL()});
 sock.on("fnames",l=>{let ch=false;l.forEach(x=>{const f=S.friends.find(y=>y.fid===x.fid);if(f&&(f.name!==x.name||f.av!==x.av)){f.name=x.name;f.av=x.av;ch=true}});if(ch){save();drawFriends&&$("#frw")&&drawFriends()}});
 sock.on("pres",l=>{onl={};l.forEach(x=>onl[x]=1);drawFriends();friendPop(l);drawFL&&$("#fl.open")&&drawFL()});
 sock.on("frsent",()=>toast("Anfrage gesendet.",true));
