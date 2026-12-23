@@ -61,33 +61,40 @@
   // Krieger-Götter (ohne Helm): Locken, markantes Gesicht, Speer und Schild in Gold. p = Farben.
   const WAR = (p) => {
     const f = (n) => Math.round(n * 10) / 10, G = "#e0aa2a", G2 = "#8a5d0c", GL = "#fff0a8";
+    const K = p.k || "w", sd = (a, b) => `<stop offset="${a}" stop-color="${b}"/>`;
+    const defs = `<defs><radialGradient id="wf${K}" cx=".42" cy=".3" r=".9">${sd(0, p.hl)}${sd(.3, p.s)}${sd(1, p.s2)}</radialGradient><linearGradient id="wt${K}" x1="0" y1="0" x2="1" y2="1">${sd(0, p.hl)}${sd(.4, p.s)}${sd(1, p.s2)}</linearGradient><linearGradient id="wh${K}" x1="0" y1="0" x2="1" y2="1">${sd(0, p.h3)}${sd(.5, p.h)}${sd(1, p.h2)}</linearGradient><filter id="wb${K}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>`;
     // Locken: Kreise mit Umriss und Spirale
     const cu = [[28, 40, 6], [27, 31, 6.4], [31, 23, 6.8], [38, 17, 7], [47, 14, 7.2], [56, 14, 7.2], [64, 17, 7], [70, 23, 6.8], [73, 31, 6.4], [72, 40, 6], [36, 27, 6], [46, 23, 6.4], [56, 23, 6.4], [65, 27, 6], [41, 31, 5], [51, 29, 5], [60, 31, 5]];
-    const curls = cu.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 3 === 1 ? p.h3 : p.h}" stroke="${p.h2}" stroke-width="1.1"/><path d="M${f(x - r * .45)} ${f(y - r * .1)} a${f(r * .5)} ${f(r * .5)} 0 1 1 ${f(r * .7)} ${f(r * .5)}" fill="none" stroke="${p.h2}" stroke-width=".9" stroke-linecap="round"/>`);
+    const curls = cu.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 3 === 1 ? p.h3 : `url(#wh${K})`}" stroke="${p.h2}" stroke-width="1"/>`);
     const front = [[33, 33], [42, 31], [51, 30], [60, 31], [67, 33]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${i % 2 ? p.h3 : p.h}" stroke="${p.h2}" stroke-width="1"/>`).join("");
     const jaw = "M29.5 38 Q29 19 50 19 Q71 19 70.5 38 L70 49 Q69.5 57 63 61.5 Q57 65.5 50 65.8 Q43 65.5 37 61.5 Q30.5 57 30 49Z";
-    return `<g transform="translate(50 100) scale(.86) translate(-50 -100)">`
+    return defs + `<g transform="translate(50 100) scale(.86) translate(-50 -100)">`
       + `<path d="M13 100 Q15 64 36 60 L64 60 Q85 64 87 100Z" fill="${p.c}"/><path d="M22 100 Q24 76 30 66 M78 100 Q76 76 70 66" fill="none" stroke="${p.c2}" stroke-width="2"/>`
-      + `<path d="M24 100 Q26 70 50 68 Q74 70 76 100Z" fill="${p.s}"/><path d="M24 100 Q26 70 50 68 L44 100Z" fill="${p.s2}" opacity=".35"/>`
-      + `<path d="M50 70 V100 M50 86 H41 M50 93 H42 M50 86 H59 M50 93 H58" stroke="${p.s2}" stroke-width="1" stroke-linecap="round" opacity=".7"/><path d="M33 77 Q42 85 50 79 Q58 85 67 77" fill="none" stroke="${p.s2}" stroke-width="1.5" stroke-linecap="round"/><path d="M36 71 Q44 75 50 73 Q56 75 64 71" fill="none" stroke="${p.hl}" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`
-      + `<path d="M27 74 L31 70 L33 80 L28 82Z M73 74 L69 70 L67 80 L72 82Z" fill="${G}" stroke="${G2}" stroke-width=".8"/><path d="M20 76 Q28 64 40 66 L38 72 Q30 70 24 82Z M80 76 Q72 64 60 66 L62 72 Q70 70 76 82Z" fill="${p.c}"/>`
+      + `<path d="M24 100 Q26 70 50 68 Q74 70 76 100Z" fill="url(#wt${K})"/><path d="M24 100 Q26 70 50 68 L44 100Z" fill="${p.s2}" opacity=".35"/>`
+      + `<path d="M33 77 Q42 84 50 79 Q58 84 67 77" fill="none" stroke="${p.s2}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/><path d="M50 79 V100" stroke="${p.s2}" stroke-width="1" opacity=".45"/>`
+      + `<path d="M41 91 H50 M59 91 H50 M42 97 H50 M58 97 H50" fill="none" stroke="${p.s2}" stroke-width="1" stroke-linecap="round" opacity=".55"/>`
+      + `<path d="M22 76 Q26 66 36 66 L38 72 Q31 71 27 82Z M78 76 Q74 66 64 66 L62 72 Q69 71 73 82Z" fill="${p.s}" stroke="${p.s2}" stroke-width=".8"/>`
+      + `<path d="M19 78 L27 74 L30 92 L22 95Z M81 78 L73 74 L70 92 L78 95Z" fill="${G}" stroke="${G2}" stroke-width=".9"/><path d="M21 80 L26.4 77.4 M21.6 86 L28 83.6" stroke="${GL}" stroke-width=".9" opacity=".8" stroke-linecap="round"/>`
+      + `<path d="M58 66 Q80 70 86 100 L58 100 Q66 84 58 66Z" fill="${p.c}"/><path d="M58 66 Q74 68 84 82" fill="none" stroke="${p.hl}" stroke-width="1.2" stroke-linecap="round" opacity=".5"/><circle cx="58" cy="68.4" r="3.3" fill="${G}" stroke="${G2}" stroke-width=".9"/>`
       + `<path d="M42 56 L40 69 Q50 74 60 69 L58 56Z" fill="${p.s2}"/><path d="M44 62 Q48 69 50 72 M56 62 Q52 69 50 72" fill="none" stroke="${p.s2}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`
       + `<ellipse cx="30" cy="46" rx="3.4" ry="5.4" fill="${p.s}" stroke="${p.s2}" stroke-width=".8"/><ellipse cx="70" cy="46" rx="3.4" ry="5.4" fill="${p.s}" stroke="${p.s2}" stroke-width=".8"/>`
-      + curls.slice(0, 10).join("") + `<path d="${jaw}" fill="${p.s}"/>` + `<path d="M31 42 Q31 54 38 61 L42 63 Q35 56 34 44Z M69 42 Q69 54 62 61 L58 63 Q65 56 66 44Z" fill="${p.s2}" opacity=".5"/><path d="M42 65 Q50 68 58 65 L56.6 66.4 Q50 68.4 43.4 66.4Z" fill="${p.s2}" opacity=".7"/>`
+      + curls.slice(0, 10).join("") + `<path d="${jaw}" fill="url(#wf${K})"/>` + `<path d="M31 42 Q31 54 38 61 L42 63 Q35 56 34 44Z M69 42 Q69 54 62 61 L58 63 Q65 56 66 44Z" fill="${p.s2}" opacity=".5"/><path d="M42 65 Q50 68 58 65 L56.6 66.4 Q50 68.4 43.4 66.4Z" fill="${p.s2}" opacity=".7"/>`
       + curls.slice(10).join("") + front
       + `<path d="M34.6 39.4 Q41 34.6 48.4 38 L48 40.6 Q41 37.6 35 41.2Z M65.4 39.4 Q59 34.6 51.6 38 L52 40.6 Q59 37.6 65 41.2Z" fill="${p.h2}"/>`
       + `<ellipse cx="41" cy="44.4" rx="4.3" ry="2.9" fill="#f7f1e6"/><ellipse cx="59" cy="44.4" rx="4.3" ry="2.9" fill="#f7f1e6"/><circle cx="41.4" cy="44.4" r="2.1" fill="#25190f"/><circle cx="58.6" cy="44.4" r="2.1" fill="#25190f"/><circle cx="40.7" cy="43.6" r=".7" fill="#fff"/><circle cx="57.9" cy="43.6" r=".7" fill="#fff"/><path d="M36 42.2 Q41 40.2 46 42.2 M54 42.2 Q59 40.2 64 42.2" fill="none" stroke="${p.s2}" stroke-width="1.1" stroke-linecap="round"/>`
       + `<path d="M48.6 42 L47.6 52 Q46 54.4 48.2 55.6 Q50 56.4 51.8 55.6 Q54 54.4 52.4 52 L51.4 42" fill="none" stroke="${p.s2}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`
-      + `<path d="M43.6 59.4 Q50 61.2 56.4 59.4" fill="none" stroke="${p.m}" stroke-width="1.9" stroke-linecap="round"/><path d="M46 61.8 Q50 63.2 54 61.8" fill="none" stroke="${p.s2}" stroke-width="1" stroke-linecap="round"/><path d="M49 64 q1 .6 2 0" fill="none" stroke="${p.s2}" stroke-width=".8"/><path d="M35 49 Q37 55 42 58 M65 49 Q63 55 58 58" fill="none" stroke="${p.s2}" stroke-width="1" stroke-linecap="round" opacity=".6"/>`
+      + `<path d="M50 42 L53.6 53 Q52.4 56.4 50.2 56.6Z" fill="${p.s2}" opacity=".3"/><path d="M44.4 56.6 Q47.4 58.4 50 57.6 Q52.6 58.4 55.6 56.6" fill="none" stroke="${p.s2}" stroke-width="1.1" stroke-linecap="round"/>`
+      + `<path d="M43.6 59.4 Q50 61.2 56.4 59.4" fill="none" stroke="${p.m}" stroke-width="1.9" stroke-linecap="round"/>`
       + `<path d="M13 100 V9" stroke="${G2}" stroke-width="3.2" stroke-linecap="round"/><path d="M13 100 V9" stroke="${G}" stroke-width="1.6" stroke-linecap="round"/><path d="M13 -2 L17.6 11 H8.4Z" fill="${G}" stroke="${G2}" stroke-width="1"/><path d="M13 -1 V9" stroke="${GL}" stroke-width=".9"/><rect x="10.4" y="11" width="5.2" height="3.4" rx="1" fill="${G2}"/>`
       + `<circle cx="86" cy="86" r="19" fill="${p.sh}" stroke="${G2}" stroke-width="1.6"/><circle cx="86" cy="86" r="17.2" fill="none" stroke="${G}" stroke-width="2.6"/><circle cx="86" cy="86" r="12.6" fill="none" stroke="${G}" stroke-width="1" stroke-dasharray="2.4 2"/><circle cx="86" cy="86" r="4.6" fill="${G}" stroke="${G2}" stroke-width=".8"/><path d="M72 80 Q76 70 86 68" fill="none" stroke="${GL}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`
-      + `</g>`;
+      + (p.gloss || "") + `</g>`;
   };
   const WARP = {
-    quarz: { s: "#f6e9ef", s2: "#d3b6c4", hl: "#ffffff", h: "#ecd6e1", h2: "#b995aa", h3: "#fbf0f5", c: "#b894a8", c2: "#8f6d84", m: "#9b6a82", sh: "#d9bfcc" },
-    silber: { s: "#dde3ea", s2: "#98a3b3", hl: "#ffffff", h: "#c3ccd7", h2: "#7a8697", h3: "#eef2f6", c: "#6f7b8d", c2: "#4a5566", m: "#4a5566", sh: "#aab4c1" },
-    gold: { s: "#f6d56a", s2: "#c18c14", hl: "#fff6cf", h: "#e8b523", h2: "#9a6808", h3: "#ffe58a", c: "#a8700c", c2: "#7a4d05", m: "#7a4a05", sh: "#d9a521" },
-    krieger: { s: "#3a3430", s2: "#1c1815", hl: "#6b625a", h: "#1b1613", h2: "#080605", h3: "#3a312b", c: "#15111a", c2: "#0a080c", m: "#0a0807", sh: "#1b1613" }
+    quarz: { k: "q", s: "#f6e9ef", s2: "#d3b6c4", hl: "#ffffff", h: "#ecd6e1", h2: "#b995aa", h3: "#fbf0f5", c: "#b894a8", c2: "#8f6d84", m: "#9b6a82", sh: "#d9bfcc" },
+    silber: { k: "s", s: "#dde3ea", s2: "#98a3b3", hl: "#ffffff", h: "#c3ccd7", h2: "#7a8697", h3: "#eef2f6", c: "#6f7b8d", c2: "#4a5566", m: "#4a5566", sh: "#aab4c1" },
+    gold: { k: "g", s: "#f6d56a", s2: "#c18c14", hl: "#fff6cf", h: "#e8b523", h2: "#9a6808", h3: "#ffe58a", c: "#a8700c", c2: "#7a4d05", m: "#7a4a05", sh: "#d9a521" },
+    krieger: { k: "k", s: "#141214", s2: "#050405", hl: "#6e6a73", h: "#0c0a0b", h2: "#000", h3: "#2d2a32", c: "#0b090d", c2: "#000", m: "#000", sh: "#0c0a0b",
+      gloss: `<ellipse cx="42" cy="22" rx="3.6" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-20 42 22)"/><ellipse cx="58" cy="21" rx="2.6" ry="1.4" fill="#fff" opacity=".4" transform="rotate(20 58 21)"/><path d="M49.4 43 L49 51" stroke="#dfe6f5" stroke-width="1.4" stroke-linecap="round" opacity=".5"/><ellipse cx="37" cy="51" rx="2.4" ry="4" fill="#fff" opacity=".22" transform="rotate(-12 37 51)"/><path d="M30 80 Q38 71 46 74" fill="none" stroke="#e6ecf8" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><ellipse cx="41" cy="80" rx="5" ry="2.4" fill="#fff" opacity=".2"/>` }
   };
   const HAND = {
     cowboy: () => body("#92400e", "#fff") + `<path d="M40 64 L50 74 L60 64Z" fill="#dc2626"/><path d="M62 84 l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.5 -4.5 2.5 1 -5 -3.7 -3.4 5 -.6z" fill="#facc15"/>` + head() + face() + `<ellipse cx="50" cy="27" rx="31" ry="6" fill="#b45309"/><path d="M34 27 Q35 8 50 8 Q65 8 66 27Z" fill="#c98a3d"/><path d="M34 24 H66" stroke="#7c2d12" stroke-width="4"/>`,
