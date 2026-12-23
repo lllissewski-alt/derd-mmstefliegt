@@ -73,6 +73,34 @@ function cleanData(d) {
   return o;
 }
 
+/* ---------- Freischalt-Codes ----------
+   Die Codes stehen NICHT im Code, sondern geheim bei Render unter "Environment" in der Variable CODES.
+   Schreibweise: CODE=Recht+Recht;CODE2=Recht   (Einträge mit ; oder Zeilenumbruch trennen)
+   Rechte: alles | pro | karte:ID | titel:ID | banner:ID | name:ID | rahmen:ID | effekt:ID
+   Beispiel: GOAT=alles;FREUNDE=pro+karte:nebel+titel:koenig */
+const UNL = require("./public/unlocks.js");
+const CAT = { karte: "crd", titel: "ttl", banner: "bnr", name: "nms", rahmen: "frm", effekt: "anm" };
+const normCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 40);
+function parseCodes(src) {
+  const m = new Map();
+  String(src || "").split(/[;\n]/).forEach((part, n) => {
+    const i = part.indexOf("="); if (i < 1) { if (part.trim()) console.warn("[Codes] Eintrag", n + 1, "ohne '=' ignoriert"); return; }
+    const code = normCode(part.slice(0, i)), grants = [];
+    for (const g of part.slice(i + 1).split(/[+,]/)) {
+      const t = g.trim().toLowerCase(); if (!t) continue;
+      if (t === "alles" || t === "all") { grants.push("all"); continue; }
+      if (t === "pro") { grants.push("pro"); continue; }
+      const [c, id] = t.split(":"), f = CAT[c];
+      if (f && UNL.CATALOG[f] && UNL.CATALOG[f].some((x) => x[0] === id)) grants.push(f + ":" + id);
+      else console.warn("[Codes] Eintrag", n + 1, ": '" + t + "' ist unbekannt und wird ignoriert");
+    }
+    if (code.length >= 3 && grants.length) m.set(code, grants);
+    else console.warn("[Codes] Eintrag", n + 1, "ignoriert (Code zu kurz oder keine gültigen Rechte)");
+  });
+  return m;
+}
+const getCodes = () => parseCodes(process.env.CODES);
+
 /* ---------- Begrenzung gegen Raten ---------- */
 const hits = new Map();
 setInterval(() => hits.clear(), 60000).unref();
@@ -124,6 +152,7 @@ module.exports = function mount(app) {
     const u = auth(req); if (!u) return res.status(401).json({ err: "Bitte melde dich neu an." });
     if (limit("sv" + u, 40)) return res.status(429).json({ err: "Zu viele Speichervorgänge." });
     let data; try { data = cleanData(req.body.data); } catch (e) { return res.status(400).json({ err: "Die Profildaten sind zu groß." }); }
+    const cur = await getAcc(u); if (cur && cur.data && Array.isArray(cur.data.cx)) data.cx = cur.data.cx; // eingelöste Codes kann der Client nicht ändern
     await setData(u, data); res.json({ ok: true });
   }));
 
@@ -138,6 +167,19 @@ module.exports = function mount(app) {
     else { mem[u].salt = salt; mem[u].pass_hash = hashPw(nw, salt); dirty = true; }
     res.json({ ok: true });
   }));
+  // Code einlösen (nur mit Konto): trägt die Rechte dauerhaft im Konto ein.
+  app.post("/api/redeem", wrap(async (req, res) => {
+    const u = auth(req); if (!u) return res.status(401).json({ err: "Zum Einlösen brauchst du ein Konto. Melde dich bitte an." });
+    if (limit("rd" + u, 6) || limit("rdip" + req.ip, 20)) return res.status(429).json({ err: "Zu viele Versuche. Bitte warte eine Minute." });
+    const grants = getCodes().get(normCode(req.body.code));
+    if (!grants) return res.status(404).json({ err: "Diesen Code gibt es nicht." });
+    const a = await getAcc(u); if (!a) return res.status(401).json({ err: "Bitte melde dich neu an." });
+    const have = new Set(Array.isArray(a.data && a.data.cx) ? a.data.cx : []);
+    const added = grants.filter((g) => !have.has(g));
+    if (added.length) { const cx = [...have, ...added].slice(0, 200); await setData(u, { ...(a.data || {}), cx }); console.log("[Code] eingelöst von", u); return res.json({ ok: true, added, cx }); }
+    res.json({ ok: true, already: true, added: [], cx: [...have] });
+  }));
+
   // Konto endgültig löschen (nur mit Passwort). Entfernt auch die Einträge in den Ranglisten.
   app.post("/api/delete", wrap(async (req, res) => {
     const u = auth(req); if (!u) return res.status(401).json({ err: "Bitte melde dich neu an." });
