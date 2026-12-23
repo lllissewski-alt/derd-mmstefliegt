@@ -4,9 +4,9 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 let pool = null;
 const getPool = () => pool || (pool = Q.BASE.filter((x) => x.type === "text" && (x.d || x.g) && x.q.length < 120 && !/Ergänze|Rätsel|^Wahr oder falsch/.test(x.q) && (!x.img || !/^https?:/.test(x.img))));
 // Eine zufällige Frage der gewünschten Stufen. used = schon gestellte (Text), lastCat = Thema der letzten Frage.
-function one(lvls, used, lastCat) {
+function one(lvls, used, lastCat, onlyCat) {
   const all = getPool().filter((x) => lvls.includes(x.lvl) && !Q.BANNED.has(x.h) && !(used && used.has(x.h)));
-  const cats = [...new Set(all.map((x) => x.cat))].filter((c) => c !== lastCat);
+  const cats = onlyCat ? (all.some((x) => x.cat === onlyCat) ? [onlyCat] : []) : [...new Set(all.map((x) => x.cat))].filter((c) => c !== lastCat);
   for (let t = 0; t < 12 && all.length; t++) {
     const cat = cats.length ? cats[Math.floor(Math.random() * cats.length)] : lastCat;
     const list = all.filter((x) => x.cat === cat);
@@ -27,4 +27,5 @@ function many(n, lvls, third) {
   }
   return out;
 }
-module.exports = { one, many, shuffle };
+const cats = () => [...new Set(getPool().map((x) => x.cat))];
+module.exports = { one, many, shuffle, cats };
