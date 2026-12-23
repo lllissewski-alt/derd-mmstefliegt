@@ -37,3 +37,7 @@ test("Jeder Namens-Stil hat eine CSS-Klasse", () => {
 test("Jede neue Karte, jedes Banner und jeder Titel hat eine eindeutige ID", () => {
   for (const k of ["CARDS", "BANNERS", "TITLES"]) { const ids = U[k].map((x) => x[0]); assert.equal(new Set(ids).size, ids.length, "doppelt in " + k); }
 });
+
+test("Jede Karte hat ein fertiges Vorschaubild", () => {
+  for (const [id] of U.CARDS.filter((c) => c[0] !== "none")) assert.ok(fs.existsSync(path.join(__dirname, "..", "public", "assets", "cards", id + ".jpg")), "Vorschaubild fehlt: " + id);
+});
