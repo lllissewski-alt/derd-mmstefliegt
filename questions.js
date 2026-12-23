@@ -70,6 +70,7 @@ for (const f of files) {
   }
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
+try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
 let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
 
 // Automatische Feinjustierung der Schwierigkeit

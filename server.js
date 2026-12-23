@@ -1,6 +1,7 @@
 const express=require("express"),http=require("http"),{Server}=require("socket.io");
 const app=express(),srv=http.createServer(app),io=new Server(srv);
 app.use(express.static(__dirname+"/public"));
+require("./qimg").routes(app);
 require("./accounts")(app);
 let Edge=null;try{if(process.env.FREE_TTS!=="0")Edge=require("msedge-tts")}catch(e){}
 let edgeFails=0,edgeBad=0;const ttsOn=()=>!!TTS||(!!Edge&&Date.now()>edgeBad);
@@ -27,7 +28,7 @@ try{const t=await claude(`<frage>${Q.q}</frage>\n<richtig>${Q.a.join(" / ")}</ri
 const hintCache=new Map();
 function ctxHint(Q){const a=Q.a[0],w=a.split(/\s+/).length,cat=Q.cat||"";
 if(Q.q.startsWith("Wahr oder falsch"))return "Achte auf Wörter wie „nur“, „immer“ oder „nie“ in der Aussage.";
-const th={"Geografie":"Erdkunde","Wissenschaft":"Wissenschaft und Technik","Geschichte":"Geschichte","Film & Musik":"Film, Fernsehen oder Musik","Sport":"Sport","Sprache & Logik":"Sprache oder Logik","Natur & Tiere":"Natur und Tiere","Essen & Trinken":"Essen und Trinken","Technik & Games":"Technik oder Videospiele","Comics & Märchen":"Comics, Märchen oder Geschichten"}[cat];
+const th={"Geografie":"Erdkunde","Wissenschaft":"Wissenschaft und Technik","Geschichte":"Geschichte","Film & Musik":"Film, Fernsehen oder Musik","Sport":"Sport","Sprache & Logik":"Sprache oder Logik","Natur & Tiere":"Natur und Tiere","Essen & Trinken":"Essen und Trinken","Technik & Games":"Technik oder Videospiele","Comics & Märchen":"Comics, Märchen oder Geschichten","Promis & Streamer":"bekannte Persönlichkeiten, YouTuber, Streamer und Musik-Stars"}[cat];
 const L=a.replace(/[^A-Za-zÄÖÜäöüß]/g,"").length;return (w>1?"Die Antwort besteht aus "+w+" Wörtern":"Die Antwort ist ein einzelner Begriff")+(L>=3&&L<=22?" mit "+L+" Buchstaben und beginnt mit „"+a[0].toUpperCase()+"“.":".")}
 function hintFor(Q){if(Q.hint)return Q.hint;const a=Q.a[0],v=parseFloat(a);
 if(Q.q.startsWith("Wahr oder falsch"))return ctxHint(Q);
