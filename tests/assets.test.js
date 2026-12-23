@@ -3,7 +3,7 @@ const U = require("../public/unlocks.js");
 const pub = (f) => fs.readFileSync(path.join(__dirname, "..", "public", f), "utf8");
 const COMIC = new Function("window", pub("comic.js") + ";return window.COMIC")({});
 const css = pub("comic.css");
-const SC = new Function("window", pub("scenes.js") + ";" + pub("scenes-more.js") + ";" + pub("scenes-themen.js") + ";return window.SCENES||globalThis.SCENES")({});
+const SC = new Function("window", pub("scenes-tiere.js") + ";" + pub("scenes.js") + ";" + pub("scenes-more.js") + ";" + pub("scenes-themen.js") + ";return window.SCENES||globalThis.SCENES")({});
 const html = pub("index.html");
 
 test("Jede Rahmen- und Kartenauswahl (außer 'none') hat eine CSS-Klasse", () => {
@@ -40,4 +40,9 @@ test("Jede neue Karte, jedes Banner und jeder Titel hat eine eindeutige ID", () 
 
 test("Jede Karte hat ein fertiges Vorschaubild", () => {
   for (const [id] of U.CARDS.filter((c) => c[0] !== "none")) assert.ok(fs.existsSync(path.join(__dirname, "..", "public", "assets", "cards", id + ".jpg")), "Vorschaubild fehlt: " + id);
+});
+
+test("cards-data.js enthält für jede Karte ein Bild", () => {
+  const D = new Function("window", pub("cards-data.js") + ";return window.CARDIMG")({});
+  for (const [id] of U.CARDS.filter((c) => c[0] !== "none")) assert.ok(/^data:image\/jpeg;base64,/.test(D[id] || ""), "Bild fehlt: " + id);
 });
