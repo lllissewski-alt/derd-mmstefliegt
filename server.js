@@ -224,5 +224,5 @@ s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
-require("./daily")(io);require("./reports")(io,app);require("./contact")(app);require("./duel")(io);require("./survive")(io);require("./board")(io);
+require("./daily")(io);require("./reports")(io,app);require("./contact")(app);require("./rank").admin(app);require("./duel")(io);require("./survive")(io);require("./board")(io);
 srv.listen(process.env.PORT||3000,()=>console.log("läuft auf Port "+(process.env.PORT||3000)));
