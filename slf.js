@@ -3,10 +3,13 @@
 // Danach prüfen die Spieler die Antworten gemeinsam (Antwort anzweifeln). Punkte: einzigartig 20, gleiche Antwort 10, ungültig/leer 0.
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
-const CATS = ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge"];
+const words = require("./data/slf-words");
+const CATS = ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge", "Getränk", "Kleidung", "Instrument", "Fahrzeug", "Farbe", "Obst oder Gemüse", "Spiel oder Game", "Insel"];
+const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
+const rnd = (a, b) => a + Math.random() * (b - a);
 const DEF = ["Stadt", "Land", "Fluss", "Tier", "Name"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWZ".split("");
-const MAXP = 8, GRACE = +process.env.SL_GRACE || 10000, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
+const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map();
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
@@ -19,19 +22,22 @@ const okShape = (s, letter) => { const t = String(s || "").trim(); if (t.length 
 module.exports = (io) => {
   const find = (s) => s.sl;
   const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
-  const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0] }));
-  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: CATS, cats: L.cats, rounds: L.rounds, time: L.time });
+  const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
+  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: L.all, cats: L.cats, rounds: L.rounds, time: L.time });
   const sync = (L) => to(L, "sl:lobby", lobbyState(L));
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(fn, ms); };
+  const humans = (L) => L.ps.filter((p) => !p.bot);
+  const clearBots = (L) => { for (const t of L.bt || []) clearTimeout(t); L.bt = []; };
 
   function leave(s) {
     const L = find(s); if (!L) return; s.sl = null;
     const i = L.ps.findIndex((p) => p.s === s); if (i < 0) return;
     const was = L.ps[i]; L.ps.splice(i, 1);
-    if (!L.ps.length) { clearTimeout(L.timer); lobbies.delete(L.code); return; }
+    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
     if (L.phase === "lobby") return sync(L);
     to(L, "sl:left", { name: was.name, players: pubPlayers(L) });
     if (L.phase === "play" && L.ps.every((p) => p.fin)) endPlay(L);
+    if (L.phase === "play" && L.stopBy === was) L.stopBy = null;
   }
 
   function startRound(L) {
@@ -39,7 +45,14 @@ module.exports = (io) => {
     const left = LETTERS.filter((x) => !L.usedL.has(x)); const pool = left.length ? left : LETTERS;
     L.letter = pool[Math.floor(Math.random() * pool.length)]; L.usedL.add(L.letter);
     L.round++; L.phase = "play"; L.stopBy = null; L.rej = new Map();
-    for (const p of L.ps) { p.fin = false; p.ans = L.cats.map(() => ""); }
+    for (const p of L.ps) { p.fin = !!p.bot; p.ans = L.cats.map(() => ""); }
+    clearBots(L);
+    for (const b of L.ps.filter((x) => x.bot)) {
+      const know = rnd(0.55, 0.85);
+      b.ans = L.cats.map((c) => { const w = words.pick(c, L.letter); return w.length && Math.random() < know ? w[Math.floor(Math.random() * w.length)] : ""; });
+      const full = b.ans.every(Boolean);
+      if (full) (L.bt = L.bt || []).push(setTimeout(() => botStop(L, b), L.time * 1000 * rnd(0.35, 0.8)));
+    }
     L.endAt = Date.now() + L.time * 1000;
     to(L, "sl:round", { n: L.round, total: L.rounds, letter: L.letter, cats: L.cats, ms: L.time * 1000, players: pubPlayers(L) });
     later(L, L.time * 1000 + SLACK, () => endPlay(L));
@@ -49,6 +62,11 @@ module.exports = (io) => {
     p.ans = L.cats.map((_, i) => clean(Array.isArray(arr) ? arr[i] : "", 30)); p.fin = true;
     if (L.ps.every((x) => x.fin)) return endPlay(L);
     to(L, "sl:done", { id: p.s.id });
+  }
+  function botStop(L, b) {
+    if (L.phase !== "play" || L.stopBy || !L.ps.includes(b)) return;
+    L.stopBy = b; to(L, "sl:stop", { by: b.name, ms: GRACE });
+    later(L, GRACE + 800, () => endPlay(L));
   }
   function stop(L, p, arr) {
     if (L.phase !== "play" || L.stopBy) return;
@@ -64,7 +82,8 @@ module.exports = (io) => {
     clearTimeout(L.timer); L.phase = "vote";
     const table = L.cats.map((cat, ci) => ({ cat, items: L.ps.map((p) => ({ id: p.s.id, text: p.ans[ci] || "", auto: !!p.ans[ci] && okShape(p.ans[ci], L.letter) })).filter((x) => x.text) }));
     L.table = table;
-    const solo = L.ps.length < 2;
+    clearBots(L);
+    const solo = humans(L).length < 2;
     to(L, "sl:vote", { letter: L.letter, table, ms: solo ? 0 : VOTE, players: pubPlayers(L) });
     later(L, solo ? 400 : VOTE + 600, () => score(L));
   }
@@ -78,10 +97,10 @@ module.exports = (io) => {
   function score(L) {
     if (L.phase !== "vote") return;
     clearTimeout(L.timer); L.phase = "res";
-    const voters = L.ps.length - 1, gain = new Map(L.ps.map((p) => [p.s.id, 0]));
+    const nh = humans(L).length, gain = new Map(L.ps.map((p) => [p.s.id, 0]));
     const rows = L.table.map((row, ci) => {
       const items = row.items.map((x) => {
-        const n = (L.rej.get(ci + ":" + x.id) || new Set()).size;
+        const n = (L.rej.get(ci + ":" + x.id) || new Set()).size, voters = nh - (L.ps.find((q) => q.s.id === x.id && !q.bot) ? 1 : 0);
         const rejected = voters > 0 && n * 2 > voters;
         return { ...x, rej: n, ok: x.auto && !rejected, pts: 0 };
       });
@@ -106,7 +125,7 @@ module.exports = (io) => {
     const me = () => { const L = find(s); return L && { L, p: L.ps.find((x) => x.s === s) }; };
     s.on("sl:create", guard((m) => {
       leave(s);
-      const L = { code: newCode(), ps: [], phase: "lobby", cats: DEF.slice(), rounds: 5, time: 60, usedL: new Set(), round: 0, timer: null }; lobbies.set(L.code, L);
+      const L = { code: newCode(), ps: [], phase: "lobby", cats: DEF.slice(), all: CATS.slice(), custom: 0, bt: [], rounds: 5, time: 60, usedL: new Set(), round: 0, timer: null }; lobbies.set(L.code, L);
       L.ps.push(who(m)); s.sl = L; sync(L);
     }));
     s.on("sl:join", guard((m) => {
@@ -114,14 +133,36 @@ module.exports = (io) => {
       if (!L) return s.emit("sl:err", "Diese Lobby gibt es nicht (mehr).");
       if (find(s) === L) return sync(L);
       if (L.phase !== "lobby") return s.emit("sl:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
+      if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
       if (L.ps.length >= MAXP) return s.emit("sl:err", "Die Lobby ist voll (höchstens 8 Spieler).");
-      leave(s); L.ps.push(who(m)); s.sl = L; sync(L);
+      leave(s); L.ps.splice(humans(L).length, 0, who(m)); s.sl = L; sync(L);
     }));
     s.on("sl:set", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
-      if (Array.isArray(m.cats)) { const c = [...new Set(m.cats)].filter((v) => CATS.includes(v)).slice(0, 8); if (c.length >= 3) L.cats = CATS.filter((v) => c.includes(v)); }
+      if (Array.isArray(m.cats)) { const c = [...new Set(m.cats)].filter((v) => L.all.includes(v)).slice(0, 8); if (c.length >= 3) L.cats = L.all.filter((v) => c.includes(v)); }
       if ([3, 5, 8].includes(+m.rounds)) L.rounds = +m.rounds;
       if ([45, 60, 90].includes(+m.time)) L.time = +m.time;
+      sync(L);
+    }));
+    s.on("sl:addcat", guard((m) => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
+      const n = clean(m.name, 20).replace(/\s+/g, " ");
+      if (n.length < 2 || !/[a-zA-ZäöüÄÖÜß]{2}/.test(n)) return s.emit("sl:err", "Der Begriff braucht mindestens 2 Buchstaben.");
+      if (L.all.some((c) => c.toLowerCase() === n.toLowerCase())) return s.emit("sl:err", "Den Begriff gibt es schon.");
+      if (L.custom >= 8) return s.emit("sl:err", "Du kannst höchstens 8 eigene Begriffe anlegen.");
+      L.custom++; L.all.push(n); if (L.cats.length < 8) L.cats = L.all.filter((v) => L.cats.includes(v) || v === n);
+      sync(L);
+    }));
+    s.on("sl:bots", guard((m) => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
+      if (m.act === "clear") L.ps = humans(L);
+      else {
+        const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length), used = new Set(L.ps.map((p) => p.name));
+        while (L.ps.length < Math.min(want, MAXP)) {
+          const b = BOTN.find((q) => !used.has(q[0])) || ["Bot" + L.ps.length, "p.cowboy"]; used.add(b[0]);
+          L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, fid: "", name: b[0], av: b[1], score: 0, ans: [], fin: true, bot: true });
+        }
+      }
       sync(L);
     }));
     s.on("sl:start", guard(() => {
