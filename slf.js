@@ -1,0 +1,147 @@
+// Stadt, Land, Fluss: private Lobbys (Code oder Freund einladen), 1 bis 8 Spieler.
+// Ablauf je Runde: Buchstabe wird gezogen, alle füllen die Felder aus. Wer fertig ist, ruft "Stopp" (die anderen haben noch kurz Zeit).
+// Danach prüfen die Spieler die Antworten gemeinsam (Antwort anzweifeln). Punkte: einzigartig 20, gleiche Antwort 10, ungültig/leer 0.
+const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
+const FID = /^[A-Z0-9]{6,10}$/;
+const CATS = ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge"];
+const DEF = ["Stadt", "Land", "Fluss", "Tier", "Name"];
+const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWZ".split("");
+const MAXP = 8, GRACE = +process.env.SL_GRACE || 10000, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
+const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const lobbies = new Map();
+const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
+
+// Vergleichsform: Groß/Klein, Umlaute, Artikel und Satzzeichen spielen keine Rolle.
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(der|die|das|ein|eine|the|le|la) /, "");
+const firstLetter = (s) => { const n = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "s").replace(/^[^a-z]+/, ""); return n ? n[0].toUpperCase() : ""; };
+const okShape = (s, letter) => { const t = String(s || "").trim(); if (t.length < 2 || !/[a-zA-ZäöüÄÖÜß]{2}/.test(t)) return false; return firstLetter(t) === letter || firstLetter(t.replace(/^(der|die|das|ein|eine) /i, "")) === letter; };
+
+module.exports = (io) => {
+  const find = (s) => s.sl;
+  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
+  const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0] }));
+  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: CATS, cats: L.cats, rounds: L.rounds, time: L.time });
+  const sync = (L) => to(L, "sl:lobby", lobbyState(L));
+  const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(fn, ms); };
+
+  function leave(s) {
+    const L = find(s); if (!L) return; s.sl = null;
+    const i = L.ps.findIndex((p) => p.s === s); if (i < 0) return;
+    const was = L.ps[i]; L.ps.splice(i, 1);
+    if (!L.ps.length) { clearTimeout(L.timer); lobbies.delete(L.code); return; }
+    if (L.phase === "lobby") return sync(L);
+    to(L, "sl:left", { name: was.name, players: pubPlayers(L) });
+    if (L.phase === "play" && L.ps.every((p) => p.fin)) endPlay(L);
+  }
+
+  function startRound(L) {
+    clearTimeout(L.timer);
+    const left = LETTERS.filter((x) => !L.usedL.has(x)); const pool = left.length ? left : LETTERS;
+    L.letter = pool[Math.floor(Math.random() * pool.length)]; L.usedL.add(L.letter);
+    L.round++; L.phase = "play"; L.stopBy = null; L.rej = new Map();
+    for (const p of L.ps) { p.fin = false; p.ans = L.cats.map(() => ""); }
+    L.endAt = Date.now() + L.time * 1000;
+    to(L, "sl:round", { n: L.round, total: L.rounds, letter: L.letter, cats: L.cats, ms: L.time * 1000, players: pubPlayers(L) });
+    later(L, L.time * 1000 + SLACK, () => endPlay(L));
+  }
+  function submit(L, p, arr) {
+    if (L.phase !== "play" || p.fin) return;
+    p.ans = L.cats.map((_, i) => clean(Array.isArray(arr) ? arr[i] : "", 30)); p.fin = true;
+    if (L.ps.every((x) => x.fin)) return endPlay(L);
+    to(L, "sl:done", { id: p.s.id });
+  }
+  function stop(L, p, arr) {
+    if (L.phase !== "play" || L.stopBy) return;
+    const a = L.cats.map((_, i) => clean(Array.isArray(arr) ? arr[i] : "", 30));
+    if (a.some((x) => !okShape(x, L.letter))) return p.s.emit("sl:err", "Zum Stoppen müssen alle Felder mit " + L.letter + " ausgefüllt sein.");
+    submit(L, p, a); if (L.phase !== "play") return;
+    L.stopBy = p;
+    to(L, "sl:stop", { by: p.name, ms: GRACE });
+    later(L, GRACE + 800, () => endPlay(L));
+  }
+  function endPlay(L) {
+    if (L.phase !== "play") return;
+    clearTimeout(L.timer); L.phase = "vote";
+    const table = L.cats.map((cat, ci) => ({ cat, items: L.ps.map((p) => ({ id: p.s.id, text: p.ans[ci] || "", auto: !!p.ans[ci] && okShape(p.ans[ci], L.letter) })).filter((x) => x.text) }));
+    L.table = table;
+    const solo = L.ps.length < 2;
+    to(L, "sl:vote", { letter: L.letter, table, ms: solo ? 0 : VOTE, players: pubPlayers(L) });
+    later(L, solo ? 400 : VOTE + 600, () => score(L));
+  }
+  function rejVote(L, p, c, id) {
+    if (L.phase !== "vote") return;
+    c = Math.floor(+c); const row = L.table[c]; if (!row || !row.items.some((x) => x.id === id) || id === p.s.id) return;
+    const key = c + ":" + id; const st = L.rej.get(key) || new Set();
+    if (st.has(p.s.id)) st.delete(p.s.id); else st.add(p.s.id);
+    L.rej.set(key, st);
+  }
+  function score(L) {
+    if (L.phase !== "vote") return;
+    clearTimeout(L.timer); L.phase = "res";
+    const voters = L.ps.length - 1, gain = new Map(L.ps.map((p) => [p.s.id, 0]));
+    const rows = L.table.map((row, ci) => {
+      const items = row.items.map((x) => {
+        const n = (L.rej.get(ci + ":" + x.id) || new Set()).size;
+        const rejected = voters > 0 && n * 2 > voters;
+        return { ...x, rej: n, ok: x.auto && !rejected, pts: 0 };
+      });
+      const good = items.filter((x) => x.ok), cnt = new Map();
+      for (const x of good) cnt.set(norm(x.text), (cnt.get(norm(x.text)) || 0) + 1);
+      for (const x of good) { x.pts = cnt.get(norm(x.text)) === 1 ? 20 : 10; if (gain.has(x.id)) gain.set(x.id, gain.get(x.id) + x.pts); }
+      return { cat: row.cat, items };
+    });
+    for (const p of L.ps) p.score += gain.get(p.s.id) || 0;
+    to(L, "sl:res", { letter: L.letter, rows, gain: [...gain].map(([id, g]) => ({ id, g })), players: pubPlayers(L), last: L.round >= L.rounds, ms: RES });
+    later(L, RES, () => (L.round >= L.rounds ? finish(L) : startRound(L)));
+  }
+  function finish(L) {
+    clearTimeout(L.timer); L.phase = "end";
+    const rank = pubPlayers(L).sort((a, b) => b.score - a.score), top = rank[0] ? rank[0].score : 0;
+    to(L, "sl:end", { players: rank, winners: rank.filter((p) => p.score === top).map((p) => p.id) });
+  }
+
+  io.on("connection", (s) => {
+    const who = (m) => ({ s, fid: FID.test(String(m && m.fid)) ? m.fid : "", name: clean(m && m.name, 14) || "Spieler", av: clean(m && m.av, 40) || "p.cowboy", score: 0, ans: [], fin: false });
+    const guard = (fn) => (m) => { try { fn(m || {}); } catch (e) { console.log("[SLF]", e.message); } };
+    const me = () => { const L = find(s); return L && { L, p: L.ps.find((x) => x.s === s) }; };
+    s.on("sl:create", guard((m) => {
+      leave(s);
+      const L = { code: newCode(), ps: [], phase: "lobby", cats: DEF.slice(), rounds: 5, time: 60, usedL: new Set(), round: 0, timer: null }; lobbies.set(L.code, L);
+      L.ps.push(who(m)); s.sl = L; sync(L);
+    }));
+    s.on("sl:join", guard((m) => {
+      const L = lobbies.get(clean(m.code, 4).toUpperCase());
+      if (!L) return s.emit("sl:err", "Diese Lobby gibt es nicht (mehr).");
+      if (find(s) === L) return sync(L);
+      if (L.phase !== "lobby") return s.emit("sl:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
+      if (L.ps.length >= MAXP) return s.emit("sl:err", "Die Lobby ist voll (höchstens 8 Spieler).");
+      leave(s); L.ps.push(who(m)); s.sl = L; sync(L);
+    }));
+    s.on("sl:set", guard((m) => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
+      if (Array.isArray(m.cats)) { const c = [...new Set(m.cats)].filter((v) => CATS.includes(v)).slice(0, 8); if (c.length >= 3) L.cats = CATS.filter((v) => c.includes(v)); }
+      if ([3, 5, 8].includes(+m.rounds)) L.rounds = +m.rounds;
+      if ([45, 60, 90].includes(+m.time)) L.time = +m.time;
+      sync(L);
+    }));
+    s.on("sl:start", guard(() => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return;
+      x.L.round = 0; x.L.usedL = new Set(); for (const p of x.L.ps) p.score = 0; startRound(x.L);
+    }));
+    s.on("sl:stop", guard((m) => { const x = me(); if (x && x.p) stop(x.L, x.p, m.a); }));
+    s.on("sl:fin", guard((m) => { const x = me(); if (x && x.p) submit(x.L, x.p, m.a); }));
+    s.on("sl:rej", guard((m) => { const x = me(); if (x && x.p) rejVote(x.L, x.p, m.c, String(m.id)); }));
+    s.on("sl:skip", guard(() => { const x = me(); if (x && x.L.ps[0].s === s && x.L.phase === "res") (x.L.round >= x.L.rounds ? finish : startRound)(x.L); }));
+    s.on("sl:again", guard(() => {
+      const x = me(); if (!x || x.L.phase !== "end" || x.L.ps[0].s !== s) return;
+      x.L.phase = "lobby"; for (const p of x.L.ps) p.score = 0; sync(x.L);
+    }));
+    s.on("sl:inv", guard((m) => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
+      for (const [, t] of io.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code });
+    }));
+    s.on("sl:leave", () => leave(s));
+    s.on("disconnect", () => leave(s));
+  });
+};
+module.exports._test = { norm, firstLetter, okShape, CATS };
