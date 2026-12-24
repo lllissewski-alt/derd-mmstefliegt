@@ -79,6 +79,24 @@ try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!se
     const a = w(x.a[0]).trim(); if (a.length > 3 && w(x.q).includes(" " + a + " ")) BASE.splice(i, 1);
   }
 }
+// An „Der Dümmste fliegt“ angepasst: In den Videos gibt es fast nur kurze, offene Fragen (ausgewertet Dez. 2026: rund 97 von 100).
+// Reine Auswahlfragen fliegen deshalb ganz raus: wahr/falsch, „der, die oder das?“, Pflanzen-/Fleischfresser, „Was gehört nicht dazu?“.
+{
+  const out = (x) => /^Wahr oder falsch/.test(x.q) || /der, die oder das\?$|als Pflanzenfresser, Fleischfresser oder/.test(x.q) || /^nicht-/.test(x.f || "") || (!x.cmp && !x.show && /: [^:?]+ oder [^:?]+\?$/.test(x.q));
+  for (let i = BASE.length - 1; i >= 0; i--) if (out(BASE[i])) BASE.splice(i, 1);
+  // Gleiche Frage in alter und neuer Formulierung: Die neue im Show-Stil bleibt.
+  const STOP = new Set("wie was wer wo der die das den dem des ein eine einen einem einer in im am an auf aus von vom zu zum und oder ist sind war hat haben man nennt heißt heißen welcher welche welches welchem welchen mit bei für beim es nach".split(" "));
+  const ws = (q) => new Set(q.toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim().split(" ").filter((w) => w && !STOP.has(w)).map((w) => w.slice(0, 7)));
+  const byA = new Map(); for (const x of BASE) if (x.show) { const k = x.a[0].toLowerCase(); (byA.get(k) || byA.set(k, []).get(k)).push(ws(x.q)); }
+  for (let i = BASE.length - 1; i >= 0; i--) {
+    const x = BASE[i]; if (x.show || x.img || x.cmp || x.type === "est") continue;
+    const cand = x.a.flatMap((a) => byA.get(String(a).toLowerCase()) || []); if (!cand.length) continue;
+    const w = ws(x.q); if (cand.some((c) => { let n = 0; for (const t of w) if (c.has(t)) n++; return n / (w.size + c.size - n) >= 0.6; })) BASE.splice(i, 1);
+  }
+  // Auch ältere Einzelfragen (keine Tabellen) zählen zum Show-Stil, wenn sie kurz und offen sind.
+  const GOOD = new Set("natur tier-wissen tiergeschlecht jungtier tiergruppe tierlaut tier-rekord tier-begriff wissen-allgemein wissen-all wissen-koerper film-figuren maerchen cartoon-sonst simpsons game-wissen pokemon tech-wissen redewendung-rev sprichwort griech-gott fabelwesen kuerzel roemisch logik-zahl raetsel geo-fakten landeshauptstadt sport-zahl sportart zutat getraenk begriff mythen-wofuer spitzname plural stadt-fluss wahrzeichen politiker alterego-rev sprache-sonst einheit suesses rolle-wer".split(" "));
+  for (const x of BASE) if (!x.show && !x.cmp && !x.img && (x.type === "text" || x.type === "num") && x.q.length <= 105 && (x.f || x.g ? GOOD.has(x.f || x.g) : true)) x.open = true;
+}
 let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
 
 // Automatische Feinjustierung der Schwierigkeit
@@ -120,20 +138,15 @@ function buildStaticPool(cat) {
 }
 
 // ---------- Rechen- und Zahlenreihen (unendlich viele) ----------
-function gen0() {
-  {
-    const a = rnd(12, 29), b = rnd(6, 19), c = rnd(3, 12), p = pick([5, 15, 35, 45, 60, 75]), n = rnd(2, 9) * 40;
-    const x = rnd(300, 950), y = rnd(300, 950), z = rnd(50, 299);
-    const t = pick([
-      [`${a} × ${b}`, a * b],
-      [`${x} + ${y} − ${z}`, x + y - z],
-      [`${p}% von ${n}`, (n * p) / 100],
-      [`(${a} + ${b}) × ${c}`, (a + b) * c],
-      [`${a}² (also ${a} mal ${a})`, a * a],
-      [`${a * b * c} ÷ ${c}`, a * b]
-    ]);
-    return { cat: "Sprache & Logik", q: "Rechne: " + t[0], a: [String(t[1])], type: "num", tol: 0 };
-  }
+function gen0() {   // Kopfrechnen wie in der Show: kurz und im Kopf lösbar
+  const a = rnd(3, 12), b = rnd(3, 9), c = rnd(2, 9), x = rnd(11, 89), y = rnd(11, 89), n = rnd(2, 9), sq = rnd(4, 15);
+  const t = pick([
+    [`Was ist ${a} mal ${b}?`, a * b], [`Was ist ${a} mal ${b} plus ${c}?`, a * b + c], [`Was ist ${x} plus ${y}?`, x + y],
+    [`Was ist ${x + y} minus ${y}?`, x], [`Was ist ${a * b} geteilt durch ${b}?`, a], [`Was ergibt ${sq} hoch 2?`, sq * sq],
+    [`Was ist die Wurzel aus ${sq * sq}?`, sq], [`Wie viel sind 50 Prozent von ${n * 20}?`, n * 10], [`Wie viel sind 10 Prozent von ${n * 50}?`, n * 5],
+    [`Wie viele Beine haben ${n} Spinnen zusammen?`, n * 8], [`Wie viele Minuten sind ${n} Stunden?`, n * 60], [`Wie viele Tage sind ${n} Wochen?`, n * 7],
+  ]);
+  return { cat: "Sprache & Logik", q: t[0], a: [String(t[1])], type: "num", tol: 0, lvl: 1 };
 }
 
 function seq() {
@@ -150,8 +163,8 @@ function gen() {
   return Math.random() < 0.2 ? seq() : gen0();
 }
 
-const kindOf = (x) => x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
-const KW = { text: 0.58, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.065, cmp: 0.12 };
+const kindOf = (x) => x.show || x.open ? "show" : x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
+const KW = { show: 0.78, text: 0.07, est: 0.03, img: 0.09, emoji: 0.03, wf: 0, cmp: 0 };   // Anteile im Hauptspiel: fast nur offene Fragen, Tabellen-Wissen und Schätzen selten
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
@@ -181,16 +194,16 @@ function pickQuestion(cat, seen, diff, avoid, recent) {
   if (!list.length) for (const cc of order) { const l = BASE.filter((x) => x.cat === cc && free(x)); if (l.length) { c = cc; list = l; aged = true; break; } }
   const by = {};
   for (const x of list) (by[kindOf(x)] = by[kindOf(x)] || []).push(x);
-  const kinds = Object.keys(by).map((k) => [k, (KW[k] || 0.1) * (by[k].reduce((s, x) => s + LW(x, diff), 0) / by[k].length)]);
-  if (c === "Sprache & Logik") kinds.push(["gen", 0.1 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.07 && !rfam.has("Sprache & Logik|~Sprache & Logik")) return gen();
-  if (!kinds.length) return gen();
+  const kinds = Object.keys(by).map((k) => [k, (k in KW ? KW[k] : 0.1) * (by[k].reduce((s, x) => s + LW(x, diff), 0) / by[k].length)]);
+  if (c === "Sprache & Logik") kinds.push(["gen", 0.06 * LW({ lvl: 2 }, diff)]); else if (Math.random() < 0.025 && !rfam.has("Sprache & Logik|~Sprache & Logik")) return gen();
+  if (!kinds.some((k) => k[1] > 0)) return gen();
   const k = wPick(kinds, (x) => x[1])[0];
   if (k === "gen") return gen();
   const fam = {};
   for (const x of by[k]) (fam[famOf(x)] = fam[famOf(x)] || []).push(x);
   const fl = Object.values(fam);
-  const f = wPick(fl, (l) => Math.sqrt(l.length) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
-  return wPick(f, (x) => LW(x, diff) * (aged ? (avoid.get(x.h) || 10) : 1));
+  const f = wPick(fl, (l) => Math.sqrt(l.length) * (/^show-(slogan|logo)/.test(l[0].f || "") ? 0.35 : 1) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
+  return wPick(f, (x) => LW(x, diff) * (x.show ? 4 : 1) * (aged ? (avoid.get(x.h) || 10) : 1));
 }
 
 function pickEst(cat, seen, avoid) {
@@ -209,9 +222,11 @@ const TWINS = [["Indonesien", "Monaco", "Polen"], ["Rumänien", "Tschad", "Molda
 const SAME = [["Krake", "Oktopus"], ["Korea", "Südkorea"], ["Deutschland", "Westdeutschland"], ["Jurassic Park", "Jurassic World"], ["USA", "Vereinigte Staaten"], ["Großbritannien", "Vereinigtes Königreich"]];   // dasselbe unter zwei Namen: nie beides zur Auswahl
 function distractors(Q, n) {
   const a0 = lc(Q.a[0]), used = new Set(Q.a.map(lc)), out = [];
+  const bag = (t) => (/ und /.test(t) && !/von oben nach unten/.test(Q.q) ? lc(t).split(/,| und /).map((w) => w.trim()).sort().join("+") : null);   // „Englisch und Französisch“ = „Französisch und Englisch“
+  const bags = new Set(Q.a.map(bag).filter(Boolean));
   if (/Flagge/.test(Q.q)) for (const p of TWINS) if (p.includes(Q.a[0])) for (const t of p) used.add(lc(t));   // fast gleiche Flaggen nie gemeinsam zur Auswahl
   for (const p of SAME) if (Q.a.some((t) => p.includes(t))) for (const t of p) used.add(lc(t));
-  const add = (t) => { if (t && !used.has(lc(t))) { used.add(lc(t)); for (const p of SAME) if (p.includes(t)) for (const z of p) used.add(lc(z)); out.push(t); } return out.length >= n; };
+  const add = (t) => { const b = t && bag(t); if (t && !used.has(lc(t)) && !(b && bags.has(b))) { if (b) bags.add(b); used.add(lc(t)); for (const p of SAME) if (p.includes(t)) for (const z of p) used.add(lc(z)); out.push(t); } return out.length >= n; };
   if (Q.d) for (const t of shuf(Q.d)) if (add(t)) return out;
   if (Q.g2 && GROUPS[Q.g2]) {   // engere Gruppe zuerst (z. B. Nachbarländer), höchstens 3 Stück, damit die Auswahl abwechslungsreich bleibt
     for (const t of shuf([...GROUPS[Q.g2].values()])) { add(t); if (out.length >= Math.min(n, 3)) break; }

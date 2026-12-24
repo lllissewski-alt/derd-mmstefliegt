@@ -6,7 +6,7 @@ const short = (x) => x.qs || x.q;
 const getPool = () => pool || (pool = Q.BASE.filter((x) => x.type === "text" && (x.d || x.g) && short(x).length < 120 && !/Ergänze|Rätsel|^Wahr oder falsch/.test(x.q) && !/^https?:/.test(x.img || "")));
 const cats = () => CAT || (CAT = [...new Set(getPool().map((x) => x.cat))]);
 const fam = (x) => (x.f || x.g || "~" + x.cat);
-const kind = (x) => (x.cmp ? "cmp" : x.img ? "img" : "text");
+const kind = (x) => (x.show || x.open ? "show" : x.cmp ? "cmp" : x.img ? "img" : "text");
 const pickOne = (l) => l[Math.floor(Math.random() * l.length)];
 const weighted = (l, w) => { let r = Math.random() * l.reduce((s, x) => s + w(x), 0); for (const x of l) if ((r -= w(x)) <= 0) return x; return l[l.length - 1]; };
 function build(x) {
@@ -16,7 +16,7 @@ function build(x) {
 }
 // Eine Frage der gewünschten Stufen. used = Set der schon gestellten (Hash und Antwort), lastCat = Thema der letzten Frage.
 // used.avoid = Liste von Sets: Fragen, die die Mitspieler früher schon hatten. used.trail = letzte Fragenarten (für Abwechslung).
-const KW = { text: 0.62, img: 0.2, cmp: 0.18 };
+const KW = { show: 0.72, text: 0.1, img: 0.14, cmp: 0.04 };   // fast nur Fragen im Show-Stil, Vergleiche nur ab und zu
 function one(lvls, used, lastCat, onlyCat) {
   const av = (used && used.avoid) || [], trail = (used && used.trail) || [];
   const isOld = (x) => av.some((s) => s.has(x.h));
@@ -30,10 +30,10 @@ function one(lvls, used, lastCat, onlyCat) {
     let list = byCat[cs[t % cs.length]]; if (fresh) list = list.filter((x) => !isOld(x));
     if (!list.length) continue;
     const kinds = {}; for (const x of list) (kinds[kind(x)] = kinds[kind(x)] || []).push(x);
-    const k = weighted(Object.keys(kinds), (z) => KW[z] * (z === lastKind && z !== "text" ? 0.15 : 1));   // Bild- und Vergleichsfragen selten direkt hintereinander
+    const k = weighted(Object.keys(kinds), (z) => KW[z] * (z === lastKind && (z === "img" || z === "cmp") ? 0.15 : 1));   // Bild- und Vergleichsfragen selten direkt hintereinander
     const fams = {}; for (const x of kinds[k]) (fams[fam(x)] = fams[fam(x)] || []).push(x);
     const f = weighted(Object.values(fams), (l) => Math.sqrt(l.length) * (trail.some((z) => z === k + "|" + fam(l[0])) ? 0.05 : 1));
-    const x = pickOne(f), q = build(x); if (!q) continue;
+    const x = weighted(f, (z) => (z.show ? 3 : 1)), q = build(x); if (!q) continue;
     if (used) { for (const z of Q.ansKeys(x)) used.add(z); (used.trail = used.trail || []).push(k + "|" + fam(x)); if (used.trail.length > 6) used.trail.shift(); }
     return q;
   }

@@ -1,7 +1,7 @@
 // Prüft getippte Antworten: Tippfehler, Zahlwörter, "1,5 Millionen", "300.000", Nachnamen, "stimmt nicht" ...
 const Qs = require("./questions");
 const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
-  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+#%@&*/ ]+/g, " ").replace(/\s+/g, " ").trim();
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+#%@&*/ ]+/g, " ").replace(/\s+/g, " ").trim();
 function lev(a, b) { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }
 
 // ---------- Zahlen ----------
@@ -74,6 +74,9 @@ function textOk(Q, input) {
   for (const r of rs) { const rv = /^\d+$/.test(r) ? +r : word(r); if (rv != null) { if (nums(input).includes(rv)) return true; } }
   if (rs.every((r) => /^\d+$/.test(r))) return false;
   if (/\b(nicht|kein|keine|keiner)\b/.test(a) && !rs.some((r) => /\b(nicht|kein|keine)\b/.test(r))) return false;
+  // Aufzählungen ("Adam und Eva", "Rot, Grün und Blau"): Reihenfolge und "und" sind egal
+  const bag = (t) => t.split(" ").filter((w) => w && w !== "und" && w !== "and").sort().join(" ");
+  for (let i = 0; i < Q.a.length; i++) if (/ und |,/.test(Q.a[i]) && !/von oben nach unten/.test(Q.q)) { const b = bag(norm(Q.a[i])); if (b.includes(" ") && bag(a) === b) return true; }
   const riv = rivalsOf(Q);
   if (riv.includes(a) || riv.some((x) => x.replace(ART, "") === bare)) return false;   // genau eine der bekannten falschen Antworten
   const core = bare.split(" ").filter((w) => !FILL.has(w)).join(" ") || bare, others = known(Q.cat);

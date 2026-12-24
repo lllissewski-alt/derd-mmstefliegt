@@ -47,7 +47,7 @@ function dayData(day) {
   const qs = [];
   for (let i = 0; i < N; i++) {
     const cat = cats[i % cats.length];
-    const wantCmp = r() < 0.2, inCat = pool.filter((x) => x.cat === cat), sub = inCat.filter((x) => !!x.cmp === wantCmp), cand = sub.length ? sub : inCat;
+    const wantShow = r() < 0.85, inCat = pool.filter((x) => x.cat === cat), sub = inCat.filter((x) => !x.cmp && !!(x.show || x.open) === wantShow), cand = sub.length ? sub : inCat;
     for (let tries = 0; tries < 20 && cand.length; tries++) {
       const x = cand[Math.floor(r() * cand.length)];
       const ds = Q.distractors(x, 3);
