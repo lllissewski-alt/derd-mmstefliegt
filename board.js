@@ -3,7 +3,7 @@
 // Wer zuerst buzzert, darf antworten (richtig = Punkte, falsch = Minus, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
-const mcq = require("./mcq");
+const mcq = require("./mcq"), brain = require("./brain");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
 const VALUES = [100, 200, 300, 400, 500];
@@ -14,9 +14,9 @@ const lobbies = new Map();
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
-function makeBoard(sel) {
+function makeBoard(sel, avoid) {
   const have = mcq.cats(), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
-  const all = [...mcq.shuffle(pre), ...mcq.shuffle(have.filter((c) => !pre.includes(c)))], used = new Set(), cols = [];
+  const all = [...mcq.shuffle(pre), ...mcq.shuffle(have.filter((c) => !pre.includes(c)))], used = new Set(), cols = []; used.avoid = avoid || [];
   for (const cat of all) {
     if (cols.length >= NCAT) break;
     const cells = [];
@@ -61,7 +61,7 @@ module.exports = (io) => {
   }
 
   function start(L) {
-    const cols = makeBoard(L.sel); if (!cols) return false;
+    const cols = makeBoard(L.sel, humans(L).map((p) => brain.seenOf(p.s))); if (!cols) return false;
     L.cols = cols; L.phase = "pick"; L.dd = null;
     const cand = []; for (let c = 0; c < NCAT; c++) for (let r = 2; r < 5; r++) cand.push([c, r]);
     L.dd = cand[Math.floor(Math.random() * cand.length)];
@@ -99,10 +99,10 @@ module.exports = (io) => {
     v = Math.floor(+v); if (!L.cur.opts.includes(v)) return;
     clearTimeout(L.timer); L.cur.value = v; showQ(L);
   }
-  const qInfo = (L) => { const u = L.cur, q = u.cell.q; return { c: u.c, r: u.r, cat: L.cols[u.c].cat, value: u.value, dd: u.dd, who: u.turn.s.id, text: q.q, img: q.img, opts: q.opts, dead: u.dead, board: pubBoard(L) }; };
+  const qInfo = (L) => { const u = L.cur, q = u.cell.q; return { c: u.c, r: u.r, cat: L.cols[u.c].cat, value: u.value, dd: u.dd, who: u.turn.s.id, h: q.h, text: q.q, img: q.img, opts: q.opts, dead: u.dead, board: pubBoard(L) }; };
   // Stufe 1: Der Wählende antwortet allein.
   function showQ(L) {
-    L.phase = "q"; const u = L.cur, q = u.cell.q; u.turn = L.chooser; clearBots(L);
+    L.phase = "q"; const u = L.cur, q = u.cell.q; u.turn = L.chooser; clearBots(L); for (const p of humans(L)) brain.mark(p.s, q.h);
     to(L, "bd:q", { ...qInfo(L), ms: MS });
     L.timer = setTimeout(() => { u.tried.add(u.turn); to(L, "bd:fb", { id: u.turn.s.id, k: -1, d: 0, dead: u.dead, players: pubPlayers(L) }); goBuzz(L); }, MS + 1200);
     if (u.turn.bot) botAnswer(L, u.turn, rnd(MS * 0.12, MS * 0.5));
@@ -116,7 +116,8 @@ module.exports = (io) => {
     const u = L.cur; if (!u || (L.phase !== "q" && L.phase !== "ba") || u.turn !== p) return;
     k = Math.floor(+k); if (!(k >= 0 && k < 4) || u.dead.includes(k)) return;
     clearTimeout(L.timer); clearBots(L);
-    const ok = k === u.cell.q.ans, d = ok ? u.value : -u.value;
+    const ok = k === u.cell.q.ans; if (!p.bot && !u.dead.length) brain.answer(u.cell.q.h, ok);
+    const d = ok ? u.value : -u.value;
     p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
     if (ok) return reveal(L, p);
     u.dead.push(k);
@@ -151,9 +152,9 @@ module.exports = (io) => {
     const res = [...u.delta].filter(([p]) => L.ps.includes(p)).map(([p, d]) => ({ id: p.s.id, d }));
     // Reihum: Nach jeder Frage ist der Nächste dran, egal wer richtig lag. (Ist der Wählende gegangen, wurde schon ein Nachfolger bestimmt.)
     const i = L.ps.indexOf(u.picker); if (i >= 0) L.chooser = L.ps[(i + 1) % L.ps.length];
-    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
+    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, ...brain.extra(q.h), res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
     const left = L.cols.some((c) => c.cells.some((x) => !x.done));
-    L.timer = setTimeout(() => (left ? toPick(L) : finish(L)), REVEAL);
+    L.timer = setTimeout(() => (left ? toPick(L) : finish(L)), REVEAL * (brain.extra(q.h).info ? 1.4 : 1));
   }
   function finish(L, why) {
     clearTimeout(L.timer); clearBots(L); L.phase = "end";

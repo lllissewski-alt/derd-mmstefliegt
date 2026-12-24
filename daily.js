@@ -1,7 +1,7 @@
 // Tägliche Challenge: 10 Fragen pro Tag, für alle gleich, einmal pro Spieler, mit Tages-Rangliste.
 // Die richtigen Antworten bleiben auf dem Server. Die Rangliste liegt in einer Datei (bei Render nach Neustart weg).
 const fs = require("fs"), path = require("path");
-const Q = require("./questions");
+const Q = require("./questions"), brain = require("./brain");
 const FILE = process.env.DAILY_FILE || path.join(__dirname, "daily.json");
 const N = 10, MS = 15000, REVEAL = +process.env.DAILY_REVEAL || 2300;
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
@@ -42,18 +42,18 @@ function dayData(day) {
   const old = db.day === day ? db : null;
   if (old) return old;
   const r = rng(seedOf("df-daily|" + day));
-  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && x.q.length < 110 && (x.d || x.g) && !/Ergänze|Rätsel/.test(x.q));
+  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel/.test(x.q));
   const cats = shuffle([...new Set(pool.map((x) => x.cat))], r);
   const qs = [];
   for (let i = 0; i < N; i++) {
     const cat = cats[i % cats.length];
-    const cand = pool.filter((x) => x.cat === cat);
+    const wantCmp = r() < 0.2, inCat = pool.filter((x) => x.cat === cat), sub = inCat.filter((x) => !!x.cmp === wantCmp), cand = sub.length ? sub : inCat;
     for (let tries = 0; tries < 20 && cand.length; tries++) {
       const x = cand[Math.floor(r() * cand.length)];
       const ds = Q.distractors(x, 3);
-      if (ds.length < 3 || qs.some((y) => y.q === x.q)) continue;
+      if (ds.length < 3 || qs.some((y) => y.h === x.h)) continue;
       const opts = shuffle([x.a[0], ...ds], r);
-      qs.push({ q: x.q, cat: x.cat, opts, ans: x.a[0] }); break;
+      qs.push({ h: x.h, q: x.qs || x.q, cat: x.cat, opts, ans: x.a[0] }); break;
     }
   }
   // Fortschritt der Vortage behalten (nur die letzten 7 Tage)
@@ -79,7 +79,8 @@ module.exports = (io) => {
       const d = dayData(run.day), q = d.qs[run.i];
       if (!q) return finish();
       run.t0 = Date.now(); run.open = true;
-      s.emit("dq:q", { i: run.i, n: d.qs.length, text: q.q, cat: q.cat, opts: q.opts, ms: MS, score: run.score });
+      if (q.h) brain.mark(s, q.h);
+      s.emit("dq:q", { i: run.i, h: q.h, n: d.qs.length, text: q.q, cat: q.cat, opts: q.opts, ms: MS, score: run.score });
       clearTimeout(run.timer); run.timer = setTimeout(() => settle(-1), MS + 1200);
     };
     const settle = (k) => {
@@ -87,8 +88,9 @@ module.exports = (io) => {
       const d = dayData(run.day), q = d.qs[run.i], el = Date.now() - run.t0;
       const ok = k >= 0 && el <= MS + 1200 && q.opts[k] === q.ans;
       let gain = 0; if (ok) { gain = 100 + Math.round(50 * Math.max(0, MS - el) / MS); run.score += gain; run.ok++; }
-      s.emit("dq:res", { ok, ans: q.ans, pick: k, gain, score: run.score, i: run.i });
-      run.i++; run.timer = setTimeout(() => (run.i >= d.qs.length ? finish() : ask()), REVEAL);
+      if (q.h && k >= 0) brain.answer(q.h, ok);
+      s.emit("dq:res", { ok, ans: q.ans, pick: k, gain, score: run.score, i: run.i, ...(q.h ? brain.extra(q.h) : {}) });
+      run.i++; run.timer = setTimeout(() => (run.i >= d.qs.length ? finish() : ask()), REVEAL * (q.h && brain.extra(q.h).info ? 1.8 : 1));
     };
     s.on("dq:status", async (m) => {
       await ready;

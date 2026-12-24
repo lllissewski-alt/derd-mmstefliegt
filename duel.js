@@ -2,6 +2,7 @@
 // Schnellsuche (zufälliger Gegner), Raumcode für Freunde, Computer-Gegner und Revanche.
 const mcq = require("./mcq");
 const rank = require("./rank");
+const brain = require("./brain");
 const readToken = require("./accounts").readToken;
 const N = +process.env.DUEL_ROUNDS || 8, MS = +process.env.DUEL_MS || 12000, REVEAL = +process.env.DUEL_REVEAL || 2200;
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
@@ -22,7 +23,7 @@ module.exports = (io) => {
 
   function startMatch(a, b, ranked) {
     const rk = ranked ? rank.diffFor(Math.round((rank.eloOf(a.rec) + rank.eloOf(b.rec)) / 2)) : null;
-    const m = { a, b, ranked: !!ranked, diff: ranked ? "ranked" : a.diff || "mittel", qs: mcq.many(N, ...(rk || DIFFS[a.diff || "mittel"])), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
+    const m = { a, b, ranked: !!ranked, diff: ranked ? "ranked" : a.diff || "mittel", qs: mcq.many(N, ...(rk || DIFFS[a.diff || "mittel"]), [a.s, b.s].filter(Boolean).map(brain.seenOf)), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
     if (m.qs.length < 3) { m.qs = mcq.many(N, [1, 2]); m.diff = ranked ? "ranked" : "leicht"; if (m.qs.length < 3) return; }
     a.s && (a.s.dm = m); b.s && (b.s.dm = m);
     const rv = (p) => (ranked ? rank.view(p.rec) : undefined);
@@ -33,8 +34,8 @@ module.exports = (io) => {
   function ask(m) {
     if (m.over) return;
     m.i++; if (m.i >= m.qs.length) return end(m, "fertig");
-    const q = m.qs[m.i]; m.ans = [null, null]; m.t0 = Date.now();
-    const base = { i: m.i, n: m.qs.length, cat: q.cat, text: q.q, img: q.img, opts: q.opts, ms: MS };
+    const q = m.qs[m.i]; m.ans = [null, null]; m.t0 = Date.now(); brain.mark(m.a.s, q.h); brain.mark(m.b.s, q.h);
+    const base = { i: m.i, h: q.h, n: m.qs.length, cat: q.cat, text: q.q, img: q.img, opts: q.opts, ms: MS };
     send(m.a, "du:q", { ...base, me: m.score[0], opp: m.score[1] });
     send(m.b, "du:q", { ...base, me: m.score[1], opp: m.score[0] });
     for (const side of [0, 1]) {
@@ -56,10 +57,12 @@ module.exports = (io) => {
     if (m.over || m.shown === m.i) return; m.shown = m.i; clearTimeout(m.timer); clearTimeout(m.botT);
     const q = m.qs[m.i], gain = [0, 0], oks = [false, false];
     for (const s of [0, 1]) { const a = m.ans[s]; if (a && a.k === q.ans && a.t <= MS + 1200) { oks[s] = true; gain[s] = 100 + Math.round(50 * Math.max(0, MS - a.t) / MS); m.score[s] += gain[s]; m.ok[s]++; } }
+    for (const s of [0, 1]) if (m.ans[s] && !(s ? m.b : m.a).bot && m.ans[s].k >= 0) brain.answer(q.h, oks[s]);
+    const ex = brain.extra(q.h);
     const pick = (s) => (m.ans[s] ? m.ans[s].k : -1);
-    send(m.a, "du:res", { i: m.i, ans: q.ans, pick: pick(0), oppPick: pick(1), ok: oks[0], oppOk: oks[1], gain: gain[0], oppGain: gain[1], me: m.score[0], opp: m.score[1] });
-    send(m.b, "du:res", { i: m.i, ans: q.ans, pick: pick(1), oppPick: pick(0), ok: oks[1], oppOk: oks[0], gain: gain[1], oppGain: gain[0], me: m.score[1], opp: m.score[0] });
-    m.timer = setTimeout(() => ask(m), REVEAL);
+    send(m.a, "du:res", { i: m.i, ans: q.ans, pick: pick(0), oppPick: pick(1), ok: oks[0], oppOk: oks[1], gain: gain[0], oppGain: gain[1], me: m.score[0], opp: m.score[1], ...ex });
+    send(m.b, "du:res", { i: m.i, ans: q.ans, pick: pick(1), oppPick: pick(0), ok: oks[1], oppOk: oks[0], gain: gain[1], oppGain: gain[0], me: m.score[1], opp: m.score[0], ...ex });
+    m.timer = setTimeout(() => ask(m), REVEAL * (ex.info ? 1.8 : 1));
   }
   function end(m, why, leaver) {
     if (m.over) return; m.over = true; clearTimeout(m.timer); clearTimeout(m.botT);

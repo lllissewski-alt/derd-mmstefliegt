@@ -56,7 +56,13 @@ function geo(p) {
 }
 
 const KIND = { clock, cnt, seq, geo };
+let FLAGS = {}; try { FLAGS = require("./data/flags.json"); } catch (e) { console.error("data/flags.json fehlt"); }
 function routes(app) {
+  app.get("/qi/flag/:c.png", (req, res) => {
+    const b = Object.prototype.hasOwnProperty.call(FLAGS, req.params.c) && FLAGS[req.params.c];
+    if (!b) return /^[a-z-]{2,8}$/.test(req.params.c) ? res.redirect("https://flagcdn.com/w320/" + req.params.c + ".png") : res.status(404).end();
+    res.set("Content-Type", "image/png").set("Cache-Control", "public, max-age=604800").send(Buffer.from(b, "base64"));
+  });
   app.get("/qi/:kind/:p.svg", (req, res) => {
     const f = KIND[req.params.kind]; let out = null;
     try { if (f) out = f(decodeURIComponent(req.params.p)); } catch (e) {}

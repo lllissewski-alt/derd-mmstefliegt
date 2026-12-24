@@ -11,13 +11,13 @@ const fs = require("fs"), path = require("path");
 const { hk } = require("./fairness");
 const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 const pick = (a) => a[(Math.random() * a.length) | 0];
-const shuf = (a) => [...a].sort(() => Math.random() - 0.5);
+const shuf = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const BANNED = new Set();   // Fragen, die oft gemeldet wurden (siehe reports.js)
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
 // ---------- Hilfen für die Datenmodule ----------
 const api = {
-  rnd, pick, shuf,
+  rnd, pick, shuf, shortHash: fnv,
   // Textzeilen "Frage|Antwort|Alt|@3"
   lines(cat, txt, lvl = 2, extra = {}) {
     const out = [];
@@ -71,6 +71,14 @@ for (const f of files) {
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
 try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
+// Fragen, die ihre Antwort schon selbst verraten („In welcher Stadt steht das London Eye?“), fliegen raus. Aufzählungen mit „oder“ / Doppelpunkt sind erlaubt.
+{
+  const w = (t) => " " + String(t).toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim() + " ";
+  for (let i = BASE.length - 1; i >= 0; i--) {
+    const x = BASE[i]; if (x.type !== "text" || x.cmp || /^Wahr oder|:| oder |^Wie heißt die Hauptstadt/.test(x.q)) continue;
+    const a = w(x.a[0]).trim(); if (a.length > 3 && w(x.q).includes(" " + a + " ")) BASE.splice(i, 1);
+  }
+}
 let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
 
 // Automatische Feinjustierung der Schwierigkeit
@@ -78,6 +86,8 @@ const MID_CAP = new Set("Amsterdam Kopenhagen Dublin Bukarest Sofia Belgrad Zagr
 const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
 for (const x of BASE) {
   x.h = fnv(x.q + (x.img || ""));
+  if (x.type === "text" && (x.a.includes("Krake") !== x.a.includes("Oktopus"))) x.a.push(x.a.includes("Krake") ? "Oktopus" : "Krake");
+  if (x.img) x.img = x.img.replace(/https:\/\/flagcdn\.com\/w320\/([a-z-]+)\.png/, "/qi/flag/$1.png");   // Flaggen kommen vom eigenen Server
   if (HANDD[x.h] && !x.d) x.d = HANDD[x.h];   // handgeschriebene falsche Antworten
   if (x.fixed) continue;
   if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
@@ -140,8 +150,8 @@ function gen() {
   return Math.random() < 0.2 ? seq() : gen0();
 }
 
-const kindOf = (x) => x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
-const KW = { text: 0.58, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.065 };
+const kindOf = (x) => x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
+const KW = { text: 0.58, est: 0.12, wf: 0.03, img: 0.14, emoji: 0.065, cmp: 0.12 };
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
@@ -149,11 +159,20 @@ const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r
 const LWT = { leicht: { 1: 6, 2: 0.4, 3: 0 }, mittel: { 1: 3, 2: 2, 3: 0.03 }, schwer: { 1: 0.05, 2: 1.2, 3: 5 } };
 const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
 const CATS = [...new Set(BASE.map((x) => x.cat))];
+// Antwort-Schlüssel: Zwei Fragen mit derselben Antwort (nur anders formuliert) sollen in einem Spiel nicht beide vorkommen.
+const AK = new WeakMap();
+const ansKeys = (x) => {
+  if (!x || !x.a) return [];
+  let k = AK.get(x); if (k) return k;
+  k = (x.cmp || x.type === "est" || x.type === "num" || /^Wahr oder falsch/.test(x.q || "")) ? [] :
+    [...new Set(x.a.map((s) => "A|" + String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()).filter((s) => s.length >= 6 && !/^A\|\d+$/.test(s)))];
+  AK.set(x, k); return k;
+};
 const famOf = (x) => x.f || x.g || "~" + x.cat;
 const famKey = (x) => (x.cat || "") + "|" + famOf(x);
 function pickQuestion(cat, seen, diff, avoid, recent) {
   const rc = recent && recent.length ? recent : [], lastCat = rc.length ? rc[rc.length - 1].split("|")[0] : null, rfam = new Set(rc.map((k) => k.slice(0, 80)));
-  const free = (x) => !BANNED.has(x.h) && !(seen && seen.has(x.q + (x.img || "")));
+  const free = (x) => !BANNED.has(x.h) && !(seen && (seen.has(x.q + (x.img || "")) || ansKeys(x).some((k) => seen.has(k))));
   const fresh = (x) => free(x) && !(avoid && avoid.has(x.h));
   let order = !cat || cat === "Mix" ? shuf(CATS) : [cat];
   if (order.length > 1 && lastCat) order = [...order.filter((c) => c !== lastCat), ...order.filter((c) => c === lastCat)];   // nie zweimal dieselbe Kategorie direkt hintereinander
@@ -186,9 +205,13 @@ function pickEst(cat, seen, avoid) {
 // Reihenfolge: feste Liste (d) -> Gruppe (g) -> ähnlicher Fragenanfang (alter Weg).
 const stem = (q, n) => q.split(" ").slice(0, n).join(" ");
 const grp = (x) => /Sachsen|Rheinland|Niedersachsen|Thüringen|Mecklenburg|Saarland|Bundesland|Bayern/.test(x.q);
+const TWINS = [["Indonesien", "Monaco", "Polen"], ["Rumänien", "Tschad", "Moldau", "Andorra"], ["Niederlande", "Luxemburg"], ["Irland", "Elfenbeinküste"], ["Australien", "Neuseeland"], ["Slowenien", "Slowakei", "Russland"]];
+const SAME = [["Krake", "Oktopus"], ["Korea", "Südkorea"], ["Deutschland", "Westdeutschland"], ["Jurassic Park", "Jurassic World"], ["USA", "Vereinigte Staaten"], ["Großbritannien", "Vereinigtes Königreich"]];   // dasselbe unter zwei Namen: nie beides zur Auswahl
 function distractors(Q, n) {
   const a0 = lc(Q.a[0]), used = new Set(Q.a.map(lc)), out = [];
-  const add = (t) => { if (t && !used.has(lc(t))) { used.add(lc(t)); out.push(t); } return out.length >= n; };
+  if (/Flagge/.test(Q.q)) for (const p of TWINS) if (p.includes(Q.a[0])) for (const t of p) used.add(lc(t));   // fast gleiche Flaggen nie gemeinsam zur Auswahl
+  for (const p of SAME) if (Q.a.some((t) => p.includes(t))) for (const t of p) used.add(lc(t));
+  const add = (t) => { if (t && !used.has(lc(t))) { used.add(lc(t)); for (const p of SAME) if (p.includes(t)) for (const z of p) used.add(lc(z)); out.push(t); } return out.length >= n; };
   if (Q.d) for (const t of shuf(Q.d)) if (add(t)) return out;
   if (Q.g2 && GROUPS[Q.g2]) {   // engere Gruppe zuerst (z. B. Nachbarländer), höchstens 3 Stück, damit die Auswahl abwechslungsreich bleibt
     for (const t of shuf([...GROUPS[Q.g2].values()])) { add(t); if (out.length >= Math.min(n, 3)) break; }
@@ -203,7 +226,7 @@ function distractors(Q, n) {
   const len = Q.a[0].length, words = Q.a[0].split(" ").length, isNum = /^\d+$/.test(Q.a[0]);
   const scored = [];
   for (const x of BASE) {
-    if (x.type !== "text" || x.q.startsWith("Wahr oder falsch") || lc(x.a[0]) === a0 || !!x.img !== !!Q.img) continue;
+    if (x.type !== "text" || x.cmp || x.q.startsWith("Wahr oder falsch") || lc(x.a[0]) === a0 || !!x.img !== !!Q.img) continue;
     const st = stem(x.q, 4) === stem(Q.q, 4) ? 6 : stem(x.q, 3) === stem(Q.q, 3) ? 4 : stem(x.q, 2) === stem(Q.q, 2) ? 2 : 0;
     if (st < 4 || x.cat !== Q.cat || grp(x) !== grp(Q)) continue;
     let s = st + (x.cat === Q.cat ? 1.5 : 0) + Math.random() * 1.2;
@@ -228,11 +251,12 @@ function distractors(Q, n) {
   const sh = shape(Q.a[0]);
   if (sh !== "x" && sh !== "n") {
     const pool = [];
-    for (const x of BASE) { if (x.type !== "text" || x.cat !== Q.cat || x.q.startsWith("Wahr oder falsch") || !!x.img !== !!Q.img || shape(x.a[0]) !== sh) continue; pool.push([Math.abs(x.a[0].length - len) + Math.random() * 6, x.a[0]]); }
+    for (const x of BASE) { if (x.type !== "text" || x.cmp || x.cat !== Q.cat || x.q.startsWith("Wahr oder falsch") || !!x.img !== !!Q.img || shape(x.a[0]) !== sh) continue; pool.push([Math.abs(x.a[0].length - len) + Math.random() * 6, x.a[0]]); }
     pool.sort((p, q) => p[0] - q[0]);
     for (const [, t] of pool.slice(0, 40)) if (add(t) && out.length >= n) break;
   }
   return out;
 }
 
-module.exports = { BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
+const groupOf = (g) => (g && GROUPS[g] ? [...GROUPS[g].values()] : []);
+module.exports = { groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };

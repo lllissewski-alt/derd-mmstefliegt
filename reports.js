@@ -34,10 +34,10 @@ setInterval(async () => {
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const BYH = new Map(); for (const x of Qs.BASE) BYH.set(x.h, x);
 
-function add(fid, text, img, why) {
-  const h = Qs.fnv(text + (img || ""));
+function add(fid, text, img, why, id) {
+  const given = BYH.get(id), h = given && (given.q === text || given.qs === text) ? id : Qs.fnv(text + (img || ""));
   const x = BYH.get(h);
-  const e = db.r[h] || (db.r[h] = { q: clean(text, 200), a: x ? x.a[0] : "", by: [], why: {}, t: Date.now(), ok: false });
+  const e = db.r[h] || (db.r[h] = { q: clean(x ? x.q : text, 200), a: x ? x.a[0] : "", by: [], why: {}, t: Date.now(), ok: false });
   if (e.by.includes(fid)) return { dup: true, n: e.by.length };
   e.by.push(fid); e.why[why] = (e.why[why] || 0) + 1; e.t = Date.now();
   if (Object.keys(db.r).length > 5000) delete db.r[Object.keys(db.r)[0]];
@@ -55,7 +55,7 @@ module.exports = (io, app) => {
       const fid = clean(s.fid || (d && d.fid), 10), text = clean(d && d.text, 400), why = WHY[d && d.why] ? d.why : "falsch";
       if (!/^[A-Z0-9]{6,10}$/.test(fid) || text.length < 5) return s.emit("qreported", { err: "Das ging leider nicht." });
       s.rpT.push(now);
-      const r = add(fid, text, clean(d && d.img, 200), why);
+      const r = add(fid, text, clean(d && d.img, 200), why, String((d && d.h) || ""));
       s.emit("qreported", { ok: true, dup: r.dup });
     });
   });
