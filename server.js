@@ -144,8 +144,8 @@ emit(r,"end",{id:w.id,name:w.name,av:w.av,sc});await hear(w.name+" gewinnt!",400
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}
 const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
 const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
-const EV=["de-DE-FlorianMultilingualNeural","de-DE-ConradNeural","de-DE-KatjaNeural","de-DE-AmalaNeural","de-DE-KillianNeural","de-DE-SeraphinaMultilingualNeural","de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
-function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-DE-FlorianMultilingualNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+const EV=["de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
+function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-AT-JonasNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
 const {audioStream}=t.toStream(esc(text));const ch=[];audioStream.on("data",d=>ch.push(d));audioStream.on("end",()=>ch.length?res(Buffer.concat(ch)):rej(new Error("leer")));audioStream.on("close",()=>ch.length&&res(Buffer.concat(ch)));audioStream.on("error",rej);setTimeout(()=>rej(new Error("zeit")),12000)}catch(e){rej(e)}})}
 app.get("/tts",async(q,res)=>{const t=String(q.query.t||"").slice(0,300);if(!ttsOn()||!t)return res.sendStatus(404);
 const n=(hits.get(q.ip)||0)+1;hits.set(q.ip,n);if(n>150)return res.sendStatus(429);
