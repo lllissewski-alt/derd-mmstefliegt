@@ -18,7 +18,6 @@ L|Wie viele Nullen hat eine Million?|6|5|7|9|1
 L|Wie viele Nullen hat eine Milliarde?|9|6|8|12|2
 L|Wie viele Nullen hat im Deutschen eine Billion?|12|9|10|15|2
 L|Wie viele Buchstaben hat das deutsche Alphabet ohne Umlaute und ß?|26|24|28|30|1
-L|Wie nennt man das Alphabet nach seinen ersten drei Buchstaben?|ABC|XYZ|AEI|DEF|1
 L|Was ist die Quersumme von 2027?|11|9|13|20|2
 L|Wie viel Prozent sind ein Viertel?|25|40|20|75|1
 L|Wie viel Prozent sind ein Fünftel?|20|25|5|15|1
@@ -41,7 +40,6 @@ L|Was ist das Gegenteil eines Optimisten?|Pessimist|Realist|Egoist|Idealist|1
 L|Was ist das Gegenteil von Ebbe?|Flut|Sturm|Welle|Strand|1
 L|Was ist das Gegenteil von Theorie?|Praxis|Idee|These|Logik|1
 L|Was ist das Gegenteil von abstrakt?|konkret|modern|kompliziert|bunt|2
-L|Was ist das Gegenteil von introvertiert?|extrovertiert;extravertiert|depressiv|sensibel|arrogant|2
 L|Was ist das Gegenteil von Angebot in der Wirtschaft?|Nachfrage|Verkauf|Rabatt|Preis|2
 L|Was ist die Mehrzahl von Kaktus?|Kakteen|Kaktusse|Kakti|Kaktanten|1
 L|Was ist die Mehrzahl von Globus?|Globen;Globusse|Globi|Globaten|Globanten|2
@@ -58,10 +56,8 @@ L|Welcher Mann wird kleiner, wenn die Sonne scheint?|Schneemann|Strohmann|Weihna
 L|Welche Uhr zeigt nachts keine Zeit an?|Sonnenuhr|Sanduhr|Kuckucksuhr|Wanduhr|1
 L|Welcher Hahn kann nicht krähen?|Wasserhahn;Zapfhahn;Wetterhahn|Truthahn|Auerhahn|Gockelhahn|1
 L|Welche Birne kann man nicht essen?|Glühbirne|Williams Christ|Kochbirne|Nashi-Birne|1
-L|Welcher Stuhl hat keine Beine und fährt rauf und runter?|Fahrstuhl|Rollstuhl|Liegestuhl|Schaukelstuhl|1
 L|Welcher Schlüssel steht am Anfang jeder Notenzeile?|Violinschlüssel;Notenschlüssel;Bassschlüssel|Schraubenschlüssel|Generalschlüssel|Autoschlüssel|2
 L|Welche Brille trägt man nie auf der Nase?|Klobrille;Toilettenbrille|Skibrille|Lesebrille|Taucherbrille|1
-L|Welcher Peter lässt sich nicht die Haare schneiden?|Struwwelpeter|Schwarzer Peter|Petersilie|Peter Pan|2
 L|Wer freut sich, wenn zwei sich streiten?|der Dritte;Dritte|der Vierte|der Erste|der Klügere|1
 L|Wer nicht hören will, muss was?|fühlen|sehen|gehen|schweigen|1
 L|Von wo ist noch kein Meister gefallen?|vom Himmel;Himmel|vom Baum|vom Dach|vom Pferd|1
@@ -128,8 +124,6 @@ W|Wie nennt man die Angst vor Spinnen?|Arachnophobie|Klaustrophobie|Agoraphobie|
 W|Wie nennt man die Angst vor engen Räumen?|Klaustrophobie;Platzangst|Arachnophobie|Akrophobie|Hydrophobie|2
 W|Wie heißt das Syndrom, bei dem Geiseln Sympathie für ihre Entführer entwickeln?|Stockholm-Syndrom;Stockholmsyndrom;Stockholm|Down-Syndrom|Tourette-Syndrom|Lima-Syndrom|2
 W|Welcher Stoff im Tabak macht süchtig?|Nikotin|Teer|Koffein|Kohlenmonoxid|1
-W|Wie nennt man gefrorenes Wasser?|Eis|Dampf|Nebel|Reif|1
-W|Wie nennt man Wasser als Gas?|Wasserdampf;Dampf|Eis|Tau|Schnee|1
 W|Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?|100|90|80|120|1
 W|Welches Gas macht den größten Teil unserer Luft aus?|Stickstoff|Sauerstoff|Kohlendioxid|Wasserstoff|2
 W|Welches leichte Gas füllt man in schwebende Luftballons?|Helium|Sauerstoff|Stickstoff|Kohlendioxid|1
@@ -168,7 +162,6 @@ W|Welcher Planet wird der Rote Planet genannt?|Mars|Venus|Jupiter|Merkur|1
 W|Welcher Planet ist berühmt für seine Ringe?|Saturn|Mars|Venus|Merkur|1
 W|Welcher Himmelskörper verlor 2006 den Status als Planet?|Pluto|Neptun|Ceres|Titan|1
 W|Wie heißt der natürliche Satellit der Erde?|Mond|Sonne|Sputnik|Titan|1
-W|Was befindet sich im Zentrum unseres Sonnensystems?|Sonne|Erde|Mond|Schwarzes Loch|1
 W|Was für ein Himmelskörper ist die Sonne?|Stern|Planet|Mond|Komet|1
 W|Wie nennt man die Entstehung des Universums mit englischem Begriff?|Big Bang|Black Hole|Deep Space|Star Wars|1
 W|Wie lange braucht das Licht von der Sonne zur Erde ungefähr?|8 Minuten;8;acht Minuten|1 Sekunde|1 Stunde|1 Tag|2
@@ -214,7 +207,6 @@ N|Wie viele Arme hat ein Oktopus?|8|6|10|12|1
 N|Wie viele Mägen hat eine Kuh?|4|2|3|1|1
 N|Wie viele Augen haben die meisten Spinnen?|8|2|4|6|2
 N|Welche Farbe hat das Blut von Tintenfischen?|Blau|Rot|Grün|Schwarz|2
-N|Welche Farbe hat das Fell eines Eisbären von Weitem?|Weiß|Braun|Schwarz|Grau|1
 N|Welche Farbe hat die Haut eines Eisbären unter dem Fell?|Schwarz|Weiß|Rosa|Grau|3
 N|Welches Tier hat den längsten Hals?|Giraffe|Strauß|Kamel|Schwan|1
 N|Welches Tier ist das schnellste an Land?|Gepard|Löwe|Pferd|Antilope|1
@@ -223,7 +215,7 @@ N|Welches ist das größte Landtier der Erde?|Elefant;Afrikanischer Elefant|Gira
 N|Welches ist das größte Nagetier der Welt?|Capybara;Wasserschwein|Biber|Murmeltier|Bisamratte|2
 N|Welches ist das größte Reptil der Welt?|Leistenkrokodil;Salzwasserkrokodil;Krokodil|Komodowaran|Anakonda|Riesenschildkröte|2
 N|Welches Säugetier kann aktiv fliegen?|Fledermaus;Flughund|Pinguin|Flughörnchen|Koala|1
-N|Welches Säugetier legt Eier und hat einen Schnabel?|Schnabeltier|Biber|Ameisenbär|Otter|1
+N|Welches Säugetier legt Eier?|Schnabeltier;Ameisenigel|Biber|Ameisenbär|Otter|1
 N|Bei welchem Meerestier bringen die Männchen die Jungen zur Welt?|Seepferdchen;Seepferd|Delfin|Krake|Clownfisch|1
 N|Welcher Vogel kann rückwärts fliegen?|Kolibri|Specht|Schwalbe|Falke|1
 N|Welcher Vogel legt die größten Eier?|Strauß|Emu|Adler|Gans|1
@@ -278,19 +270,14 @@ N|Welches Tier ist auf dem Wappen von Berlin?|Bär|Adler|Löwe|Hahn|1
 N|Welches Tier ist das Nationaltier Schottlands?|Einhorn|Schaf|Löwe|Hirsch|2
 N|Welches Tier steht für die Börse, wenn die Kurse steigen?|Bulle;Stier|Bär|Adler|Hai|2
 N|Welche Tiere halten beim Schlafen im Wasser Händchen?|Otter;Seeotter|Robben|Biber|Pinguine|2
-N|Wie überwintert ein Igel?|er hält Winterschlaf;Winterschlaf|er fliegt nach Süden|er bleibt wach|er taucht ab|1
 N|Wie nennt man Vögel, die im Winter in den Süden fliegen?|Zugvögel;Zugvogel|Raubvögel|Singvögel|Standvögel|1
-N|An welchem Baum wachsen Eicheln?|Eiche|Buche|Ahorn|Kastanie|1
 N|Welcher Baum trägt im Herbst stachelige Früchte, aus denen Kinder Männchen basteln?|Kastanie;Kastanienbaum|Eiche|Birke|Tanne|1
 N|Welcher Baum hat eine weiß-schwarze Rinde?|Birke|Buche|Eiche|Kiefer|1
 N|Welches Blatt ziert die Flagge von Kanada?|Ahornblatt;Ahorn|Eichenblatt|Kleeblatt|Hanfblatt|1
 N|Wie viele Blätter hat ein Glücksklee?|4|3|5|6|1
 N|Welche Blume steht für die Niederlande?|Tulpe|Rose|Sonnenblume|Nelke|1
-N|Welche Blume dreht sich nach der Sonne?|Sonnenblume|Tulpe|Rose|Lilie|1
-N|Welche Alpenblume mit weißen Sternblüten steht unter Naturschutz?|Edelweiß|Enzian|Alpenveilchen|Krokus|1
+N|Welche Alpenblume ist auf der österreichischen 2-Cent-Münze?|Edelweiß|Enzian|Alpenrose|Krokus|1
 N|Wie nennt man die klebrige Flüssigkeit, die aus der Rinde von Nadelbäumen quillt?|Harz|Honig|Nektar|Latex|1
-N|Aus welcher Pflanze gewinnt man Baumwolle?|Baumwollpflanze;Baumwolle;Baumwollstrauch|Flachs|Hanf|Bambus|2
-N|Welche Pflanze brennt, wenn man sie anfasst?|Brennnessel;Brennessel|Distel|Klee|Löwenzahn|1
 N|Welche Blume wird im Verblühen zur Pusteblume?|Löwenzahn|Gänseblümchen|Tulpe|Klatschmohn|1
 N|Welche Tiere sind die heute lebenden Nachfahren der Dinosaurier?|Vögel;Vogel|Säugetiere|Fische|Frösche|2
 N|Welcher Dinosaurier hatte sehr kurze Arme und riesige Zähne?|Tyrannosaurus Rex;T-Rex;Tyrannosaurus|Triceratops|Stegosaurus|Diplodocus|1
@@ -359,7 +346,7 @@ G|In welcher deutschen Stadt sitzt die Europäische Zentralbank?|Frankfurt;Frank
 G|In welcher Stadt ist Schalke ein Stadtteil?|Gelsenkirchen|Dortmund|Bochum|Essen|2
 G|In welcher Stadt findet das Oktoberfest statt?|München|Stuttgart|Nürnberg|Köln|1
 G|In welchem Monat beginnt das Oktoberfest?|September|Oktober|November|August|1
-G|Mit welchem Wort nennt man in Berlin einen Laden, der bis spät in die Nacht offen hat?|Späti;Spätkauf|Kiosk|Büdchen|Trinkhalle|1
+G|Wie nennt man in Berlin einen Kiosk, der bis nachts offen hat?|Späti;Spätkauf|Büdchen|Trinkhalle|Tante-Emma-Laden|1
 G|In welchem Land steht das Taj Mahal?|Indien|Pakistan|Iran|Bangladesch|1
 G|In welchem Land stehen die Pyramiden von Gizeh?|Ägypten|Mexiko|Sudan|Irak|1
 G|In welchem Land liegt Tschernobyl?|Ukraine|Russland|Belarus|Polen|1
@@ -380,7 +367,6 @@ G|Welches Meer ist so salzig, dass man darin oben schwimmt?|Totes Meer|Rotes Mee
 G|Wie heißt der tiefste See der Welt?|Baikalsee|Bodensee|Viktoriasee|Loch Ness|2
 G|Wie heißt die größte heiße Wüste der Welt?|Sahara|Gobi|Kalahari|Atacama|1
 G|Wie nennt man einen Bewohner von Monaco?|Monegasse;Monegassin|Monacaner|Monaker|Monesier|3
-G|Wie nennt man einen Bewohner von Hamburg?|Hamburger;Hanseat|Hamburgener|Burger|Fischkopp|1
 `;
 module.exports = (api) => RAW.trim().split("\n").map((l) => { const [k, q, a, ...r] = l.split("|"), lvl = +r.pop(); return { cat: K[k], q, a: a.split(";"), d: r, type: "text", lvl, fixed: true, show: true }; });
 module.exports.K = K;

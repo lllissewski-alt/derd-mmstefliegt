@@ -51,7 +51,6 @@ H|Wie viele Weltwunder der Antike gab es?|7|5|10|12|1
 H|Welches antike Weltwunder steht heute noch?|Cheops-Pyramide;Pyramiden von Gizeh;Pyramiden;die Pyramiden|Koloss von Rhodos|Leuchtturm von Alexandria|Hängende Gärten|2
 H|In welcher Epoche lebten die Ritter?|Mittelalter|Antike|Barock|Steinzeit|1
 H|Wie nannte man die Pest im Mittelalter?|Schwarzer Tod;der Schwarze Tod|Roter Tod|Weißer Tod|Grauer Tod|1
-H|Wie viele Jahre dauerte der Dreißigjährige Krieg?|30|33|28|100|1
 H|Wie lange dauerte der Hundertjährige Krieg wirklich?|116 Jahre;116|100 Jahre|99 Jahre|108 Jahre|3
 H|In welchem Jahr wurde in Deutschland der Euro als Bargeld eingeführt?|2002|1999|2000|2005|1
 H|Womit bezahlte man in Deutschland vor dem Euro?|D-Mark;Mark;Deutsche Mark;DM|Taler|Schilling|Gulden|1
@@ -86,7 +85,6 @@ E|Aus welcher Frucht werden Rosinen gemacht?|Weintrauben;Trauben;Traube;Weintrau
 E|Welche Nuss steckt in Nutella?|Haselnuss;Haselnüsse|Erdnuss|Walnuss|Mandel|1
 E|Wie heißt der Hersteller von Nutella?|Ferrero|Nestlé|Milka|Lindt|1
 E|Welcher Frischkäse gehört klassisch ins Tiramisu?|Mascarpone|Ricotta|Mozzarella|Feta|2
-E|Welche zwei Zutaten braucht man für eine Mehlschwitze?|Butter und Mehl;Mehl und Butter;Fett und Mehl;Mehl und Fett|Milch und Mehl|Eier und Mehl|Öl und Salz|2
 E|Wie heißt das Algenblatt, das um Sushi gewickelt wird?|Nori;Nori-Blatt|Wasabi|Tofu|Miso|2
 E|Welche scharfe grüne Paste gibt es zu Sushi?|Wasabi|Pesto|Guacamole|Senf|1
 E|Aus welchem Land kommt Sushi, wie wir es kennen?|Japan|China|Korea|Thailand|1
@@ -97,7 +95,6 @@ E|Womit ist eine Pizza Prosciutto belegt?|Schinken|Thunfisch|Ananas|Spinat|1
 E|Womit ist eine Pizza Funghi belegt?|Pilze;Champignons;Pilzen|Schinken|Thunfisch|Oliven|1
 E|Welche umstrittene Frucht liegt auf einer Pizza Hawaii?|Ananas|Banane|Mango|Pfirsich|1
 E|Aus welcher Milch wird echter Feta hauptsächlich gemacht?|Schafsmilch;Schaf;Schafmilch|Kuhmilch|Ziegenmilch|Büffelmilch|2
-E|Was erhält man, wenn man Apfelsaft mit Sprudel mischt?|Apfelschorle;Apfelsaftschorle;Schorle|Cidre|Limonade|Radler|1
 E|Was erhält man, wenn man Bier mit Zitronenlimonade mischt?|Radler;Alster;Alsterwasser|Schorle|Diesel|Weizen|1
 E|Welche Spirituose gehört in einen Irish Coffee?|Whiskey;Whisky;irischer Whiskey|Rum|Wodka|Gin|1
 E|Welche Spirituose gehört in einen Mojito?|Rum;weißer Rum|Wodka|Gin|Tequila|1
@@ -141,7 +138,7 @@ S|Wer schoss 2014 das Siegtor im WM-Finale für Deutschland?|Mario Götze;Götze
 S|Welcher Verein ist Rekordmeister der Bundesliga?|FC Bayern München;Bayern München;Bayern;FC Bayern|Borussia Dortmund|Hamburger SV|Werder Bremen|1
 S|Welcher Verein hat die meisten Champions-League-Titel?|Real Madrid;Real|FC Barcelona|FC Bayern München|AC Mailand|1
 S|Wie heißt das Spiel zwischen Real Madrid und dem FC Barcelona?|El Clásico;Clasico;El Clasico|Derby della Madonnina|Old Firm|Superclásico|1
-S|Wie heißt die spanische Fußballliga?|La Liga;LaLiga;Primera División|Serie A|Ligue 1|Premier League|1
+S|In welcher Liga spielen Real Madrid und der FC Barcelona?|La Liga;LaLiga;Primera División|Serie A|Ligue 1|Premier League|1
 S|Welchen Spitznamen hatte Franz Beckenbauer?|Der Kaiser;Kaiser|Der Bomber|Der König|Der Titan|1
 S|Welcher Fußballer traf 1986 mit der „Hand Gottes“?|Diego Maradona;Maradona|Pelé|Lionel Messi|Zinédine Zidane|2
 S|Welche Farbe zeigt der Schiedsrichter bei einem Platzverweis?|Rot;Rote Karte|Gelb|Grün|Blau|1
@@ -161,7 +158,7 @@ S|Wie viele Felder hat ein Schachbrett?|64|32|81|100|1
 S|Mit wie vielen Figuren beginnt eine Schachpartie insgesamt?|32|16|64|24|2
 S|Welche Schachfigur steht zu Beginn in den Ecken?|Turm|Läufer|Springer|König|1
 S|Welche Schachfigur zieht nur diagonal?|Läufer|Turm|Springer|Bauer|1
-S|Welche Schachfigur kann über andere springen?|Springer;Pferd|Läufer|Dame|Turm|1
+S|Welche Schachfigur zieht in Form eines L?|Springer;Pferd|Läufer|Dame|Turm|1
 S|Welcher Gegenstand gleitet beim Curling übers Eis?|Stein;Curlingstein|Puck|Besen|Ball|1
 S|Was ist die Scheibe beim Eishockey?|Puck|Ball|Disc|Stein|1
 S|Wie heißt der Ball beim Badminton?|Federball;Shuttlecock|Tennisball|Softball|Pingpongball|1
@@ -169,7 +166,7 @@ S|Welche Farbe haben Tennisbälle meistens?|Gelb;Neongelb;Gelbgrün|Weiß|Rot|Or
 S|Auf welchem Untergrund spielt man in Wimbledon?|Rasen;Gras|Sand|Hartplatz|Teppich|1
 S|Welche drei Disziplinen gehören zum Triathlon?|Schwimmen, Radfahren, Laufen;schwimmen radfahren und laufen;schwimmen radfahren laufen;schwimmen rad fahren laufen|Laufen, Springen, Werfen|Rudern, Reiten, Laufen|Schwimmen, Schießen, Fechten|1
 S|Wie viele Kilometer lang ist ein Marathon ungefähr?|42;42,195;42,2|21|50|36|1
-S|Wie heißt das bekannteste Radrennen Frankreichs?|Tour de France|Giro d’Italia|Vuelta|Paris-Dakar|1
+S|Wie heißt das berühmteste Radrennen der Welt?|Tour de France|Giro d’Italia|Vuelta|Paris-Roubaix|1
 S|Welche Farbe hat das Trikot des Führenden bei der Tour de France?|Gelb|Grün|Rosa|Weiß|1
 S|Wie viele Ringe hat das Olympia-Logo?|5|4|6|7|1
 S|Wofür stehen die Ringe beim Olympia-Logo?|Kontinente;die Kontinente;fünf Kontinente|Sportarten|Götter|Medaillen|1
@@ -178,7 +175,7 @@ S|In welcher Sportart benutzt man ein Florett?|Fechten|Reiten|Rudern|Golf|1
 S|In welcher Sportart wurde Boris Becker berühmt?|Tennis|Fußball|Golf|Formel 1|1
 S|In welcher Sportart wurde Michael Schumacher Weltmeister?|Formel 1;Motorsport|Rallye|Motorrad|Bobfahren|1
 S|In welcher Sportart wurde Dirk Nowitzki berühmt?|Basketball|Handball|Volleyball|Fußball|1
-S|Welchen Boxer nannte man Iron Mike?|Mike Tyson;Tyson|Muhammad Ali|Rocky Balboa|Evander Holyfield|1
+S|Welcher Boxer biss seinem Gegner 1997 ein Stück vom Ohr ab?|Mike Tyson;Tyson|Muhammad Ali|George Foreman|Lennox Lewis|1
 S|Welche Farbe hat der höchste Schülergürtel beim Judo, bevor Schwarz kommt?|Braun|Blau|Grün|Rot|2
 F|Welche Zahl trägt James Bond als Codename?|007;7;null null sieben|008|006|911|1
 F|Wer spielte Captain Jack Sparrow in „Fluch der Karibik“?|Johnny Depp;Depp|Orlando Bloom|Brad Pitt|Tom Cruise|1
@@ -223,7 +220,7 @@ F|Wer moderierte jahrzehntelang „Wer wird Millionär?“?|Günther Jauch;Jauch
 F|Wer wurde mit „Wetten, dass..?“ zur Fernsehlegende?|Thomas Gottschalk;Gottschalk|Günther Jauch|Harald Schmidt|Hape Kerkeling|1
 F|Wer moderiert „Bares für Rares“?|Horst Lichter;Lichter|Tim Mälzer|Johann Lafer|Kai Pflaume|1
 F|Welche Castingshow mit Dieter Bohlen startete 2002?|DSDS;Deutschland sucht den Superstar|Popstars|The Voice|X Factor|1
-F|Welche Model-Castingshow moderiert Heidi Klum?|Germany’s Next Topmodel;GNTM;Germanys next Topmodel|Der Bachelor|Das perfekte Model|Shopping Queen|1
+F|Mit welcher Castingshow ist Heidi Klum in Deutschland jedes Jahr im Fernsehen?|Germany’s Next Topmodel;GNTM;Germanys next Topmodel|The Voice|Das Supertalent|Shopping Queen|1
 F|Welche Blume verteilt der Bachelor?|Rose;Rosen|Tulpe|Lilie|Nelke|1
 F|Welcher Sketch mit Butler James läuft jedes Silvester?|Dinner for One|Der kleine Lord|Ekel Alfred|Drei Haselnüsse|1
 F|Welche Krimireihe läuft sonntags um 20:15 Uhr im Ersten?|Tatort|Soko|Derrick|Der Alte|1
@@ -264,7 +261,7 @@ T|Aus welchem Block baut man in Minecraft ein Netherportal?|Obsidian|Diamant|Bed
 T|Wie viele Diamanten braucht man in Minecraft für eine komplette Rüstung?|24|20|27|32|2
 T|Welchen Block kann man in Minecraft im Überlebensmodus nicht abbauen?|Bedrock;Grundgestein|Obsidian|Diamantblock|Eisenblock|1
 T|Mit welchem Gegenstand aktiviert man in Minecraft das Endportal?|Enderauge;Auge des Enders;Enderaugen;Eye of Ender|Enderperle|Netherstern|Feuerzeug|2
-T|Wie heißt der Endboss von Minecraft im End?|Enderdrache;Enderdragon|Wither|Warden|Ghast|1
+T|Welches Wesen muss man in Minecraft am Ende besiegen?|Enderdrache;Drache;der Enderdrache|Wither|Warden|Riesenschleim|1
 T|Wie heißt das Entwicklerstudio von Minecraft?|Mojang;Mojang Studios|Epic Games|Valve|Rockstar|1
 T|Wie heißt der Bruder von Super Mario?|Luigi|Wario|Toad|Yoshi|1
 T|Wie heißt der grüne Dinosaurier bei Super Mario?|Yoshi|Bowser|Toad|Koopa|1
@@ -279,7 +276,7 @@ T|Welche Farbe hat Sonic?|Blau|Rot|Gelb|Grün|1
 T|Wie viele Geister jagen Pac-Man?|4|3|5|6|1
 T|Welches Pokémon ist das bekannteste und gelb?|Pikachu|Glumanda|Enton|Mauzi|1
 T|Wie viele Pokémon gab es in der ersten Generation?|151|150|100|251|2
-T|Wie heißt das Verzeichnis aller Pokémon?|Pokédex;Pokedex|Pokéball|Pokéradar|Pokéliste|1
+T|Wie heißt das digitale Lexikon, in dem Ash seine Fänge nachschlägt?|Pokédex;Pokedex|Pokéball|Pokéradar|Pokéwiki|1
 T|Wie heißen die drei Starter der ersten Pokémon-Generation?|Bisasam, Glumanda, Schiggy;glumanda schiggy bisasam;bisasam schiggy glumanda;schiggy glumanda bisasam;glumanda bisasam schiggy;schiggy bisasam glumanda;bisasam glumanda und schiggy|Pikachu, Raichu, Pichu|Endivie, Feurigel, Karnimani|Geckarbor, Flemmli, Hydropi|1
 T|Wie heißt der Trainer mit der Kappe in der Pokémon-Serie?|Ash;Ash Ketchum|Rocko|Gary|James|1
 T|In welcher Stadt spielt GTA V?|Los Santos|Vice City|Liberty City|San Fierro|1
@@ -297,7 +294,6 @@ T|Welche Karte ist beim Skat der höchste Bube?|Kreuz-Bube;Kreuzbube;Kreuz|Pik-B
 T|Wie heißt beim Poker die beste Hand?|Royal Flush|Full House|Vierling|Straight Flush|2
 T|Bei welchem Brettspiel kauft man Straßen und baut Hotels?|Monopoly|Catan|Risiko|Cluedo|1
 T|Bei welchem Brettspiel tauscht man Holz gegen Lehm und baut Siedlungen?|Catan;Siedler von Catan;Die Siedler von Catan|Monopoly|Carcassonne|Risiko|1
-T|Was muss man bei „Uno“ rufen, wenn man nur noch eine Karte hat?|Uno|Stopp|Letzte Karte|Mau|1
 T|Wie heißt das Spiel, bei dem man verdeckte Bildpaare findet?|Memory|Domino|Uno|Quartett|1
 T|Was trägt der Monopoly-Mann auf dem Kopf?|Zylinder;Hut|Krone|Mütze|Helm|1
 T|Wie viele Bits hat ein Byte?|8|4|16|10|1
@@ -334,7 +330,6 @@ C|Welche vier Tiere sind die Bremer Stadtmusikanten?|Esel, Hund, Katze, Hahn;ese
 C|Wie viele auf einen Streich schaffte das tapfere Schneiderlein?|7|5|9|12|1
 C|Welches Tier legt im Märchen goldene Eier?|Gans;Huhn;Henne|Ente|Schwan|Strauß|1
 C|Wer wartet im Bett der Großmutter auf Rotkäppchen?|Wolf;der Wolf|Bär|Fuchs|Hexe|1
-C|Was bekommt die Goldmarie bei Frau Holle über den Kopf geschüttet?|Gold|Pech|Federn|Schnee|1
 C|Was passiert auf der Erde, wenn Frau Holle ihre Betten ausschüttelt?|es schneit;Schnee|es regnet|es donnert|es stürmt|1
 C|Was wächst bei Pinocchio, wenn er lügt?|Nase|Ohren|Füße|Haare|1
 C|Wie heißt der beste Freund von Asterix?|Obelix|Idefix|Miraculix|Majestix|1
@@ -440,7 +435,6 @@ KO beim Boxen|Knockout;Knock-out;knocked out|Kampf ohne|Kick Off|Keine Option|1
 SMS|Short Message Service|Send Me Something|Small Mobile Signal|Schnelle Mitteilung Senden|2
 DDR|Deutsche Demokratische Republik|Deutsche Dritte Republik|Demokratischer Deutscher Rat|Deutschland der Regionen|1
 BRD|Bundesrepublik Deutschland|Bund Reicher Deutscher|Bundesrat Deutschland|Bayern Rhein Donau|1
-FC beim Fußball|Fußballclub;Fußball-Club;Football Club|Freie Clique|Fan Club|Feld Club|1
 NPC in Videospielen|Non-Player Character;Non Player Character;non playable character;Nicht-Spieler-Charakter|New Player Connect|No Power Class|Next Point Counter|2
 CSD|Christopher Street Day|City Summer Dance|Club Sonntag Disco|Charity Street Day|2
 MwSt.|Mehrwertsteuer|Meisterwerkstatt|Mindestwertsteuer|Marktwirtschaftsteuer|1`.split("\n").map((l) => l.split("|"));
@@ -450,19 +444,18 @@ const JOB = `Medikamente verkauft|Apotheker;Apothekerin|Arzt|Drogist|Chemiker
 Häuser und Gebäude entwirft|Architekt;Architektin|Maurer|Statiker|Makler
 Möbel aus Holz baut|Tischler;Schreiner|Zimmermann|Dachdecker|Förster
 im Bus oder Zug die Fahrkarten prüft|Kontrolleur;Schaffner;Fahrkartenkontrolleur;Zugbegleiter|Pilot|Lotse|Spediteur
-Schornsteine reinigt|Schornsteinfeger;Kaminkehrer|Dachdecker|Heizer|Klempner
+Kamine putzt und als Glücksbringer gilt|Schornsteinfeger;Kaminkehrer;Schlotfeger|Dachdecker|Heizer|Klempner
 ein Orchester leitet|Dirigent;Dirigentin|Komponist|Regisseur|Intendant
 bei einem Film den Schauspielern sagt, was sie tun sollen|Regisseur;Regisseurin|Kameramann|Produzent|Souffleur
 gesprochene Sprache live übersetzt|Dolmetscher;Dolmetscherin|Lektor|Logopäde|Moderator
 bei Geburten hilft|Hebamme;Geburtshelfer|Krankenschwester|Kinderarzt|Notarzt
 im Museum Ausstellungen zusammenstellt|Kurator;Kuratorin|Kellner|Restaurator|Pförtner
 kaputte Wasserrohre repariert|Klempner;Installateur|Elektriker|Maurer|Glaser
-Pferden Hufeisen anpasst|Hufschmied;Schmied|Sattler|Tierarzt|Jockey
+Pferde mit neuen Eisen beschlägt|Hufschmied;Schmied|Sattler|Tierarzt|Jockey
 Torten und Pralinen herstellt|Konditor;Konditorin|Metzger|Winzer|Barista
 Tote untersucht, um die Todesursache zu finden|Pathologe;Rechtsmediziner;Gerichtsmediziner|Bestatter|Chirurg|Psychologe
 Brillen anpasst und verkauft|Optiker;Augenoptiker|Augenarzt|Akustiker|Juwelier
 Blumensträuße bindet und verkauft|Florist;Floristin|Gärtner|Förster|Landwirt
-ein Flugzeug fliegt|Pilot;Pilotin|Lotse|Steward|Kapitän zur See
 Tiere ausstopft|Präparator;Tierpräparator|Metzger|Jäger|Zoologe`.split("\n").map((l) => l.split("|"));
 
 module.exports = (api) => {
@@ -472,8 +465,9 @@ module.exports = (api) => {
   for (const [s, a, ...d] of LOGO) add("Promis & Streamer", "show-logo", `Welche Marke hat ${s.replace(/ bei deutschen Autos| auf Poloshirts/, "")} im Logo${/Autos/.test(s) ? " und baut Autos in Rüsselsheim" : /Polo/.test(s) ? " und ist für Poloshirts bekannt" : ""}?`, a, d, 1);
   for (const [s, a, ...r] of ABK) { const lvl = +r.pop(); const [k, ...z] = s.split(" "); add("Sprache & Logik", "show-abk", `Wofür steht die Abkürzung ${k}${z.length ? " " + z.join(" ") : ""}?`, a, r, lvl); }
   const three = (l, i) => [5, 11, 17].map((o) => l[(i + o) % l.length][1].split(";")[0]);
-  KFZ.forEach(([k, a], i) => add("Geografie", "show-kfz", `Welche Stadt hat das Kfz-Kennzeichen ${k}?`, a, three(KFZ, i), k.length === 1 || /HH|DD|HB/.test(k) ? 1 : 2));
-  LKZ.forEach(([k, a], i) => add("Geografie", "show-land-kfz", `Welches Land hat das Autokennzeichen ${k}?`, a, three(LKZ, i), /^(CH|E|S|N|P|H|HR|IRL|CY|IS|FIN|L)$/.test(k) ? 2 : 1));
+  // Nur Kennzeichen, die man wirklich wissen muss (bei „KI“ oder „PL“ liest man Kiel und Polen einfach ab)
+  KFZ.forEach(([k, a], i) => /^(HH|HB|DD|HL|HRO|AC|MS|SB|SN|[A-Z])$/.test(k) && k !== "B" && add("Geografie", "show-kfz", `Welche Stadt hat das Kfz-Kennzeichen ${k}?`, a, three(KFZ, i), k.length === 1 || /HH|DD|HB/.test(k) ? 1 : 2));
+  LKZ.forEach(([k, a], i) => /^(A|CH|E|S|H|HR|CZ|CY|L|N)$/.test(k) && add("Geografie", "show-land-kfz", `Welches Land hat das Autokennzeichen ${k}?`, a, three(LKZ, i), /^(CH|E|S|N|P|H|HR|IRL|CY|IS|FIN|L)$/.test(k) ? 2 : 1));
   for (const [s, a, ...d] of JOB) add("Sprache & Logik", "show-beruf", `Wie nennt man den Beruf von jemandem, der ${s}?`, a, d, 1);
   return out;
 };
