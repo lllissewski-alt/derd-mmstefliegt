@@ -9,6 +9,7 @@
 // ============================================================
 const fs = require("fs"), path = require("path");
 const { hk } = require("./fairness");
+const { giveaway } = require("./giveaway");
 const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const shuf = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -63,7 +64,7 @@ for (const f of files) {
     if (!x || !x.q || !x.a || !x.a.length || !x.cat) continue;
     x.a = x.a.map((s) => String(s).trim()).filter(Boolean);
     if (!x.a.length) continue;
-    x.type = x.type || "text"; x.lvl = x.lvl || 2; x.q = String(x.q).trim();
+    x.src = f; x.type = x.type || "text"; x.lvl = x.lvl || 2; x.q = String(x.q).trim();
     const k = hk(x), old = seenKey.get(k);
     if (old) { for (const p of ["g", "g2", "f", "d"]) if (x[p] && !old[p]) old[p] = x[p]; continue; }   // Doppelte: erste bleibt, Gruppeninfo wird übernommen
     seenKey.set(k, x); BASE.push(x);
@@ -71,6 +72,26 @@ for (const f of files) {
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
 try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
+// Fragen, bei denen die Antwort gefühlt schon in der Frage steht, fliegen raus (Prüfung in giveaway.js, dazu Kinderquiz-Fragen und Fehler).
+{
+  const KID = new RegExp([
+    "^Welches Tier (bellt|macht „|macht Honig|gibt |legt Eier|ist ein Säugetier|hat (einen )?(sehr )?langen Hals|hat einen (langen|sehr langen) Hals|hat einen Rüssel|hat schwarz|lebt im (Wasser|Bau)|kann nicht fliegen, ist aber|liefert|schläft im Winter|trägt sein Haus|hat einen (Höcker|Stachel)|(wird oft als „|ist der )beste|ist Garfield|verwandelt sich in Aschen|ist der Grüffelo)",
+    "^Wie heißt (das Gegenteil|der Gegensatz) von", "^Was ist das Gegenteil von „", "^Was reimt", "^Welches Wort ist ein", "^Welcher (Tag|Buchstabe) kommt", "^Welche Zahl (kommt|fehlt)", "^Was ist \\d+ (.|geteilt)",
+    "^Wie viele (Minuten hat eine Stunde|Sekunden hat eine Minute|Tage hat eine Woche|Monate hat ein Jahr|Stunden hat ein Tag|Ecken hat ein (Dreieck|Quadrat)|Finger hat|Seiten hat ein (Sechs|Acht)eck|Tage hat ein normales|Geißlein)",
+    "^Wie nennt man ein Baby", "^Wie lautet die Mehrzahl von „(Haus|Maus|Mann|Bruder|Stadt|Baum|Buch|Fuß|Kind|Rad|Ei|Apfel)“", "^Wie heißt die Mehrzahl",
+    "^(Was|Wo|Womit|Woraus|Wofür|Worauf) (braucht|fährt|hört|schaut|telefoniert|bewegt|tippt|atmen|atmet|umkreist|leuchtet|zeigt (eine|ein|der)|misst ein|zieht Dinge|isst man oft|kommt auf ein|findet Schwimmen|wohnt|liegt der Nordpol|macht ein|frisst|passiert bei|sind die Schlümpfe|waren die|ist (ein|Joghurt|Ketchup|Pizza|WLAN|Phishing|H₂O)|bedeutet (das Wort|das englische|„Cloud|„AFK)|muss man in Candy|verbirgt sich|kommt auf die Pech)",
+    "^Wer war (Cleopatra|Julius)", "^Welche Zeit nennt man", "^Welche Farbe hat (Gras|das Käppchen|die Medaille)", "^Wie nennt man (ein Essen am|das Essen am|die süße Speise|einen Sportler, der im Tor|eine Person, die ein Lied|die Knochen im Körper|den Stern, um den|ein Gerät, mit dem man tippen|ein Spiel, das man)",
+    "^Wie heißt (der Stern, um den|der König der Tiere|die Eiskönigin im|der Löwe, der|das Tier, das Eier|der Film über (den|einen) |die Suchmaschine mit dem bunten|das Handyspiel|die Hexe, die|der Kater in „Der gest|die Hauptstadt von England)", "^In welchem Land (steht der Schiefe Turm von|liegt (Berlin|Barcelona))",
+    "^In was verwandelt sich der Prinz, wenn man ihn nicht", "^Welches (Gerät misst man|Fahrzeug|Lied singt|Getränk ist durchsichtig|weiße Gewürz|Getränk wird aus Orangen)", "^Welche (Sängerin heißt mit Nachnamen|Frucht ist (sauer|außen grün)|Jahreszeit kommt|Sinne hat)", "^Welcher Baum (hat Nadeln|behält)", "^Welcher Planet hat Ringe",
+    "Katze in Michel Endes", "Gebirge ist auf der Toblerone", "^Wie nannte man die Kaiser im alten Ägypten", "^Was schenken die Sterne", "^Wohin wollen die Bremer", "^Was hat vier Beine, aber",
+  ].join("|"));
+  const RAUS = new Set(["Welches Duo besteht aus einer Katze und einer Maus, die sich ständig jagen?", "Welches Volk baute die Pyramiden von Gizeh?", "Welches Getränk ist schwarz und enthält Koffein, wird oft morgens getrunken?", "Wie heißt das Spiel, in dem man Blöcke baut und Creeper trifft?", "Welches Gewürz ist weiß und wird zum Würzen von Suppen genutzt?", "Welches Obst ist gelb und krumm?", "Welches Gemüse ist orange und gut für die Augen?", "Wie heißt die Maus, die ständig von Kater Tom gejagt wird?", "Auf welcher Plattform lädt man Videos hoch, die Millionen Abonnenten haben können?", "Wie hieß die Hauptstadt des Römischen Reiches?", "Welche Stadt war im Altertum das Zentrum des Römischen Reiches?", "Welches Ereignis begann 1914 und kostete Millionen das Leben, bevor 1918 Frieden kam?", "Welches Organ nutzt man zum Atmen?", "Welches Land ist der Heimatort der Kängurus?", "Welche Insel gehört zu Spanien und ist bei Urlaubern sehr beliebt?", "Wie heißt das Land von Alice, in dem sie dem Kaninchen folgt?", "Ergänze das Sprichwort: „Ein Geben und …“", "Wie heißen die Vögel, die in einem Handyspiel Schweine mit der Schleuder bekämpfen?", "Wie heißt die Autofußball-Reihe mit Raketenautos?", "Wie heißt das kleine Schwein, das gerne in Pfützen springt (britische Serie)?", "Welches Land hat Warschau als Hauptstadt?", "Wie nennt man das Hochladen von Dateien in Online-Speicher?", "Welche Biersorte kommt aus Köln?", "Welche deutsche Stadt ist für ihren Dom und das Kölsch bekannt?", "Wie heißt der gummiartige Bonbonbär von Haribo?", "Wie heißt der Zeichentrickfilm über die Eisprinzessin Elsa?", "Wie nennt man Tiere, die beides fressen?", "Wie heißt das Mädchen, das ihn sucht?", "Welche Frucht isst die kleine Raupe Nimmersatt am Samstag?", "Was ist die Landeshauptstadt von Saarland?", "Wie heißt die Hauptstadt des Saarlandes?", "Wie heißt die Hauptstadt von Algerien?", "Wie heißt die Hauptstadt von Tunesien?", "Welches geflügelte Pferd gehört in der Mythologie Perseus?", "Wie nennt man das Jungtier von einem Aal?", "Wie nennt man das Jungtier von einem Hasen?", "Wie nennt man den Laut, den ein Kuckuck von sich gibt?", "Wie nennt man den Laut, den ein Specht von sich gibt?", "Aus welchem Land kommt der Portwein?", "Wie heißt der rote Vogel-Held in einem Handyspiel, der Schweine jagt?", "Wie heißt der Superheld im roten Anzug mit dem Netz und dem Namen Peter Parker?", "Ergänze das Sprichwort: „Auge um Auge, Zahn um …“", "Ergänze das Sprichwort: „Von nichts kommt …“", "Ergänze das Sprichwort: „Ende gut, alles …“", "Ergänze das Sprichwort: „Wer den Pfennig nicht ehrt, ist des Talers …“", "Wie weit ist der Elfmeterpunkt vom Tor entfernt (in Metern)?", "Was bedeutet das Fremdwort „Pragmatisch“?", "Wie nennt man ein Erdbebenzentrum an der Oberfläche?", "Wie heißt die Süßspeise aus Eiern, Milch und Zucker mit Karamell?", "Wie heißen die schwäbischen gefüllten Nudeltaschen?"]);
+  for (let i = BASE.length - 1; i >= 0; i--) {
+    const x = BASE[i]; if (x.cmp) continue;
+    // Paket 14 war ein reines Kinderquiz. Die einfachen Show-Fragen (Pakete 21 und 22) ersetzen es.
+    if (x.src === "questions-14-leicht.js" || giveaway(x) || (!x.show && !x.img && KID.test(x.q)) || RAUS.has(x.q) || (/Jungtier.*Eichhörnchen/.test(x.q) && x.a[0] === "Kobel")) BASE.splice(i, 1);
+  }
+}
 // Fragen, die ihre Antwort schon selbst verraten („In welcher Stadt steht das London Eye?“), fliegen raus. Aufzählungen mit „oder“ / Doppelpunkt sind erlaubt.
 {
   const w = (t) => " " + String(t).toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim() + " ";
@@ -95,9 +116,11 @@ try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!se
   }
   // Auch ältere Einzelfragen (keine Tabellen) zählen zum Show-Stil, wenn sie kurz und offen sind.
   const GOOD = new Set("natur tier-wissen tiergeschlecht jungtier tiergruppe tierlaut tier-rekord tier-begriff wissen-allgemein wissen-all wissen-koerper film-figuren maerchen cartoon-sonst simpsons game-wissen pokemon tech-wissen redewendung-rev sprichwort griech-gott fabelwesen kuerzel roemisch logik-zahl raetsel geo-fakten landeshauptstadt sport-zahl sportart zutat getraenk begriff mythen-wofuer spitzname plural stadt-fluss wahrzeichen politiker alterego-rev sprache-sonst einheit suesses rolle-wer".split(" "));
-  for (const x of BASE) if (!x.show && !x.cmp && !x.img && (x.type === "text" || x.type === "num") && x.q.length <= 105 && (x.f || x.g ? GOOD.has(x.f || x.g) : true)) x.open = true;
+  for (const x of BASE) if (!x.show && !x.cmp && !x.img && (x.type === "text" || x.type === "num") && x.q.length <= 105 && (x.f || x.g ? GOOD.has(x.f || x.g) : true) && (x.a[0].split(" ").length <= 4 || / und |,/.test(x.a[0]))) x.open = true;   // lange Erklär-Antworten kann man schlecht tippen
 }
 let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
+// Schlecht zu tippen (lange englische Fachbegriffe, ganze Sätze): nur noch zum Antippen
+for (const x of BASE) if (x.open && (/^(Wofür steht|Was bedeutet) .*(HTML|JPEG|SIM|HDMI|GIF|DNS|HTTP|LCD|LED|URL|SSD|VPN|RAM|WLAN|PDF|CPU)/.test(x.q) || /^(Welche Hauptzutaten hat Pesto|Wofür ist die Sprache HTML|Was heißt „übermorgen“)/.test(x.q))) x.open = false;
 
 // Automatische Feinjustierung der Schwierigkeit
 const MID_CAP = new Set("Amsterdam Kopenhagen Dublin Bukarest Sofia Belgrad Zagreb Ljubljana Bratislava Vilnius Riga Tallinn Minsk Kiew Reykjavik Ankara Nairobi Lima Santiago Bogotá Havanna Brasília Brasilia Seoul Bangkok Hanoi Manila Jakarta Teheran Bagdad Riad Kabul Islamabad Pretoria Wellington Abuja Mexiko-Stadt Buenos_Aires Neu-Delhi Jerusalem Lissabon Luxemburg Valletta Nikosia Sarajevo Skopje Tirana Chisinau Kairo Rabat Tunis Algier Caracas Quito Montevideo Asunción La_Paz Kingston Dhaka Kathmandu Colombo Taipeh Singapur Kuala_Lumpur Addis_Abeba Accra Dakar".replace(/_/g," ").split(" ")).add("Buenos Aires").add("Neu-Delhi").add("Addis Abeba").add("Kuala Lumpur").add("La Paz").add("Mexiko-Stadt");
@@ -131,6 +154,7 @@ for (const x of BASE) {
   for (const gk of [x.g, x.g2]) { if (!gk) continue; const G = GROUPS[gk] = GROUPS[gk] || new Map(); G.set(lc(x.a[0]), x.a[0]); }
 }
 for (const [g, l] of Object.entries(EXTRA)) { const G = GROUPS[g] = GROUPS[g] || new Map(); for (const s of l) if (!G.has(lc(s))) G.set(lc(s), s); }
+require("./aliases").addAliases(BASE, (g) => (GROUPS[g] ? [...GROUPS[g].values()] : []));   // „Schalke“, „BVB“, „GTA“, „Amerika“ ... gelten auch
 
 function buildStaticPool(cat) {
   const list = BASE.filter((x) => !cat || cat === "Mix" || x.cat === cat);
@@ -202,7 +226,7 @@ function pickQuestion(cat, seen, diff, avoid, recent) {
   const fam = {};
   for (const x of by[k]) (fam[famOf(x)] = fam[famOf(x)] || []).push(x);
   const fl = Object.values(fam);
-  const f = wPick(fl, (l) => Math.sqrt(l.length) * (/^show-(slogan|logo)/.test(l[0].f || "") ? 0.35 : 1) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
+  const f = wPick(fl, (l) => Math.sqrt(l.length) * (/^(show-(slogan|logo)|sprichwort|plural|tierlaut|jungtier)$/.test(l[0].f || "") ? 0.35 : 1) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
   return wPick(f, (x) => LW(x, diff) * (x.show ? 4 : 1) * (aged ? (avoid.get(x.h) || 10) : 1));
 }
 

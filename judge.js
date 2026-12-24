@@ -60,16 +60,26 @@ const ART = /^(der|die|das|den|dem|ein|eine|einen|the|la|le|el|il) /;
 const WHO = /^(Wer|Von wem|Wessen|Wie heißt der (Autor|Sänger|Erfinder|Maler|Komponist)|Welche[rn]? [\wäöüß-]*(maler|komponist|autor|sänger|physiker|schauspieler|regisseur|schriftsteller|philosoph|fußballer|dichter|rapper|erfinder|forscher|wissenschaftler|politiker|kanzler|präsident|spieler|fahrer)(in)?)\b/i;
 let CATA = null;   // Kategorie -> alle bekannten Antworten: "Irak" ist kein Tippfehler von "Iran"
 const known = (cat) => {
-  if (!CATA) { CATA = {}; for (const x of Qs.BASE) if (x.type === "text") { const S = CATA[x.cat] = CATA[x.cat] || new Set(); for (const s of [...x.a, ...(x.d || [])]) S.add(norm(s).replace(ART, "")); } }
+  if (!CATA) { CATA = {}; for (const x of Qs.BASE) if (x.type === "text") { const S = CATA[x.cat] = CATA[x.cat] || new Set(); for (const s of [...x.a.slice(0, x.n0 || 99), ...(x.d || [])]) S.add(norm(s).replace(ART, "")); } }
   return CATA[cat] || new Set();
 };
 const rivalsOf = (Q) => { const own = new Set(Q.a.map(norm)); return [...(Q.d || []), ...Qs.groupOf(Q.g), ...Qs.groupOf(Q.g2)].map(norm).filter((x) => x.length > 2 && !own.has(x)); };
+// Herrscher mit Nummer: „Ludwig XIV.“ = „Ludwig 14“ = „König Ludwig der Vierzehnte“, aber nicht „Ludwig 15“
+const ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii".split(" "), ORDN = "erste zweite dritte vierte fuenfte sechste siebte achte neunte zehnte elfte zwoelfte dreizehnte vierzehnte fuenfzehnte sechzehnte siebzehnte achtzehnte".split(" ");
+function ruler(s) {
+  const w = norm(s).split(" ").filter((x) => !/^(konig|konigin|koenig|koenigin|kaiser|kaiserin|zar|zarin|queen|king|papst|der|die|the|von|bayern|frankreich|england|preussen|russland)$/.test(x));
+  if (w.length < 2 || w.length > 3) return null;
+  const l = w.pop(), n = /^\d+$/.test(l) ? +l : ROM.indexOf(l) + 1 || ORDN.indexOf(l) + 1;
+  return n ? { name: w.join(" "), n } : null;
+}
 function textOk(Q, input) {
   const raw = String(input == null ? "" : input).trim().toLowerCase(); if (raw && Q.a.some((r) => raw === String(r).toLowerCase())) return true;
   let a = norm(input); if (!a || /^keine antwort$/.test(a)) return false;
   const rs = Q.a.map(norm).filter(Boolean), bare = a.replace(ART, ""), flat = (s) => s.replace(/ /g, "");
   if (!rs.length) return false;
   if (rs.some((r) => { const b = r.replace(ART, ""); return a === r || bare === b || (b.length > 3 && flat(bare) === flat(b)); })) return true;
+  const ri = ruler(input), rr = ri && Q.a.filter((r) => /\s[IVX]+\b/.test(r)).map(ruler).filter(Boolean);
+  if (rr && rr.length) return rr.some((r) => r.n === ri.n && lev(r.name, ri.name) <= (r.name.length > 6 ? 2 : 1));
   // Zahlen als Antwort: 8 = acht
   for (const r of rs) { const rv = /^\d+$/.test(r) ? +r : word(r); if (rv != null) { if (nums(input).includes(rv)) return true; } }
   if (rs.every((r) => /^\d+$/.test(r))) return false;
