@@ -3,23 +3,24 @@
 // Danach prüfen die Spieler die Antworten gemeinsam (Antwort anzweifeln). Punkte: einzigartig 20, gleiche Antwort 10, ungültig/leer 0.
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
-const words = require("./data/slf-words");
-const CATS = ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge", "Getränk", "Kleidung", "Instrument", "Fahrzeug", "Farbe", "Obst oder Gemüse", "Spiel oder Game", "Insel"];
+const LG = require("./sprachen"), LANG = global.QLANG || "de";
+const EN = LANG === "en", words = require(EN ? "./data/en-slf-words" : "./data/slf-words");
+const CATS = EN ? ["City", "Country", "River", "Animal", "Name", "Job", "Plant", "Food", "Object", "Sport", "Brand", "Movie or Show", "Body part", "Mountain", "Drink", "Clothing", "Instrument", "Vehicle", "Colour", "Fruit or Vegetable", "Game", "Island"] : ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge", "Getränk", "Kleidung", "Instrument", "Fahrzeug", "Farbe", "Obst oder Gemüse", "Spiel oder Game", "Insel"];
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
 const rnd = (a, b) => a + Math.random() * (b - a);
-const DEF = ["Stadt", "Land", "Fluss", "Tier", "Name"];
+const DEF = EN ? ["City", "Country", "River", "Animal", "Name"] : ["Stadt", "Land", "Fluss", "Tier", "Name"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWZ".split("");
 const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
 const NOTIME = +process.env.SL_NOTIME || 600000;   // „Ohne Zeit“: Notbremse nach 10 Minuten, falls jemand nicht mehr reagiert
 const DRAW = +process.env.SL_DRAW || 3000;   // so lange dauert die Buchstaben-Auslosung (letzter Teil: Buchstabe steht fest)
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const lobbies = new Map();
+const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 // Vergleichsform: Groß/Klein, Umlaute, Artikel und Satzzeichen spielen keine Rolle.
-const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(der|die|das|ein|eine|the|le|la) /, "");
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(der|die|das|ein|eine|the|a|an|le|la) /, "");
 const firstLetter = (s) => { const n = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "s").replace(/^[^a-z]+/, ""); return n ? n[0].toUpperCase() : ""; };
-const okShape = (s, letter) => { const t = String(s || "").trim(); if (t.length < 2 || !/[a-zA-ZäöüÄÖÜß]{2}/.test(t)) return false; return firstLetter(t) === letter || firstLetter(t.replace(/^(der|die|das|ein|eine) /i, "")) === letter; };
+const okShape = (s, letter) => { const t = String(s || "").trim(); if (t.length < 2 || !/[a-zA-ZäöüÄÖÜß]{2}/.test(t)) return false; return firstLetter(t) === letter || firstLetter(t.replace((EN ? /^(the|a|an) /i : /^(der|die|das|ein|eine) /i), "")) === letter; };
 
 module.exports = (io) => {
   const find = (s) => s.sl;
@@ -139,7 +140,7 @@ module.exports = (io) => {
     }));
     s.on("sl:join", guard((m) => {
       const L = lobbies.get(clean(m.code, 4).toUpperCase());
-      if (!L) return s.emit("sl:err", "Diese Lobby gibt es nicht (mehr).");
+      if (!L) return s.emit("sl:err", LG.noCode(LANG, clean(m.code, 4).toUpperCase(), "Diese Lobby gibt es nicht (mehr)."));
       if (find(s) === L) return sync(L);
       if (L.phase !== "lobby") return s.emit("sl:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
@@ -188,7 +189,7 @@ module.exports = (io) => {
     }));
     s.on("sl:inv", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
-      for (const [, t] of io.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code });
+      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code, lang: LANG });
     }));
     s.on("sl:leave", () => leave(s));
     s.on("disconnect", () => leave(s));

@@ -3,6 +3,7 @@
 // Wer zuerst buzzert, darf antworten (richtig = Punkte, falsch = Minus, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
+const LG = require("./sprachen"), LANG = global.QLANG || "de";
 const mcq = require("./mcq"), brain = require("./brain"), judge = require("./judge");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
@@ -10,7 +11,7 @@ const VALUES = [100, 200, 300, 400, 500];
 const LVLS = [[1], [1], [2], [2, 3], [3]];
 const MS = +process.env.BOARD_MS || 20000, BUZZ = +process.env.BOARD_BUZZ || 8000, BA = +process.env.BOARD_BA || 12000, TX = +process.env.BOARD_TX || 6000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const lobbies = new Map();
+const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
@@ -180,7 +181,7 @@ module.exports = (io) => {
     }));
     s.on("bd:join", guard((m) => {
       const code = clean(m.code, 4).toUpperCase(), L = lobbies.get(code);
-      if (!L) return s.emit("bd:err", "Diese Lobby gibt es nicht (mehr).");
+      if (!L) return s.emit("bd:err", LG.noCode(LANG, code, "Diese Lobby gibt es nicht (mehr)."));
       if (find(s) === L) return sync(L);
       if (L.phase !== "lobby") return s.emit("bd:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();   // ein Bot macht Platz
@@ -221,7 +222,7 @@ module.exports = (io) => {
     s.on("bd:inv", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
       const me = L.ps.find((p) => p.s === s);
-      for (const [, t] of io.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code });
+      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code, lang: LANG });
     }));
     s.on("bd:leave", () => leave(s));
     s.on("disconnect", () => leave(s));

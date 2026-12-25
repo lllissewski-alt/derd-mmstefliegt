@@ -3,9 +3,10 @@
 // und (wenn Supabase eingerichtet ist) in der Tabelle "accounts" in der Zeile __reports__ (überlebt Neustarts).
 const fs = require("fs"), path = require("path");
 const Qs = require("./questions");
-const FILE = process.env.REPORTS_FILE || path.join(__dirname, "reports.json");
+const SUF = global.QLANG && global.QLANG !== "de" ? global.QLANG + "__" : "";   // andere Sprache = eigene Ablage
+const FILE = (process.env.REPORTS_FILE || path.join(__dirname, "reports.json")) + SUF;
 const BAN = +process.env.REPORT_BAN || 3;
-const ROW = "__reports__";
+const ROW = "__reports__" + SUF;
 const WHY = { falsch: "Antwort ist falsch", unklar: "Frage ist unklar", doof: "Frage ist blöd" };
 let db = { r: {} }; try { const j = JSON.parse(fs.readFileSync(FILE, "utf8")); if (j && j.r) db = j; } catch (e) { /* neu */ }
 const cleanUrl = (u) => { u = String(u || "").trim().replace(/^["']|["']$/g, "").replace(/\/rest\/v1.*$/, "").replace(/\/+$/, ""); if (u && !/^https?:\/\//.test(u)) u = "https://" + u; return u; };

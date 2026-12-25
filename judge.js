@@ -7,8 +7,25 @@ function lev(a, b) { const m = [...Array(b.length + 1).keys()]; for (let i = 1; 
 // ---------- Zahlen ----------
 const EIN = { null: 0, ein: 1, eins: 1, eine: 1, einen: 1, zwei: 2, zwo: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12, dreizehn: 13, vierzehn: 14, fuenfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19 };
 const ZEH = { zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
+const EN = global.QLANG === "en";
+const E1 = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), E10 = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const small = (w) => { const i = E1.indexOf(w); if (i >= 0) return i; const j = E10.indexOf(w); return j >= 0 ? 20 + j * 10 : null; };
+// "two hundred and twenty-five" -> 225: liest Zahlwörter ab Stelle i, gibt [Wert, nächste Stelle] oder null
+function wordsEn(ws, i) {
+  let total = 0, cur = 0, n = i, any = false;
+  for (; n < ws.length; n++) {
+    const w = ws[n], v = small(w);
+    if (v != null) { cur += v; any = true; }
+    else if (w === "hundred") { cur = (cur || 1) * 100; any = true; }
+    else if (w === "thousand") { total += (cur || 1) * 1000; cur = 0; any = true; }
+    else if (w === "million" || w === "billion") { total += (cur || 1) * (w === "million" ? 1e6 : 1e9); cur = 0; any = true; }
+    else if (w === "and" && any && n + 1 < ws.length && small(ws[n + 1]) != null) continue;
+    else break;
+  }
+  return any ? [total + cur, n] : null;
+}
 function word(w) {   // "zweihundertfuenfundzwanzig" -> 225, sonst null
-  if (!w) return null; if (w in EIN) return EIN[w]; if (w in ZEH) return ZEH[w];
+  if (!w) return null; if (EN) { const r = wordsEn(w.split(" "), 0); return r && r[1] === w.split(" ").length ? r[0] : null; } if (w in EIN) return EIN[w]; if (w in ZEH) return ZEH[w];
   let i = w.indexOf("tausend");
   if (i >= 0) { const a = i ? word(w.slice(0, i)) : 1, r = w.slice(i + 7).replace(/^und/, ""), b = r ? word(r) : 0; return a == null || b == null ? null : a * 1000 + b; }
   i = w.indexOf("hundert");
@@ -17,7 +34,7 @@ function word(w) {   // "zweihundertfuenfundzwanzig" -> 225, sonst null
   if (m && m[1] in EIN && EIN[m[1]] > 0 && EIN[m[1]] < 10 && m[2] in ZEH) return ZEH[m[2]] + EIN[m[1]];
   return null;
 }
-const MUL = [[/^\s*(mrd|milliarden?)\b/, 1e9], [/^\s*(mio|millionen|million)\b/, 1e6], [/^\s*(tsd|tausend|k)\b/, 1e3]];
+const MUL = EN ? [[/^\s*(bn|billions?)\b/, 1e9], [/^\s*(mio|m|mn|millions?)\b/, 1e6], [/^\s*(thousand|k)\b/, 1e3]] : [[/^\s*(mrd|milliarden?)\b/, 1e9], [/^\s*(mio|millionen|million)\b/, 1e6], [/^\s*(tsd|tausend|k)\b/, 1e3]];
 // Alle sinnvollen Lesarten einer Zahl ("1.500" ist 1500, könnte aber auch 1,5 heißen).
 function nums(s) {
   const t = String(s == null ? "" : s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[−–]/g, "-").replace(/\bminus\s+/g, "-");
@@ -33,6 +50,7 @@ function nums(s) {
     } else vals.push(parseFloat(r.replace(",", ".")));
   } else {
     const ws = norm(t).split(" ");
+    if (EN) for (let i = 0; i < ws.length; i++) { const v = wordsEn(ws, i); if (v) return [v[0]]; }
     for (let i = 0; i < ws.length && !vals.length; i++) { const v = word(ws[i]); if (v != null) { vals.push(v); rest = " " + ws.slice(i + 1).join(" "); } }
     if (!vals.length) { const i = ws.findIndex((w) => /^(million|milliarde)$/.test(w)); if (i >= 0) vals.push(ws[i] === "million" ? 1e6 : 1e9); }
   }
@@ -55,9 +73,9 @@ function truth(s) {   // true, false oder null (unklar / beides)
 }
 
 // ---------- Text ----------
-const FILL = new Set("der die das den dem des ein eine einen einem einer eines ich glaube denke meine tippe sage nehme es ist sind war waren wohl bestimmt sicher vielleicht vllt in im von vom aus auf bei am an zu zum zur mal auch ja also hm hmm aeh oehm und mit heisst heissen nach fuer wuerde sagen mein tipp antwort lautet natuerlich genau mr mrs herr frau the".split(" "));
-const ART = /^(der|die|das|den|dem|ein|eine|einen|the|la|le|el|il) /;
-const WHO = /^(Wer|Von wem|Wessen|Wie heißt der (Autor|Sänger|Erfinder|Maler|Komponist)|Welche[rn]? [\wäöüß-]*(maler|komponist|autor|sänger|physiker|schauspieler|regisseur|schriftsteller|philosoph|fußballer|dichter|rapper|erfinder|forscher|wissenschaftler|politiker|kanzler|präsident|spieler|fahrer)(in)?)\b/i;
+const FILL = new Set(((EN ? "i think guess say its it is it’s was are were maybe probably perhaps a an the of in on at by from to with my answer must be be um uh hmm er take go called mr mrs sir " : "") + "der die das den dem des ein eine einen einem einer eines ich glaube denke meine tippe sage nehme es ist sind war waren wohl bestimmt sicher vielleicht vllt in im von vom aus auf bei am an zu zum zur mal auch ja also hm hmm aeh oehm und mit heisst heissen nach fuer wuerde sagen mein tipp antwort lautet natuerlich genau mr mrs herr frau the").split(" "));
+const ART = EN ? /^(the|a|an|la|le|el) /  : /^(der|die|das|den|dem|ein|eine|einen|the|la|le|el|il) /;
+const WHO = EN ? /^(Who|Whose|By whom|Which (\w+ )?(singer|actor|actress|player|president|boxer|driver|painter|composer|sprinter|physicist|director|footballer|rapper|scientist|author|inventor|explorer|comedian|philosopher|golfer|swimmer|billionaire|streamer|youtuber)|What is the (real )?name of the (singer|actor|author))\b/i : /^(Wer|Von wem|Wessen|Wie heißt der (Autor|Sänger|Erfinder|Maler|Komponist)|Welche[rn]? [\wäöüß-]*(maler|komponist|autor|sänger|physiker|schauspieler|regisseur|schriftsteller|philosoph|fußballer|dichter|rapper|erfinder|forscher|wissenschaftler|politiker|kanzler|präsident|spieler|fahrer)(in)?)\b/i;
 let CATA = null;   // Kategorie -> alle bekannten Antworten: "Irak" ist kein Tippfehler von "Iran"
 const known = (cat) => {
   if (!CATA) { CATA = {}; for (const x of Qs.BASE) if (x.type === "text") { const S = CATA[x.cat] = CATA[x.cat] || new Set(); for (const s of [...x.a.slice(0, x.n0 || 99), ...(x.d || [])]) S.add(norm(s).replace(ART, "")); } }
@@ -65,9 +83,9 @@ const known = (cat) => {
 };
 const rivalsOf = (Q) => { const own = new Set(Q.a.map(norm)); return [...(Q.d || []), ...Qs.groupOf(Q.g), ...Qs.groupOf(Q.g2)].map(norm).filter((x) => x.length > 2 && !own.has(x)); };
 // Herrscher mit Nummer: „Ludwig XIV.“ = „Ludwig 14“ = „König Ludwig der Vierzehnte“, aber nicht „Ludwig 15“
-const ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii".split(" "), ORDN = "erste zweite dritte vierte fuenfte sechste siebte achte neunte zehnte elfte zwoelfte dreizehnte vierzehnte fuenfzehnte sechzehnte siebzehnte achtzehnte".split(" ");
+const ROM = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii".split(" "), ORDN = (EN ? "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth" : "erste zweite dritte vierte fuenfte sechste siebte achte neunte zehnte elfte zwoelfte dreizehnte vierzehnte fuenfzehnte sechzehnte siebzehnte achtzehnte").split(" ");
 function ruler(s) {
-  const w = norm(s).split(" ").filter((x) => !/^(konig|konigin|koenig|koenigin|kaiser|kaiserin|zar|zarin|queen|king|papst|der|die|the|von|bayern|frankreich|england|preussen|russland)$/.test(x));
+  const w = norm(s).split(" ").filter((x) => !/^(konig|konigin|koenig|koenigin|kaiser|kaiserin|zar|zarin|queen|king|papst|der|die|the|von|of|emperor|pope|tsar|prince|france|bayern|frankreich|england|preussen|russland)$/.test(x));
   if (w.length < 2 || w.length > 3) return null;
   const l = w.pop(), n = /^\d+$/.test(l) ? +l : ROM.indexOf(l) + 1 || ORDN.indexOf(l) + 1;
   return n ? { name: w.join(" "), n } : null;
@@ -83,10 +101,10 @@ function textOk(Q, input) {
   // Zahlen als Antwort: 8 = acht
   for (const r of rs) { const rv = /^\d+$/.test(r) ? +r : word(r); if (rv != null) { if (nums(input).includes(rv)) return true; } }
   if (rs.every((r) => /^\d+$/.test(r))) return false;
-  if (/\b(nicht|kein|keine|keiner)\b/.test(a) && !rs.some((r) => /\b(nicht|kein|keine)\b/.test(r))) return false;
+  if ((EN ? /\b(not|isnt|never)\b/ : /\b(nicht|kein|keine|keiner)\b/).test(a) && !rs.some((r) => /\b(nicht|kein|keine)\b/.test(r))) return false;
   // Aufzählungen ("Adam und Eva", "Rot, Grün und Blau"): Reihenfolge und "und" sind egal
   const bag = (t) => t.split(" ").filter((w) => w && w !== "und" && w !== "and").sort().join(" ");
-  for (let i = 0; i < Q.a.length; i++) if (/ und |,/.test(Q.a[i]) && !/von oben nach unten/.test(Q.q)) { const b = bag(norm(Q.a[i])); if (b.includes(" ") && bag(a) === b) return true; }
+  for (let i = 0; i < Q.a.length; i++) if (/ und | and |,/.test(Q.a[i]) && !/von oben nach unten/.test(Q.q)) { const b = bag(norm(Q.a[i])); if (b.includes(" ") && bag(a) === b) return true; }
   const riv = rivalsOf(Q);
   if (riv.includes(a) || riv.some((x) => x.replace(ART, "") === bare)) return false;   // genau eine der bekannten falschen Antworten
   const core = bare.split(" ").filter((w) => !FILL.has(w)).join(" ") || bare, others = known(Q.cat);

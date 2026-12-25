@@ -1,5 +1,6 @@
 // Duell: Zwei Spieler beantworten gleichzeitig dieselben Fragen. Richtig = 100 Punkte, dazu bis 50 für Tempo.
 // Schnellsuche (zufälliger Gegner), Raumcode für Freunde, Computer-Gegner und Revanche.
+const LG = require("./sprachen"), LANG = global.QLANG || "de";
 const mcq = require("./mcq");
 const rank = require("./rank");
 const brain = require("./brain");
@@ -9,7 +10,7 @@ const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim()
 const queue = [];            // wartende Spieler (Schnellsuche)
 const rqueue = [];           // wartende Spieler (Ranked), mit Wartezeit
 const recent = new Map();    // Spielerpaar -> Zeiten der letzten Ranked-Spiele (gegen Wertungs-Tausch)
-const codes = new Map();     // Raumcode -> wartender Spieler
+const codes = new Map(); LG.regCodes(LANG, (c) => codes.has(c));     // Raumcode -> wartender Spieler
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (codes.has(c)); return c; };
 const BOTMS = +process.env.DUEL_BOT_MS || 8000;
@@ -133,7 +134,7 @@ module.exports = (io) => {
     s.on("du:create", (d) => { if (!who(d)) return; leave(); const c = newCode(); codes.set(c, pl(s)); s.emit("du:wait", { code: c }); });
     s.on("du:join", (d) => {
       if (!who(d)) return; const c = clean(d && d.code, 4).toUpperCase(), o = codes.get(c);
-      if (!o || !o.s.connected || o.s === s) return s.emit("du:err", "Diesen Raumcode gibt es nicht (mehr).");
+      if (!o || !o.s.connected || o.s === s) return s.emit("du:err", LG.noCode(LANG, c, "Diesen Raumcode gibt es nicht (mehr)."));
       leave(); codes.delete(c); startMatch(o, pl(s));
     });
     s.on("du:bot", (d) => {

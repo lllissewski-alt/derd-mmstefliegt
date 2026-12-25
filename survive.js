@@ -2,9 +2,10 @@
 const path = require("path");
 const mcq = require("./mcq");
 const store = require("./store"), brain = require("./brain");
-const FILE = process.env.SURVIVE_FILE || path.join(__dirname, "survive.json");
+const SUF = global.QLANG && global.QLANG !== "de" ? global.QLANG + "__" : "";   // andere Sprache = eigene Ablage
+const FILE = (process.env.SURVIVE_FILE || path.join(__dirname, "survive.json")) + SUF;
 const MS = 15000, MS_HARD = 10000, REVEAL = +process.env.SURVIVE_REVEAL || 1600, HEARTS = 3;
-const db = store("__survive__", FILE, () => ({ top: [] }));
+const db = store("__survive__" + SUF, FILE, () => ({ top: [] }));
 require("./hooks").on("forget", async (fid) => { await db.ready; db.data.top = db.data.top.filter((x) => x.fid !== fid); db.save(); });
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const lvlsFor = (n, d) => d === "schwer" ? (n < 3 ? [2] : n < 8 ? [2, 3] : [3]) : d === "mittel" ? (n < 3 ? [1, 2] : n < 8 ? [2] : n < 14 ? [2, 3] : [3]) : (n < 5 ? [1] : n < 10 ? [1, 2] : n < 16 ? [2] : n < 22 ? [2, 3] : [3]);

@@ -2,8 +2,9 @@
 // 1. Lernt aus echten Antworten, wie schwer eine Frage wirklich ist (und rückt ihre Stufe um höchstens eins).
 // 2. Merkt sich je Spieler, welche Fragen er schon hatte (gemeinsam für alle Modi; die Liste liegt beim Spieler im Browser).
 const path = require("path");
+const SUF = global.QLANG && global.QLANG !== "de" ? global.QLANG + "__" : "";   // andere Sprache = eigene Ablage
 const Q = require("./questions");
-const st = require("./store")("__qstats__", process.env.QSTATS_FILE || path.join(__dirname, "qstats.json"), () => ({ v: 1, s: {} }));
+const st = require("./store")("__qstats__" + SUF, (process.env.QSTATS_FILE || path.join(__dirname, "qstats.json")) + SUF, () => ({ v: 1, s: {} }));
 const MINLVL = 15, MINSHOW = 5, MAXSEEN = 1500;
 const byH = new Map(); for (const x of Q.BASE) { x.lvl0 = x.lvl; byH.set(x.h, x); }
 const S = () => (st.data && st.data.s) || (st.data = { v: 1, s: {} }).s;

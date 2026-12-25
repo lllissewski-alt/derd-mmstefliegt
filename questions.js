@@ -13,6 +13,7 @@ const { giveaway } = require("./giveaway");
 const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const shuf = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const EN = global.QLANG === "en";   // englischer Fragenpool: data/en-01-….js bis en-07-….js
 const BANNED = new Set();   // Fragen, die oft gemeldet wurden (siehe reports.js)
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
@@ -34,7 +35,7 @@ const api = {
   estLines(cat, txt) {
     return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => {
       const [q, a, t] = l.split("|");
-      return { cat, q: "Schätze: " + q.trim(), a: [a.trim()], type: "est", tol: +t, lvl: +t <= 0.05 ? 3 : +t >= 0.2 ? 1 : 2 };
+      return { cat, q: (EN ? "Estimate: " : "Schätze: ") + q.trim(), a: [a.trim()], type: "est", tol: +t, lvl: +t <= 0.05 ? 3 : +t >= 0.2 ? 1 : 2 };
     });
   },
   wfLines(cat, txt) {
@@ -43,10 +44,15 @@ const api = {
       return { cat, q: "Wahr oder falsch: " + s.trim(), a: v.trim() === "w" ? ["Wahr", "Richtig", "Stimmt", "Ja"] : ["Falsch", "Nein", "Stimmt nicht", "Unwahr"], type: "text", lvl: 1 };
     });
   },
+  // Englischer Pool: "Thema|Frage|Richtig;auch richtig|Falsch|Falsch|Falsch|Stufe"
+  en(txt, extra = {}) {
+    const K = { G: "Geografie", W: "Wissenschaft", H: "Geschichte", F: "Film & Musik", S: "Sport", L: "Sprache & Logik", N: "Natur & Tiere", E: "Essen & Trinken", T: "Technik & Games", C: "Comics & Märchen", P: "Promis & Streamer" };
+    return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => { const p = l.split("|"); if (p.length !== 7 || !K[p[0]] || !/^[123]$/.test(p[6])) { console.error("Englische Frage fehlerhaft:", l); return null; } return { cat: K[p[0]], q: p[1], a: p[2].split(";"), d: p.slice(3, 6), type: "text", lvl: +p[6], fixed: true, show: true, ...extra }; }).filter(Boolean);
+  },
   // Einzelne Frage: T(Kategorie, Frage, Antwort(en), {lvl, g, f, d, img})
   T(cat, q, a, o = {}) { return { cat, q, a: [].concat(a), type: "text", lvl: 2, ...o }; },
   // Schätzfrage mit Zahl
-  E(cat, q, v, tol = 0.15, lvl) { return { cat, q: "Schätze: " + q, a: [String(v)], type: "est", tol, lvl: lvl || (tol <= 0.05 ? 3 : tol >= 0.2 ? 1 : 2) }; },
+  E(cat, q, v, tol = 0.15, lvl) { return { cat, q: (EN ? "Estimate: " : "Schätze: ") + q, a: [String(v)], type: "est", tol, lvl: lvl || (tol <= 0.05 ? 3 : tol >= 0.2 ? 1 : 2) }; },
   // Zusätzliche, in keiner Frage vorkommende falsche Antworten je Gruppe (z. B. bekannte Städte): api.extra("stadt:afrika", [...])
   extra(g, list) { (EXTRA[g] = EXTRA[g] || []).push(...list); },
 };
@@ -55,7 +61,7 @@ const EXTRA = {};
 // ---------- Alle Module laden ----------
 const BASE = [];
 const DIR = path.join(__dirname, "data");
-const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => /^questions-.+\.js$/.test(f)).sort() : [];
+const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => (EN ? /^en-\d.+\.js$/ : /^questions-.+\.js$/).test(f)).sort() : [];
 const seenKey = new Map();
 for (const f of files) {
   let items;
@@ -71,7 +77,7 @@ for (const f of files) {
   }
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
-try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
+if (!EN) try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
 // Fragen, bei denen die Antwort gefühlt schon in der Frage steht, fliegen raus (Prüfung in giveaway.js, dazu Kinderquiz-Fragen und Fehler).
 {
   const KID = new RegExp([
@@ -96,7 +102,7 @@ try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!se
 {
   const w = (t) => " " + String(t).toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim() + " ";
   for (let i = BASE.length - 1; i >= 0; i--) {
-    const x = BASE[i]; if (x.type !== "text" || x.cmp || /^Wahr oder|:| oder |^Wie heißt die Hauptstadt/.test(x.q)) continue;
+    const x = BASE[i]; if (x.type !== "text" || x.cmp || /^Wahr oder|:| oder |^Wie heißt die Hauptstadt|^What is the capital of/.test(x.q)) continue;
     const a = w(x.a[0]).trim(); if (a.length > 3 && w(x.q).includes(" " + a + " ")) BASE.splice(i, 1);
   }
 }
@@ -118,7 +124,7 @@ try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!se
   const GOOD = new Set("natur tier-wissen tiergeschlecht jungtier tiergruppe tierlaut tier-rekord tier-begriff wissen-allgemein wissen-all wissen-koerper film-figuren maerchen cartoon-sonst simpsons game-wissen pokemon tech-wissen redewendung-rev sprichwort griech-gott fabelwesen kuerzel roemisch logik-zahl raetsel geo-fakten landeshauptstadt sport-zahl sportart zutat getraenk begriff mythen-wofuer spitzname plural stadt-fluss wahrzeichen politiker alterego-rev sprache-sonst einheit suesses rolle-wer".split(" "));
   for (const x of BASE) if (!x.show && !x.cmp && !x.img && (x.type === "text" || x.type === "num") && x.q.length <= 105 && (x.f || x.g ? GOOD.has(x.f || x.g) : true) && (x.a[0].split(" ").length <= 4 || / und |,/.test(x.a[0]))) x.open = true;   // lange Erklär-Antworten kann man schlecht tippen
 }
-let HANDD = {}; try { HANDD = require("./data/distractors.js"); } catch (e) {}
+let HANDD = {}; if (!EN) try { HANDD = require("./data/distractors.js"); } catch (e) {}
 // Schlecht zu tippen (lange englische Fachbegriffe, ganze Sätze): nur noch zum Antippen
 for (const x of BASE) if (x.open && (/^(Wofür steht|Was bedeutet) .*(HTML|JPEG|SIM|HDMI|GIF|DNS|HTTP|LCD|LED|URL|SSD|VPN|RAM|WLAN|PDF|CPU)/.test(x.q) || /^(Welche Hauptzutaten hat Pesto|Wofür ist die Sprache HTML|Was heißt „übermorgen“)/.test(x.q))) x.open = false;
 
@@ -127,7 +133,7 @@ const MID_CAP = new Set("Amsterdam Kopenhagen Dublin Bukarest Sofia Belgrad Zagr
 const EASY_CAP = new Set(["Madrid", "Rom", "Ottawa", "Lissabon", "Bern", "Canberra", "Berlin", "Paris", "London", "Wien", "Moskau", "Tokio", "Peking", "Athen", "Kairo", "Prag", "Budapest", "Stockholm", "Oslo", "Helsinki", "Warschau", "Brüssel", "Amsterdam", "Washington"]);
 for (const x of BASE) {
   x.h = fnv(x.q + (x.img || ""));
-  if (x.type === "text" && (x.a.includes("Krake") !== x.a.includes("Oktopus"))) x.a.push(x.a.includes("Krake") ? "Oktopus" : "Krake");
+  if (!EN && x.type === "text" && (x.a.includes("Krake") !== x.a.includes("Oktopus"))) x.a.push(x.a.includes("Krake") ? "Oktopus" : "Krake");
   if (x.img) x.img = x.img.replace(/https:\/\/flagcdn\.com\/w320\/([a-z-]+)\.png/, "/qi/flag/$1.png");   // Flaggen kommen vom eigenen Server
   if (HANDD[x.h] && !x.d) x.d = HANDD[x.h];   // handgeschriebene falsche Antworten
   if (x.fixed) continue;
@@ -164,6 +170,11 @@ function buildStaticPool(cat) {
 // ---------- Rechen- und Zahlenreihen (unendlich viele) ----------
 function gen0() {   // Kopfrechnen wie in der Show: kurz und im Kopf lösbar
   const a = rnd(3, 12), b = rnd(3, 9), c = rnd(2, 9), x = rnd(11, 89), y = rnd(11, 89), n = rnd(2, 9), sq = rnd(4, 15);
+  if (EN) {
+    const t = pick([[`What is ${a} times ${b}?`, a * b], [`What is ${a} times ${b} plus ${c}?`, a * b + c], [`What is ${x} plus ${y}?`, x + y], [`What is ${x + y} minus ${y}?`, x], [`What is ${a * b} divided by ${b}?`, a], [`What is ${sq} squared?`, sq * sq],
+      [`What is the square root of ${sq * sq}?`, sq], [`What is 50 percent of ${n * 20}?`, n * 10], [`What is 10 percent of ${n * 50}?`, n * 5], [`How many legs do ${n} spiders have in total?`, n * 8], [`How many minutes are in ${n} hours?`, n * 60], [`How many days are in ${n} weeks?`, n * 7]]);
+    return { cat: "Sprache & Logik", q: t[0], a: [String(t[1])], type: "num", tol: 0, lvl: 1 };
+  }
   const t = pick([
     [`Was ist ${a} mal ${b}?`, a * b], [`Was ist ${a} mal ${b} plus ${c}?`, a * b + c], [`Was ist ${x} plus ${y}?`, x + y],
     [`Was ist ${x + y} minus ${y}?`, x], [`Was ist ${a * b} geteilt durch ${b}?`, a], [`Was ergibt ${sq} hoch 2?`, sq * sq],
@@ -180,14 +191,14 @@ function seq() {
   else if (t === 1) { const a = rnd(1, 4), r = pick([2, 3]); s = [0, 1, 2, 3, 4].map((i) => a * r ** i); next = a * r ** 5; }
   else if (t === 2) { const a = rnd(1, 5); s = [1, 2, 3, 4, 5].map((i) => (i + a) ** 2); next = (6 + a) ** 2; }
   else { let v = rnd(1, 10); const inc = rnd(1, 3); s = []; for (let i = 0; i < 5; i++) { s.push(v); v += inc + i; } next = v; }
-  return { cat: "Sprache & Logik", q: `Wie lautet die nächste Zahl? ${s.join(", ")}, …`, a: [String(next)], type: "num", tol: 0 };
+  return { cat: "Sprache & Logik", q: `${EN ? "What is the next number?" : "Wie lautet die nächste Zahl?"} ${s.join(", ")}, …`, a: [String(next)], type: "num", tol: 0 };
 }
 
 function gen() {
   return Math.random() < 0.2 ? seq() : gen0();
 }
 
-const kindOf = (x) => x.show || x.open ? "show" : x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land)/.test(x.q) ? "img" : "emoji") : "text";
+const kindOf = (x) => x.show || x.open ? "show" : x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land|Which animal|Which country)/.test(x.q) ? "img" : "emoji") : "text";
 const KW = { show: 0.78, text: 0.07, est: 0.03, img: 0.09, emoji: 0.03, wf: 0, cmp: 0 };   // Anteile im Hauptspiel: fast nur offene Fragen, Tabellen-Wissen und Schätzen selten
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
@@ -242,13 +253,13 @@ function pickEst(cat, seen, avoid) {
 // Reihenfolge: feste Liste (d) -> Gruppe (g) -> ähnlicher Fragenanfang (alter Weg).
 const stem = (q, n) => q.split(" ").slice(0, n).join(" ");
 const grp = (x) => /Sachsen|Rheinland|Niedersachsen|Thüringen|Mecklenburg|Saarland|Bundesland|Bayern/.test(x.q);
-const TWINS = [["Indonesien", "Monaco", "Polen"], ["Rumänien", "Tschad", "Moldau", "Andorra"], ["Niederlande", "Luxemburg"], ["Irland", "Elfenbeinküste"], ["Australien", "Neuseeland"], ["Slowenien", "Slowakei", "Russland"]];
-const SAME = [["Krake", "Oktopus"], ["Korea", "Südkorea"], ["Deutschland", "Westdeutschland"], ["Jurassic Park", "Jurassic World"], ["USA", "Vereinigte Staaten"], ["Großbritannien", "Vereinigtes Königreich"]];   // dasselbe unter zwei Namen: nie beides zur Auswahl
+const TWINS = EN ? [["Indonesia", "Monaco", "Poland"], ["Romania", "Chad", "Moldova", "Andorra"], ["Netherlands", "Luxembourg"], ["Ireland", "Ivory Coast"], ["Australia", "New Zealand"], ["Slovenia", "Slovakia", "Russia"]] : [["Indonesien", "Monaco", "Polen"], ["Rumänien", "Tschad", "Moldau", "Andorra"], ["Niederlande", "Luxemburg"], ["Irland", "Elfenbeinküste"], ["Australien", "Neuseeland"], ["Slowenien", "Slowakei", "Russland"]];
+const SAME = EN ? [["UK", "United Kingdom"], ["USA", "United States"], ["Soccer", "Football"], ["Netherlands", "Holland"]] : [["Krake", "Oktopus"], ["Korea", "Südkorea"], ["Deutschland", "Westdeutschland"], ["Jurassic Park", "Jurassic World"], ["USA", "Vereinigte Staaten"], ["Großbritannien", "Vereinigtes Königreich"]];   // dasselbe unter zwei Namen: nie beides zur Auswahl
 function distractors(Q, n) {
   const a0 = lc(Q.a[0]), used = new Set(Q.a.map(lc)), out = [];
-  const bag = (t) => (/ und /.test(t) && !/von oben nach unten/.test(Q.q) ? lc(t).split(/,| und /).map((w) => w.trim()).sort().join("+") : null);   // „Englisch und Französisch“ = „Französisch und Englisch“
+  const bag = (t) => (/ und | and /.test(t) && !/von oben nach unten/.test(Q.q) ? lc(t).split(/,| und | and /).map((w) => w.trim()).sort().join("+") : null);   // „Englisch und Französisch“ = „Französisch und Englisch“
   const bags = new Set(Q.a.map(bag).filter(Boolean));
-  if (/Flagge/.test(Q.q)) for (const p of TWINS) if (p.includes(Q.a[0])) for (const t of p) used.add(lc(t));   // fast gleiche Flaggen nie gemeinsam zur Auswahl
+  if (/Flagge|flag/.test(Q.q)) for (const p of TWINS) if (p.includes(Q.a[0])) for (const t of p) used.add(lc(t));   // fast gleiche Flaggen nie gemeinsam zur Auswahl
   for (const p of SAME) if (Q.a.some((t) => p.includes(t))) for (const t of p) used.add(lc(t));
   const add = (t) => { const b = t && bag(t); if (t && !used.has(lc(t)) && !(b && bags.has(b))) { if (b) bags.add(b); used.add(lc(t)); for (const p of SAME) if (p.includes(t)) for (const z of p) used.add(lc(z)); out.push(t); } return out.length >= n; };
   if (Q.d) for (const t of shuf(Q.d)) if (add(t)) return out;

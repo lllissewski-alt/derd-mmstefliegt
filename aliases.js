@@ -249,12 +249,14 @@ B sagen=B
 am besten=am Besten;besser
 fällt selbst hinein=fällt selbst rein;selbst hinein;selbst rein;hinein;fällt hinein
 `;
-const MAP = new Map(LIST.trim().split("\n").map((l) => { const i = l.indexOf("="); return [l.slice(0, i), l.slice(i + 1).split(";")]; }));
+const EN = global.QLANG === "en";
+const MAP = new Map((EN ? require("./data/en-aliases") : LIST).trim().split("\n").map((l) => { const i = l.indexOf("="); return [l.slice(0, i), l.slice(i + 1).split(";")]; }));
 const GODS = { Zeus: "Göttervater;oberster Gott;Blitz;Donner;Blitz und Donner;Himmel;Gott des Himmels;Gott des Donners;höchster Gott;Chef der Götter", Poseidon: "Meer;Meere;Meeresgott;Wasser;Gott der Meere;Gott des Wassers;See;Ozean", Hades: "Unterwelt;Totenreich;Tod;Tote;Gott der Toten;Gott des Todes;Hölle", Athene: "Weisheit;Weisheit und Krieg;Klugheit", Apollon: "Licht;Musik;Sonne;Licht und Musik;Gott der Musik;Gott des Lichts;Sonnengott", Artemis: "Jagd;Jagdgöttin", Ares: "Krieg;Kriegsgott", Aphrodite: "Liebe;Schönheit;Liebesgöttin;Göttin der Schönheit;Liebe und Schönheit", Hermes: "Bote;Bote der Götter;Diebe;Handel", Dionysos: "Wein;Weingott;Rausch;Feiern", Hephaistos: "Schmied;Schmiede;Feuer;Schmiedekunst;Gott des Feuers", Hera: "Ehe;Familie;Frau von Zeus;Zeus Frau;Göttin der Familie", Demeter: "Ernte;Landwirtschaft;Fruchtbarkeit;Ackerbau", Odin: "Göttervater;oberster Gott;höchster Gott;Allvater", Loki: "Streiche;List;Lügen;Trickster;Chaos;Gott der List;Gott der Lügen", Freya: "Liebe;Fruchtbarkeit;Liebe und Fruchtbarkeit;Göttin der Liebe;Schönheit", Jupiter: "Göttervater;oberster Gott;Blitz;Donner;höchster Gott;Himmel", Mars: "Krieg;Kriegsgott;Gott des Krieges", Venus: "Liebe;Liebesgöttin;Göttin der Liebe;Schönheit", Neptun: "Meer;Meere;Meeresgott;Wasser;Gott des Meeres;Gott der Meere", Merkur: "Götterbote;Bote;Bote der Götter;Handel", Minerva: "Weisheit;Göttin der Weisheit", Diana: "Jagd;Jagdgöttin;Göttin der Jagd" };
 const skipped = new Set();
 // Alle Personen aus „Wer ...?“-Fragen: da reicht überall der Nachname (auch bei „Welcher Boxer ...?“)
 function persons(BASE) {
   const S = new Set();
+  if (EN) { for (const x of BASE) if (x.type === "text" && (x.p || /^(Who|By whom|Which (\w+ )?(singer|actor|actress|player|president|boxer|driver|painter|composer|sprinter|physicist|director|footballer|rapper|scientist|author|inventor|explorer|queen|king|comedian|philosopher|golfer|swimmer|billionaire|streamer|youtuber))\b/i.test(x.q))) { const a = x.a[0]; if (/^\p{Lu}[\p{L}’'.-]+( (von|van|da|de|der|\p{Lu}[\p{L}’'.-]*)){1,3}$/u.test(a) && !/^(The|FC|Real|Saint|King|Queen|Prince)\b| [IVX]+$|\d| the Great/.test(a)) S.add(a); } return S; }
   for (const x of BASE) if (x.type === "text" && !x.cmp && /^(Wer|Von wem|Welche[rn]? [\wäöüß-]*(sänger|spieler|spielerin|präsident|kanzler|boxer|fahrer|maler|komponist|läufer|deutsche[rn]?|schauspieler|physiker|regisseur|moderator|basketballer|fußballer|admiral|philosoph)(in)?)\b/i.test(x.q)) {
     const a = x.a[0]; if (/^\p{Lu}[\p{L}’'.-]+( (von|van|da|de|der|\p{Lu}[\p{L}’'.-]*)){1,3}$/u.test(a) && !/^(Der|Die|Das|FC|The|Real|Rote|Brüder)\b| [IVX]+\.?( |$)|\d| (der|die) Große/.test(a)) S.add(a);
   }

@@ -3,16 +3,36 @@ const app=express(),srv=http.createServer(app),io=new Server(srv);
 app.use(express.static(__dirname+"/public"));
 require("./qimg").routes(app);
 require("./accounts")(app);
+const KEY=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
 let Edge=null;try{if(process.env.FREE_TTS!=="0")Edge=require("msedge-tts")}catch(e){}
 let edgeFails=0,edgeBad=0;const ttsOn=()=>!!TTS||(!!Edge&&Date.now()>edgeBad);
+const LG=require("./sprachen"),IOS=LG.ios,FLUSH=[];
+const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map(),pendRem=new Map();   // Freunde und Online-Status: gemeinsam für alle Sprachen
+const socksOf=fid=>[...(online.get(fid)||[])].map(i=>{for(const n of IOS){const t=n.sockets.sockets.get(i);if(t)return t}}).filter(Boolean);
+const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
+const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
+const EV=["de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"],EVEN=["en-GB-RyanNeural","en-GB-SoniaNeural","en-US-GuyNeural","en-US-JennyNeural"];
+function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)||EVEN.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-AT-JonasNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+const {audioStream}=t.toStream(esc(text));const ch=[];audioStream.on("data",d=>ch.push(d));audioStream.on("end",()=>ch.length?res(Buffer.concat(ch)):rej(new Error("leer")));audioStream.on("close",()=>ch.length&&res(Buffer.concat(ch)));audioStream.on("error",rej);setTimeout(()=>rej(new Error("zeit")),12000)}catch(e){rej(e)}})}
+const {speak,speakEn}=require("./aussprache");
+app.get("/say",(q,res)=>res.type("text/plain").send((q.query.l==="en"?speakEn:speak)(String(q.query.t||"").slice(0,300))));   // Sprech-Fassung für Stimmen auf dem Gerät
+app.get("/tts",async(q,res)=>{const t=String(q.query.t||"").slice(0,300);if(!ttsOn()||!t)return res.sendStatus(404);const E=q.query.l==="en",say=E?speakEn:speak;
+const n=(hits.get(q.ip)||0)+1;hits.set(q.ip,n);if(n>150)return res.sendStatus(429);
+const wv=String(q.query.v||""),vv=TTS?(E?"en":""):E?(EVEN.includes(wv)?wv:EVEN[0]):EV.includes(wv)?wv:"",ck=vv+"|"+t;try{let b=cache.get(ck);if(!b){
+if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TTS},body:JSON.stringify({model:process.env.TTS_MODEL||"gpt-4o-mini-tts",voice:process.env.TTS_VOICE||"ash",input:say(t,false),instructions:E?"Speak English like a charming, lively quiz show host.":"Sprich Deutsch wie ein charmanter, lebendiger Quizshow-Moderator.",response_format:"mp3"})});if(!r.ok)return res.sendStatus(502);b=Buffer.from(await r.arrayBuffer())}
+else{try{try{b=await edgeSpeak(say(t),vv)}catch(e){b=await edgeSpeak(say(t),vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
+cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
+res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
+app.get("/health",(q,res)=>res.send("ok"));
+/* Das ganze Spiel, einmal pro Sprache gestartet (siehe ganz unten) */
+function game(io,LANG){const en=LANG==="en",main=LANG==="de";IOS.push(io);
 const {ansKeys,BASE,buildStaticPool,gen:genQ,pickQuestion,pickEst,distractors,famKey}=require("./questions");
 const DIFFTXT={leicht:"leicht und allgemein bekannt",mittel:"mittel bis etwas schwer, nichts, was jeder sofort weiß",schwer:"schwer, für Quiz-Profis, aber fair und eindeutig"};
-const KEY=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
 const COL=["#7c3aed","#db2777","#f59e0b","#16a34a","#0ea5e9","#ef4444","#14b8a6","#64748b"],JT=["pass","hint","time"];
 const clean=(x,n)=>String(x==null?"":x).replace(/[<>&"'`\u0000-\u001f]/g,"").slice(0,n),cid=x=>/^[a-z0-9_]{1,16}$/.test(String(x))?String(x):"",cleanPid=x=>/^[A-Za-z0-9_-]{8,40}$/.test(String(x))?String(x):"";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.random()*a.length|0],shuf=a=>[...a].sort(()=>Math.random()-.5),rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
-const DUMB=["Pizza","Der Mond","Bayern München","42","Hund","Schnitzel","Napoleon","Ich sag mal Berlin","Mario","WLAN","Kartoffel","Dinosaurier"];
-const NAMES=["Lena","Max","Tobi","Jule","Finn","Mia","Ole","Emma","Ben"],AV=["🐸","🐼","🦁","🐙","🦄","🐵","🐧","🤖","👽","🧙","🥷","🦖","🐱","🐶","🐷"];
+const DUMB=en?["Pizza","The Moon","Manchester United","42","A dog","Fish and chips","Napoleon","I’ll just say London","Mario","WiFi","Potato","A dinosaur"]:["Pizza","Der Mond","Bayern München","42","Hund","Schnitzel","Napoleon","Ich sag mal Berlin","Mario","WLAN","Kartoffel","Dinosaurier"];
+const NAMES=en?["Emma","Jack","Olivia","Harry","Mia","Leo","Sophie","Ben","Chloe"]:["Lena","Max","Tobi","Jule","Finn","Mia","Ole","Emma","Ben"],AV=["🐸","🐼","🦁","🐙","🦄","🐵","🐧","🤖","👽","🧙","🥷","🦖","🐱","🐶","🐷"];
 const AVT=require("./public/avatar.js"),avIn=x=>AVT.isFig(x)?x:clean(x,4);
 const gen=()=>genQ();
 const JD=require("./judge"),brain=require("./brain");
@@ -48,11 +68,11 @@ const humansOf=r=>r.ps.filter(p=>!p.bot&&p.pid);
 const seenByCount=(r,k)=>humansOf(r).reduce((n,p)=>{const e=playerSeen.get(p.pid);return n+(e&&e.set.has(k)?1:0)},0);
 function markSeen(r,Q){const k=hk(Q);r.seen.add(Q.q+(Q.img||""));for(const a of ansKeys(Q))r.seen.add(a);if(Q.h)r.game.add(Q.h);for(const p of humansOf(r)){psAdd(p.pid,k);if(Q.h){const so=io.sockets.sockets.get(p.id);if(so){brain.mark(so,Q.h);so.emit("sq",Q.h)}}}globalSeen.add(k);if(globalSeen.size>GS_MAX)globalSeen.delete(globalSeen.values().next().value)}
 const pickFairQuestion=(r,cands)=>pickFair(cands,c=>seenByCount(r,hk(c.Q)));
-const fs=require("fs"),path=require("path"),SEEN_FILE=process.env.SEEN_FILE||path.join(__dirname,"seen.json");
+const fs=require("fs"),path=require("path"),SEEN_FILE=(process.env.SEEN_FILE||path.join(__dirname,"seen.json"))+(main?"":"."+LANG);
 try{const j=JSON.parse(fs.readFileSync(SEEN_FILE,"utf8"));for(const [pid,list] of Object.entries(j.players||{})){if(!cleanPid(pid)||!Array.isArray(list))continue;const e=psGet(pid);for(const k of list.slice(-PS_MAX))if(typeof k==="string"&&k.length<12&&!e.set.has(k)){e.set.add(k);e.list.push(k)}}for(const k of (j.global||[]).slice(-GS_MAX))if(typeof k==="string"&&k.length<12)globalSeen.add(k);psDirty=false}catch(e){}
 function flushSeen(){if(!psDirty)return;psDirty=false;try{const players={};for(const [pid,e] of playerSeen)players[pid]=e.list;const tmp=SEEN_FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify({players,global:[...globalSeen]}));fs.renameSync(tmp,SEEN_FILE)}catch(e){psDirty=true}}
 setInterval(flushSeen,30000).unref();
-for(const sg of["SIGTERM","SIGINT"])process.once(sg,()=>{flushSeen();process.exit(0)});
+FLUSH.push(flushSeen);
 async function refill(r){if(KEY)try{const t=await claude(`Erstelle 20 abwechslungsreiche deutsche Quizfragen (Thema: ${r.set.topic||(r.set.cat==="Mix"?"gemischtes Wissen":r.set.cat)}, ${DIFFTXT[r.set.diff||"mittel"]}), 14 normale Fragen mit kurzer eindeutiger Antwort und 6 Schätzfragen (t="est", a = eine Zahl, tol = erlaubte Abweichung 0.1 bis 0.25). Gib zu jeder Frage einen kleinen Tipp "h", der die Antwort nicht verrät. Bereits gestellt, nicht wiederholen: ${[...r.seen].filter(x=>!x.startsWith("A|")).slice(-40).join(" | ")}. Nur JSON: [{"q":"...","a":["Antwort","Alternative"],"t":"text","tol":0,"h":"..."}]`,4000);
 const raw=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1)).map(x=>({q:x.t==="est"&&!/^Schätze/.test(x.q)?"Schätze: "+x.q:x.q,a:x.a.map(String),type:x.t==="est"?"est":"text",tol:x.tol||.15,hint:x.h}));
 const fresh=raw.filter(Q=>!r.seen.has(Q.q+(Q.img||""))),fresh2=fresh.filter(Q=>!globalSeen.has(hk(Q))),uniq=[],ks=new Set();
@@ -76,8 +96,8 @@ if(ok){const a=pick(Q.a);return Math.random()<.25?typo(a):a}
 const x=Math.random(),dd=Q.img?[]:distractors(Q,4);
 if(x<.62&&dd.length)return pick(dd);
 if(x<.74){const same=BASE.filter(y=>y.cat===Q.cat&&y.type==="text"&&!y.img&&y.a[0]!==Q.a[0]&&(Q.a[0].split(" ").length===1)===(y.a[0].split(" ").length===1));if(same.length)return pick(same).a[0]}
-if(x<.9)return pick(["Keine Ahnung","Hmm, weiß nicht","Ich tippe mal drauf, bin aber unsicher","Puh, schwierig"]);return pick(DUMB)}
-const rooms=new Map();
+if(x<.9)return pick(en?["No idea","Hmm, not sure","Just a wild guess","Oof, that’s hard"]:["Keine Ahnung","Hmm, weiß nicht","Ich tippe mal drauf, bin aber unsicher","Puh, schwierig"]);return pick(DUMB)}
+const rooms=new Map();LG.regCodes(LANG,c=>rooms.has(c));
 function mk(pub){let c;do c=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");while(rooms.has(c));const r={code:c,pub,ps:[],on:false,dead:false,pool:[],seen:new Set(),pend:null,cur:null,timer:null,set:{hearts:3,t:15,per:2,fin:5,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:!pub},last:null,board:{},avoid:null,game:new Set(),ban:new Map(),reports:{},rnd:0,fin:false};rooms.set(c,r);return r}
 const emit=(r,e,d)=>io.to(r.code).emit(e,d),host=r=>r.ps.find(p=>!p.bot);
 const sync=r=>emit(r,"room",{code:r.code,pub:r.pub,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,nms:p.nms,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot,rd:!!p.rd}))});
@@ -142,28 +162,11 @@ emit(r,"fverdict",{right:Q.a[0],...brain.extra(Q.h,true),res:f.map((p,i)=>({name
 const w=sc[0]>sc[1]?f[0]:f[1];r.ps.filter(p=>!p.bot).forEach(p=>{const k=p.pid||p.id;const b=r.board[k]||(r.board[k]={name:p.name,wins:0,fin:0,games:0});b.name=p.name;b.games++;if(f.includes(p))b.fin++;if(p===w)b.wins++;io.to(p.id).emit("played",[...r.game])});
 emit(r,"end",{id:w.id,name:w.name,av:w.av,sc});await hear(w.name+" gewinnt!",4000);await nap(3000);
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}
-const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
-const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
-const EV=["de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
-function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-AT-JonasNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-const {audioStream}=t.toStream(esc(text));const ch=[];audioStream.on("data",d=>ch.push(d));audioStream.on("end",()=>ch.length?res(Buffer.concat(ch)):rej(new Error("leer")));audioStream.on("close",()=>ch.length&&res(Buffer.concat(ch)));audioStream.on("error",rej);setTimeout(()=>rej(new Error("zeit")),12000)}catch(e){rej(e)}})}
-const {speak}=require("./aussprache");
-app.get("/say",(q,res)=>res.type("text/plain").send(speak(String(q.query.t||"").slice(0,300))));   // Sprech-Fassung für Stimmen auf dem Gerät
-app.get("/tts",async(q,res)=>{const t=String(q.query.t||"").slice(0,300);if(!ttsOn()||!t)return res.sendStatus(404);
-const n=(hits.get(q.ip)||0)+1;hits.set(q.ip,n);if(n>150)return res.sendStatus(429);
-const vv=TTS?"":EV.includes(String(q.query.v||""))?String(q.query.v):"",ck=vv+"|"+t;try{let b=cache.get(ck);if(!b){
-if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TTS},body:JSON.stringify({model:process.env.TTS_MODEL||"gpt-4o-mini-tts",voice:process.env.TTS_VOICE||"ash",input:speak(t,false),instructions:"Sprich Deutsch wie ein charmanter, lebendiger Quizshow-Moderator.",response_format:"mp3"})});if(!r.ok)return res.sendStatus(502);b=Buffer.from(await r.arrayBuffer())}
-else{try{try{b=await edgeSpeak(speak(t),vv)}catch(e){b=await edgeSpeak(speak(t),vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
-cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
-res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
-const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map(),pendRem=new Map();
-const socksOf=fid=>[...(online.get(fid)||[])].map(i=>io.sockets.sockets.get(i)).filter(Boolean);
 const FID=/^[A-Z0-9]{6,10}$/;
-app.get("/health",(q,res)=>res.send("ok"));
 io.on("connection",s=>{
 s.on("pub",d=>{drop(s);join(s,[...rooms.values()].find(x=>x.pub&&!x.on&&x.ps.length<10)||mk(true),d)});
 s.on("create",d=>{drop(s);join(s,mk(false),d)});
-s.on("join",d=>{drop(s);const r=rooms.get(String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""));if(!r)return s.emit("err","Diesen Raum gibt es nicht.");join(s,r,d)});
+s.on("join",d=>{drop(s);const r=rooms.get(String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""));if(!r)return s.emit("err",LG.noCode(LANG,String(d.code||"").toUpperCase(),"Diesen Raum gibt es nicht."));join(s,r,d)});
 s.on("ready",v=>{const r=s.rm;if(!r||r.on)return;const p=r.ps.find(x=>x.id===s.id);if(p){p.rd=!!v;sync(r)}});
 s.on("start",d=>{const r=s.rm;if(r&&!r.pub&&host(r)?.id===s.id&&d){if(r.ps.some(x=>!x.bot&&x.id!==s.id&&!x.rd))return s.emit("err","Es sind noch nicht alle bereit.");begin(r,Math.min(10,Math.max(3,+d.fill||4)),d)}});
 s.on("answer",v=>{v=clean(v,200);submit(s,v==="__pass__"?"__pass":v)});s.on("vote",v=>submit(s,String(v)));
@@ -197,7 +200,7 @@ s.on("fra",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const msg={fid:s.fi
 s.on("frx",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const t=socksOf(d.to);if(t.length)t.forEach(x=>x.emit("unfriend",{fid:s.fid}));else{const q=pendRem.get(d.to)||new Set();if(q.size<50){q.add(s.fid);pendRem.set(d.to,q)}}
 const q2=pendAcc.get(d.to);if(q2)pendAcc.set(d.to,q2.filter(m=>m.fid!==s.fid));const q3=pendAcc.get(s.fid);if(q3)pendAcc.set(s.fid,q3.filter(m=>m.fid!==d.to))});
 s.on("pres",l=>{if(!Array.isArray(l))return;{const fn=l.filter(x=>FID.test(String(x))&&known.has(x)&&s.friends&&s.friends.has(x)).slice(0,300).map(x=>({fid:x,...known.get(x)}));if(fn.length)s.emit("fnames",fn)}s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
-s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code})});
+s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code,lang:LANG})});
 s.on("report",d=>{const r=s.rm;if(!r||!d)return;const p=r.ps.find(x=>x.id===d.id);const me=r.ps.find(x=>x.id===s.id);if(!p||!me||p===me||p.bot)return;
 const why=["name","bild","antwort","sonstiges"].includes(d.reason)?d.reason:"sonstiges";const k=p.pid||p.id,rp=(r.reports[k]=r.reports[k]||{});(rp[why]=rp[why]||new Set()).add(me.pid||me.id);
 console.log("[MELDUNG] Raum "+r.code+" | gemeldet: "+p.name+" | Grund: "+why+" | von: "+me.name+" | letzte Antworten: "+p.log.slice(-3).map(l=>l.a).join(" / "));
@@ -223,5 +226,9 @@ s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
-require("./daily")(io);require("./reports")(io,app);require("./contact")(app);require("./rank").admin(app);require("./duel")(io);require("./survive")(io);require("./board")(io);require("./slf")(io);require("./train")(io);brain.attach(io);
+require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);require("./survive")(io);require("./board")(io);require("./slf")(io);require("./train")(io);brain.attach(io)}
+require("./contact")(app);require("./rank").admin(app);
+// Deutsch läuft wie immer auf "/", die anderen Sprachen auf "/en" usw.
+for(const l of LG.langs)LG.withLang(l,()=>{if(l==="de")return game(io,l);const n=io.of("/"+l);game({on:(e,f)=>n.on(e,f),to:r=>n.to(r),emit:(...a)=>n.emit(...a),sockets:{sockets:n.sockets}},l)});
+for(const sg of["SIGTERM","SIGINT"])process.once(sg,()=>{FLUSH.forEach(f=>f());process.exit(0)});
 srv.listen(process.env.PORT||3000,()=>console.log("läuft auf Port "+(process.env.PORT||3000)));

@@ -2,7 +2,8 @@
 // Die richtigen Antworten bleiben auf dem Server. Die Rangliste liegt in einer Datei (bei Render nach Neustart weg).
 const fs = require("fs"), path = require("path");
 const Q = require("./questions"), brain = require("./brain");
-const FILE = process.env.DAILY_FILE || path.join(__dirname, "daily.json");
+const SUF = global.QLANG && global.QLANG !== "de" ? global.QLANG + "__" : "";   // andere Sprache = eigene Ablage
+const FILE = (process.env.DAILY_FILE || path.join(__dirname, "daily.json")) + SUF;
 const N = 10, MS = 15000, REVEAL = +process.env.DAILY_REVEAL || 2300;
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 let db = {}; try { db = JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { db = {}; }
@@ -13,7 +14,7 @@ const REMOTE = !!(URL_ && KEY);
 const sb = (method, q, body, prefer) => fetch(URL_ + "/rest/v1/" + q, { method, signal: AbortSignal.timeout(9000), headers: { apikey: KEY, ...(KEY.startsWith("eyJ") ? { authorization: "Bearer " + KEY } : {}), "content-type": "application/json", ...(prefer ? { prefer } : {}) }, body: body ? JSON.stringify(body) : undefined });
 // Die Rangliste liegt in einer Zeile der vorhandenen Tabelle "accounts" (Nutzername __daily__, niemand kann sich damit anmelden).
 // So überlebt sie jedes Hochladen neuer Dateien bei GitHub und jeden Render-Neustart, ohne dass du etwas in Supabase einrichten musst.
-const ROW = "__daily__";
+const ROW = "__daily__" + SUF;
 let remoteOk = true;
 const ready = (async () => {
   if (!REMOTE) return;
@@ -42,7 +43,7 @@ function dayData(day) {
   const old = db.day === day ? db : null;
   if (old) return old;
   const r = rng(seedOf("df-daily|" + day));
-  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel/.test(x.q));
+  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel|^Complete the|^Riddle/.test(x.q));
   const cats = shuffle([...new Set(pool.map((x) => x.cat))], r);
   const qs = [];
   for (let i = 0; i < N; i++) {

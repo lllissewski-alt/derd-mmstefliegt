@@ -196,4 +196,12 @@ function speak(text, deutsch = true) {   // deutsch=false: Stimme kann selbst En
   t = t.replace(/\bbzw\./g, "beziehungsweise").replace(/\(ca\.\)/g, "(ungefähr)").replace(/\bca\./g, "circa").replace(/\bu\. ?a\./g, "unter anderem").replace(/\bz\. ?B\./g, "zum Beispiel");
   return (deutsch ? english(t) : t).replace(/\uE002(.)/gu, (_, c) => hold[c.charCodeAt(0) - 0xE100]);
 }
-module.exports = { speak, spell, W, S, D };
+// Englische Stimme: braucht keine Lautschrift. Nur Zahlzeichen, Symbole und Abkürzungen werden buchstabiert, damit nichts verraten wird.
+function speakEn(text) {
+  const sp = (k) => k.replace(/[^A-Za-z]/g, "").toUpperCase().split("").join(". ") + ".";
+  let t = String(text).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/\s+/g, " ").trim();
+  t = t.replace(/((?:number is|numeral) )([IVXLCDM]+)(?=[ ?.,]|$)/g, (m, a, k) => a + sp(k)).replace(/(\bsymbol )([A-Z][a-z]?)(?=[ ?.,]|$)/g, (m, a, k) => a + sp(k));
+  t = t.replace(/(What does (?:the abbreviation )?)([A-Z][A-Za-z.]{1,5})(?= stand for)/g, (m, a, k) => (/^(NASA|NATO|LASER|RAM|SIM|GIF|PIN|FIFA|SCUBA|JPEG)$/.test(k) ? m : a + sp(k)));
+  return t;
+}
+module.exports = { speakEn, speak, spell, W, S, D };

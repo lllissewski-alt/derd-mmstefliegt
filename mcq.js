@@ -3,7 +3,7 @@ const Q = require("./questions");
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let pool = null, CAT = null;
 const short = (x) => x.qs || x.q;
-const getPool = () => pool || (pool = Q.BASE.filter((x) => x.type === "text" && (x.d || x.g) && short(x).length < 120 && !/Ergänze|Rätsel|^Wahr oder falsch|^Wofür steht (die Abkürzung|[A-Z„])/.test(x.q) && !/^https?:/.test(x.img || "")));
+const getPool = () => pool || (pool = Q.BASE.filter((x) => x.type === "text" && (x.d || x.g) && short(x).length < 120 && !/Ergänze|Rätsel|^Complete the|^Riddle|^Wahr oder falsch|^Wofür steht (die Abkürzung|[A-Z„])/.test(x.q) && !/^https?:/.test(x.img || "")));
 const cats = () => CAT || (CAT = [...new Set(getPool().map((x) => x.cat))]);
 const fam = (x) => (x.f || x.g || "~" + x.cat);
 const kind = (x) => (x.show || x.open ? "show" : x.cmp ? "cmp" : x.img ? "img" : "text");
