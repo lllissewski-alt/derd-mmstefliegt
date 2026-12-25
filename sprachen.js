@@ -1,7 +1,7 @@
 // Zweite Sprache: Das Spiel läuft pro Sprache einmal (Deutsch und Englisch), mit eigenen Fragen, Lobbys und Ranglisten.
 // Konten, Freunde, Freischaltungen und Ranks (accounts.js, rank.js, store.js, hooks.js) gibt es nur einmal, für alle Sprachen zusammen.
 const fs = require("fs"), path = require("path");
-const PER = ["questions", "judge", "mcq", "brain", "daily", "reports", "duel", "survive", "board", "slf", "train", "giveaway", "aliases", "aussprache"].map((n) => path.join(__dirname, n + ".js"));
+const PER = ["questions", "judge", "mcq", "themen", "brain", "daily", "reports", "duel", "survive", "board", "slf", "train", "giveaway", "aliases", "aussprache"].map((n) => path.join(__dirname, n + ".js"));
 const kept = {};   // Sprache -> geladene Module
 // Führt fn aus. Alle require() darin liefern die Module der gewünschten Sprache (geht auch verschachtelt, z. B. Deutsch innerhalb von Englisch).
 function withLang(lang, fn) {

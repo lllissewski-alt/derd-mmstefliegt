@@ -49,4 +49,4 @@ function many(n, lvls, third, avoid) {
   return out;
 }
 const byHash = (h) => { const x = getPool().find((y) => y.h === h); return x && !Q.BANNED.has(h) ? build(x) : null; };
-module.exports = { one, many, shuffle, cats, byHash };
+module.exports = { one, many, shuffle, cats, byHash, build };

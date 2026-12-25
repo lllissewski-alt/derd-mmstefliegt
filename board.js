@@ -1,32 +1,27 @@
 // Quiz-Board: 5 Themen mit je 5 Feldern (100 bis 500 Punkte). Wer ein Feld wählt, darf zuerst antworten.
-// Richtig = Feldwert. Falsch = Feldwert wird abgezogen, dann können die anderen buzzern:
+// Richtig = Feldwert. Falsch = der halbe Feldwert wird abgezogen, dann können die anderen buzzern:
 // Wer zuerst buzzert, darf antworten (richtig = Punkte, falsch = Minus, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
 const LG = require("./sprachen"), LANG = global.QLANG || "de";
-const mcq = require("./mcq"), brain = require("./brain"), judge = require("./judge");
+const mcq = require("./mcq"), themen = require("./themen"), brain = require("./brain"), judge = require("./judge");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
 const VALUES = [100, 200, 300, 400, 500];
-const LVLS = [[1], [1], [2], [2, 3], [3]];
+const minus = (v) => -Math.round(v / 2);   // falsch kostet nur die Hälfte
 const MS = +process.env.BOARD_MS || 20000, BUZZ = +process.env.BOARD_BUZZ || 8000, BA = +process.env.BOARD_BA || 12000, TX = +process.env.BOARD_TX || 6000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
-function makeBoard(sel, avoid) {
-  const have = mcq.cats(), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
+function makeBoard(sel, avoid, typed) {
+  const have = themen.cats(typed), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
   const all = [...mcq.shuffle(pre), ...mcq.shuffle(have.filter((c) => !pre.includes(c)))], used = new Set(), cols = []; used.avoid = avoid || [];
   for (const cat of all) {
     if (cols.length >= NCAT) break;
-    const cells = [];
-    for (let r = 0; r < 5; r++) {
-      const q = mcq.one(LVLS[r], used, null, cat) || mcq.one([1, 2, 3], used, null, cat);
-      if (!q) break;
-      used.add(q.h); cells.push({ q, done: false });
-    }
-    if (cells.length === 5) cols.push({ cat, cells });
+    const qs = themen.column(cat, typed, used);
+    if (qs) cols.push({ cat, cells: qs.map((q) => ({ q, done: false })) });
   }
   return cols.length === NCAT ? cols : null;
 }
@@ -39,7 +34,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 module.exports = (io) => {
   const find = (s) => s.bl;
   const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
-  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), cats: mcq.cats(), sel: L.sel, typed: L.typed });
+  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), cats: themen.cats(L.typed), sel: L.sel, typed: L.typed });
   const humans = (L) => L.ps.filter((p) => !p.bot);
   const clearBots = (L) => { for (const t of L.bt || []) clearTimeout(t); L.bt = []; };
   const later = (L, ms, fn) => { (L.bt = L.bt || []).push(setTimeout(fn, ms)); };
@@ -62,7 +57,7 @@ module.exports = (io) => {
   }
 
   function start(L) {
-    const cols = makeBoard(L.sel, humans(L).map((p) => brain.seenOf(p.s))); if (!cols) return false;
+    const cols = makeBoard(L.sel, humans(L).map((p) => brain.seenOf(p.s)), L.typed); if (!cols) return false;
     L.cols = cols; L.phase = "pick"; L.dd = null;
     const cand = []; for (let c = 0; c < NCAT; c++) for (let r = 2; r < 5; r++) cand.push([c, r]);
     L.dd = cand[Math.floor(Math.random() * cand.length)];
@@ -111,7 +106,8 @@ module.exports = (io) => {
   }
   const botAnswer = (L, b, ms) => {
     const u = L.cur, q = u.cell.q, right = Math.random() < BOTP[u.r];
-    const wrong = [0, 1, 2, 3].filter((x) => x !== q.ans && !u.dead.includes(L.typed ? q.opts[x] : x));
+    const wrong = q.opts.map((_, x) => x).filter((x) => x !== q.ans && !u.dead.includes(L.typed ? q.opts[x] : x));
+    if (L.typed && !right && !wrong.length) return later(L, ms, () => answer(L, b, 0, LANG === "en" ? "No idea" : "Keine Ahnung"));
     const k = right || !wrong.length ? q.ans : wrong[Math.floor(Math.random() * wrong.length)];
     later(L, ms, () => answer(L, b, k, L.typed ? q.opts[k] : undefined));
   };
@@ -120,11 +116,11 @@ module.exports = (io) => {
     let ok;
     if (L.typed) {   // frei getippte Antwort, geprüft wie im Hauptspiel
       k = clean(t, 60); if (!k) return;
-      const Q = brain.byH.get(u.cell.q.h); ok = Q ? judge.check(Q, k) : k.toLowerCase() === u.cell.q.opts[u.cell.q.ans].toLowerCase();
+      const Q = brain.byH.get(u.cell.q.h); ok = Q ? judge.check(Q, k) : k.toLowerCase() === u.cell.q.right.toLowerCase();
     } else { k = Math.floor(+k); if (!(k >= 0 && k < 4) || u.dead.includes(k)) return; ok = k === u.cell.q.ans; }
     clearTimeout(L.timer); clearBots(L);
     if (!p.bot && !u.dead.length) brain.answer(u.cell.q.h, ok, L.typed);
-    const d = ok ? u.value : -u.value;
+    const d = ok ? u.value : minus(u.value);
     p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
     if (ok) return reveal(L, p);
     u.dead.push(k);
@@ -149,7 +145,7 @@ module.exports = (io) => {
     const ms = BA + (L.typed ? TX / 2 : 0);
     to(L, "bd:buzzed", { id: p.s.id, dead: u.dead, ms });
     L.timer = setTimeout(() => {   // gebuzzert, aber nicht rechtzeitig geantwortet: zählt als falsch
-      const d = -u.value; p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
+      const d = minus(u.value); p.score += d; u.delta.set(p, (u.delta.get(p) || 0) + d); u.tried.add(p);
       to(L, "bd:fb", { id: p.s.id, k: -1, d, dead: u.dead, players: pubPlayers(L) }); goBuzz(L);
     }, ms + 1200);
     if (p.bot) botAnswer(L, p, rnd(1200, 4500));
@@ -160,7 +156,7 @@ module.exports = (io) => {
     const res = [...u.delta].filter(([p]) => L.ps.includes(p)).map(([p, d]) => ({ id: p.s.id, d }));
     // Reihum: Nach jeder Frage ist der Nächste dran, egal wer richtig lag. (Ist der Wählende gegangen, wurde schon ein Nachfolger bestimmt.)
     const i = L.ps.indexOf(u.picker); if (i >= 0) L.chooser = L.ps[(i + 1) % L.ps.length];
-    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, right: q.opts[q.ans], ...brain.extra(q.h, L.typed), res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
+    to(L, "bd:res", { c: u.c, r: u.r, ans: q.ans, right: q.right, ...brain.extra(q.h, L.typed), res, winner: winner && L.ps.includes(winner) ? winner.s.id : null, players: pubPlayers(L), next: L.chooser.s.id });
     const left = L.cols.some((c) => c.cells.some((x) => !x.done));
     L.timer = setTimeout(() => (left ? toPick(L) : finish(L)), REVEAL * (brain.extra(q.h).info ? 1.4 : 1));
   }
@@ -195,9 +191,9 @@ module.exports = (io) => {
     }));
     s.on("bd:cats", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
-      const have = mcq.cats(); L.sel = [...new Set(Array.isArray(m.list) ? m.list : [])].filter((c) => have.includes(c)).slice(0, NCAT); sync(L);
+      const have = themen.cats(L.typed); L.sel = [...new Set(Array.isArray(m.list) ? m.list : [])].filter((c) => have.includes(c)).slice(0, NCAT); sync(L);
     }));
-    s.on("bd:mode", guard((m) => { const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return; L.typed = !!m.typed; sync(L); }));
+    s.on("bd:mode", guard((m) => { const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return; L.typed = !!m.typed; const have = themen.cats(L.typed); L.sel = L.sel.filter((c) => have.includes(c)); sync(L); }));
     s.on("bd:bots", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
       if (m.act === "clear") L.ps = humans(L);
@@ -228,4 +224,4 @@ module.exports = (io) => {
     s.on("disconnect", () => leave(s));
   });
 };
-module.exports._test = { makeBoard, VALUES, LVLS };
+module.exports._test = { makeBoard, VALUES };
