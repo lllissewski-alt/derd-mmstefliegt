@@ -948,4 +948,7 @@ Dieser Nutzername ist reserviert=This username is reserved
 Zu viele Speichervorgänge=Saved too often. Please wait a moment
 Zu viele Versuche. Bitte warte eine Minute=Too many attempts. Please wait a minute
 von {} richtig=of {} correct
+INTER-=INTER-
+Dieser Code gehört zum Modus International. Wähle im Menü International aus=This code belongs to the International mode. Choose International in the menu
+Dieser Code gehört zu einem Spiel auf International. Stelle oben im Menü die Sprache um=This code belongs to the International mode
 `;

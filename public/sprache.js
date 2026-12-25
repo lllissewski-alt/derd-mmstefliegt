@@ -4,8 +4,15 @@
   if (L !== "en") L = "de";
   window.LANG = L;
   window.tr = function (s) { return s; };
-  window.setLang = function (l, join) {
-    try { localStorage.setItem("df_lang", l); if (join) sessionStorage.setItem("df_join", JSON.stringify(join)); } catch (e) {}
+  // Modus International: Alle spielen zusammen, jeder liest die Fragen in seiner Sprache. Gilt nur für dieses Fenster.
+  window.INT = false; try { window.INT = sessionStorage.getItem("df_int") === "1"; } catch (e) {}
+  window.NS = window.INT ? "int" : L;
+  window.setLang = function (l, join) {   // l: "de", "en", "int" (International an) oder "aus" (International aus)
+    try {
+      if (l === "int") sessionStorage.setItem("df_int", "1"); else if (l === "aus") sessionStorage.removeItem("df_int");
+      else { localStorage.setItem("df_lang", l); if (join) sessionStorage.removeItem("df_int"); }
+      if (join) sessionStorage.setItem("df_join", JSON.stringify(join));
+    } catch (e) {}
     location.href = location.pathname;
   };
   if (L === "de") return;
@@ -37,6 +44,7 @@
     if (o == null) { var p = /^([^A-Za-zÄÖÜäöüß0-9„(.,]+)([\s\S]+)$/.exec(t); if (p) { o = core(p[2]); if (o != null) o = p[1] + o; } }   // Symbol am Anfang
     if (o == null && t.indexOf(" · ") > 0) { var c = false, q = t.split(" · ").map(function (z) { var v = one(z); if (v !== z) c = true; return v; }); if (c) o = q.join(" · "); }
     if (o == null) o = t.replace(/\(keine Antwort\)/g, "(no answer)").replace(/\(du\)/gi, "(you)").replace(/„([^“”]*)[“”]/g, "“$1”").replace(/(\d) Stimme\(n\)/g, "$1 vote(s)");
+    if (/same number of votes/.test(o)) o = o.replace(/ und /g, " and ");
     if (cache.size > 4000) cache.clear(); cache.set(t, o);
     return w[1] + o + w[3];
   }
