@@ -466,6 +466,7 @@ async function pump(){if(sp)return;sp=1;const my=sg;while(sq.length&&my===sg){co
 function speakOne(t){return new Promise(async res=>{let done=0;const fin=()=>{if(done)return;done=1;endCb=null;talk(0);res()};endCb=fin;setTimeout(fin,4000+t.length*160);
 vFix();const vs0=S.vsel||"auto";if(room&&room.tts&&!vs0.startsWith("br:")){try{const r=await fetch("/tts?t="+encodeURIComponent(t)+(vs0.startsWith("srv:")?"&v="+vs0.slice(4):""));if(r.ok&&!done){au=new Audio(URL.createObjectURL(await r.blob()));au.volume=S.vol;au.onplay=()=>talk(1);au.onended=au.onerror=fin;await au.play();return}}catch(e){}}
 if(done)return;if(!window.speechSynthesis)return fin();
+try{const r=await fetch("/say?t="+encodeURIComponent(t));if(r.ok)t=await r.text()||t}catch(e){}if(done)return;
 try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=S.rate;u.volume=S.vol;const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));const v=(vs0.startsWith("br:")&&vs.find(v=>v.name===vs0.slice(3)))||vs.find(v=>/natural|neural|online|google/i.test(v.name))||vs[0];if(v)u.voice=v;u.onstart=()=>talk(1);u.onend=u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}})}
 /* Musik und Soundeffekte (Web Audio, keine Dateien nötig) */
 let AC=null,mg=null,sfxg=null,bf=null,NB=null,musicOn=false,nextT=0,mstep=0;
