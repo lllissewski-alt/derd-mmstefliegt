@@ -147,11 +147,13 @@ const esc=t=>t.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&q
 const EV=["de-AT-JonasNeural","de-AT-IngridNeural","de-CH-JanNeural","de-CH-LeniNeural"];
 function edgeSpeak(text,voice){return new Promise(async(res,rej)=>{try{const t=new Edge.MsEdgeTTS();await t.setMetadata(EV.includes(voice)?voice:process.env.TTS_VOICE_FREE||"de-AT-JonasNeural",Edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
 const {audioStream}=t.toStream(esc(text));const ch=[];audioStream.on("data",d=>ch.push(d));audioStream.on("end",()=>ch.length?res(Buffer.concat(ch)):rej(new Error("leer")));audioStream.on("close",()=>ch.length&&res(Buffer.concat(ch)));audioStream.on("error",rej);setTimeout(()=>rej(new Error("zeit")),12000)}catch(e){rej(e)}})}
+const {speak}=require("./aussprache");
+app.get("/say",(q,res)=>res.type("text/plain").send(speak(String(q.query.t||"").slice(0,300))));   // Sprech-Fassung für Stimmen auf dem Gerät
 app.get("/tts",async(q,res)=>{const t=String(q.query.t||"").slice(0,300);if(!ttsOn()||!t)return res.sendStatus(404);
 const n=(hits.get(q.ip)||0)+1;hits.set(q.ip,n);if(n>150)return res.sendStatus(429);
 const vv=TTS?"":EV.includes(String(q.query.v||""))?String(q.query.v):"",ck=vv+"|"+t;try{let b=cache.get(ck);if(!b){
-if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TTS},body:JSON.stringify({model:process.env.TTS_MODEL||"gpt-4o-mini-tts",voice:process.env.TTS_VOICE||"ash",input:t,instructions:"Sprich Deutsch wie ein charmanter, lebendiger Quizshow-Moderator.",response_format:"mp3"})});if(!r.ok)return res.sendStatus(502);b=Buffer.from(await r.arrayBuffer())}
-else{try{try{b=await edgeSpeak(t,vv)}catch(e){b=await edgeSpeak(t,vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
+if(TTS){const r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TTS},body:JSON.stringify({model:process.env.TTS_MODEL||"gpt-4o-mini-tts",voice:process.env.TTS_VOICE||"ash",input:speak(t,false),instructions:"Sprich Deutsch wie ein charmanter, lebendiger Quizshow-Moderator.",response_format:"mp3"})});if(!r.ok)return res.sendStatus(502);b=Buffer.from(await r.arrayBuffer())}
+else{try{try{b=await edgeSpeak(speak(t),vv)}catch(e){b=await edgeSpeak(speak(t),vv)}edgeFails=0}catch(e){edgeFails++;if(edgeFails>=3){edgeBad=Date.now()+120000;edgeFails=0}console.error("Gratis-Stimme fehlgeschlagen:",e.message);return res.sendStatus(502)}}
 cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
 res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
 const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map(),pendRem=new Map();
