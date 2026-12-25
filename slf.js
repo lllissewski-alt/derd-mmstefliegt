@@ -10,6 +10,8 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const DEF = ["Stadt", "Land", "Fluss", "Tier", "Name"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWZ".split("");
 const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
+const NOTIME = +process.env.SL_NOTIME || 600000;   // „Ohne Zeit“: Notbremse nach 10 Minuten, falls jemand nicht mehr reagiert
+const DRAW = +process.env.SL_DRAW || 3000;   // so lange dauert die Buchstaben-Auslosung (letzter Teil: Buchstabe steht fest)
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map();
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
@@ -44,18 +46,25 @@ module.exports = (io) => {
     clearTimeout(L.timer);
     const left = LETTERS.filter((x) => !L.usedL.has(x)); const pool = left.length ? left : LETTERS;
     L.letter = pool[Math.floor(Math.random() * pool.length)]; L.usedL.add(L.letter);
-    L.round++; L.phase = "play"; L.stopBy = null; L.rej = new Map();
+    L.round++; L.phase = "draw"; L.stopBy = null; L.rej = new Map();
     for (const p of L.ps) { p.fin = !!p.bot; p.ans = L.cats.map(() => ""); }
     clearBots(L);
+    // Auslosung: erst rattern die Buchstaben durch, dann steht er fest. Die Zeit läuft erst danach.
+    to(L, "sl:draw", { n: L.round, total: L.rounds, players: pubPlayers(L) });
+    later(L, DRAW * 0.72, () => { to(L, "sl:letter", { letter: L.letter }); later(L, DRAW * 0.28, () => play(L)); });
+  }
+  function play(L) {
+    if (L.phase !== "draw") return;
+    L.phase = "play";
     for (const b of L.ps.filter((x) => x.bot)) {
       const know = rnd(0.55, 0.85);
       b.ans = L.cats.map((c) => { const w = words.pick(c, L.letter); return w.length && Math.random() < know ? w[Math.floor(Math.random() * w.length)] : ""; });
       const full = b.ans.every(Boolean);
-      if (full) (L.bt = L.bt || []).push(setTimeout(() => botStop(L, b), L.time * 1000 * rnd(0.35, 0.8)));
+      if (full && L.time) (L.bt = L.bt || []).push(setTimeout(() => botStop(L, b), L.time * 1000 * rnd(0.35, 0.8)));
     }
-    L.endAt = Date.now() + L.time * 1000;
+    // L.time 0 = ohne Zeit: Die Runde endet, wenn jemand STOPP ruft oder alle abgegeben haben (Bots drängeln dann nicht).
     to(L, "sl:round", { n: L.round, total: L.rounds, letter: L.letter, cats: L.cats, ms: L.time * 1000, players: pubPlayers(L) });
-    later(L, L.time * 1000 + SLACK, () => endPlay(L));
+    later(L, L.time ? L.time * 1000 + SLACK : NOTIME, () => endPlay(L));
   }
   function submit(L, p, arr) {
     if (L.phase !== "play" || p.fin) return;
@@ -141,7 +150,7 @@ module.exports = (io) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
       if (Array.isArray(m.cats)) { const c = [...new Set(m.cats)].filter((v) => L.all.includes(v)).slice(0, 8); if (c.length >= 3) L.cats = L.all.filter((v) => c.includes(v)); }
       if ([3, 5, 8].includes(+m.rounds)) L.rounds = +m.rounds;
-      if ([45, 60, 90].includes(+m.time)) L.time = +m.time;
+      if ([0, 45, 60, 90].includes(m.time)) L.time = +m.time;
       sync(L);
     }));
     s.on("sl:addcat", guard((m) => {
