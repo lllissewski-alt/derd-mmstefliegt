@@ -133,4 +133,8 @@ function check(Q, input) {
   if (/^Wahr oder falsch/.test(Q.q)) { const t = truth(input); return t !== null && t === (Q.a[0] === "Wahr"); }
   return textOk(Q, input);
 }
-module.exports = { check, nums, closest, truth, norm };
+// Modus International: Eine Antwort zählt in beiden Sprachen.
+const ENJ = global.QLANG === "int" ? require("./sprachen").withLang("en", () => require("./judge")) : null;
+const wrongIn = (Q, input) => { const a = norm(input), h = (l) => (l || []).some((z) => norm(z) === a); return !h(Q.a) && !h(Q.en && Q.en.a) && (h(Q.d) || h(Q.en && Q.en.d)); };   // bekannte falsche Antwort, egal in welcher Sprache
+const checkInt = (Q, input) => !wrongIn(Q, input) && check(Q, input) || !wrongIn(Q, input) && (Q.en ? ENJ.check(Q.en, input) : (Q.type === "num" && ENJ.check(Q, input)));
+module.exports = { check: ENJ ? checkInt : check, nums, closest, truth, norm };

@@ -14,6 +14,8 @@ const rnd = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const shuf = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const EN = global.QLANG === "en";   // englischer Fragenpool: data/en-01-….js bis en-07-….js
+const INT = global.QLANG === "int";   // Modus International: deutsche Fragen, zu denen es eine englische Fassung gibt
+const LG = require("./sprachen");
 const BANNED = new Set();   // Fragen, die oft gemeldet wurden (siehe reports.js)
 const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
@@ -77,6 +79,27 @@ for (const f of files) {
   }
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
+// Nur für Deutschland interessant: kommt nicht ins englische Spiel und nicht in den Modus International
+// „Billion“ heißt auf Deutsch etwas anderes als auf Englisch: solche Fragen nicht gemeinsam stellen
+const NOINT = /power of (9|12) called|^Which two digits/;
+const NURDE = /\bGerman (state|club|TV|version)\b|Bundesliga|German football league|Bundestag/;
+// Englisch: dazu kommen alle übersetzten deutschen Fragen. Was es auf Englisch schon ähnlich gibt, bleibt weg.
+if (EN) {
+  const STP = new Set("what which who how many is are was were the a an of in on at to do does did you call called name for with and it its by from that has have there be".split(" "));
+  const ws = (q) => new Set(q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w && !STP.has(w)).map((w) => w.replace(/s$/, "").slice(0, 7))), byA = new Map(), qs = new Set(BASE.map((x) => x.q + (x.img || "")));
+  const put = (x) => { const k = String(x.a[0]).toLowerCase(); (byA.get(k) || byA.set(k, []).get(k)).push(ws(x.q)); };
+  for (const x of BASE) if (!x.img) put(x);
+  const T = LG.trans();
+  if (T.size) for (const y of LG.withLang("de", () => require("./questions")).BASE) {
+    const t = T.get(y.h); if (!t || y.cmp || NURDE.test(t.q)) continue;
+    const x = { cat: y.cat, q: t.q, a: [...t.a], type: y.type, lvl: y.lvl, fixed: true, src: "int" }; if (y.tol != null) x.tol = y.tol;
+    if (y.img) x.img = y.img; if (y.g) x.g = "i:" + y.g; if (y.g2) x.g2 = "i:" + y.g2; if (y.f) x.f = "i:" + y.f; if (y.show || y.open) x.open = true;
+    if (t.d.size) x.d = [...t.d.values()];
+    if (qs.has(x.q + (x.img || ""))) continue;
+    if (!x.img && x.type === "text") { const w = ws(x.q); if (t.a.flatMap((a) => byA.get(a.toLowerCase()) || []).some((c) => { let n = 0; for (const z of w) if (c.has(z)) n++; return n / (w.size + c.size - n) >= 0.55; })) continue; put(x); }
+    qs.add(x.q + (x.img || "")); BASE.push(x);
+  }
+}
 if (!EN) try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
 // Fragen, bei denen die Antwort gefühlt schon in der Frage steht, fliegen raus (Prüfung in giveaway.js, dazu Kinderquiz-Fragen und Fehler).
 {
@@ -140,6 +163,19 @@ for (const x of BASE) {
   if (/komponierte|malte/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
   if (/^Wie heißt die (offizielle )?Hauptstadt/.test(x.q)) x.lvl = EASY_CAP.has(x.a[0]) ? 1 : MID_CAP.has(x.a[0]) ? 2 : 3;
 }
+const TO = new Map();   // Modus International: deutscher Begriff -> englischer Begriff
+if (INT) {
+  const T = LG.trans(), E = LG.withLang("en", () => require("./questions")), give = LG.withLang("en", () => require("./giveaway")).giveaway, lc0 = (s) => String(s).toLowerCase().trim();
+  for (let i = BASE.length - 1; i >= 0; i--) {
+    const x = BASE[i], t = T.get(x.h); if (!t || x.cmp || NURDE.test(t.q) || NOINT.test(t.q)) { BASE.splice(i, 1); continue; }
+    const e = { cat: x.cat, q: t.q, a: [...t.a], type: x.type, tol: x.tol, lvl: x.lvl, img: x.img, show: x.show }; if (give(e)) { BASE.splice(i, 1); continue; }
+    if (x.d) { x.d = x.d.filter((d) => t.d.has(d)); if (!x.d.length) delete x.d; else e.d = [...t.d.values()]; }
+    x.en = e; x.to = new Map(t.d); x.to.set(x.a[0], t.a[0]);
+  }
+  void E;
+  for (const x of BASE) { for (const [k, v] of x.to) if (!TO.has(lc0(k))) TO.set(lc0(k), v); }
+  for (const x of BASE) if (x.type === "text") TO.set(lc0(x.a[0]), x.en.a[0]);
+}
 // „Normal“ soll Allgemeinwissen sein: Was nur Spezialisten wissen, rutscht in „Schwer“ (lvl 3).
 const FAMOUS_C = new Set("Deutschland Österreich Schweiz Frankreich Italien Spanien Portugal Großbritannien Vereinigtes Königreich Niederlande Belgien Polen Tschechien Ungarn Griechenland Türkei Russland Ukraine Schweden Norwegen Dänemark Finnland Irland USA Kanada Mexiko Brasilien Argentinien Chile Kolumbien Peru Kuba China Japan Indien Südkorea Thailand Vietnam Indonesien Australien Neuseeland Ägypten Südafrika Marokko Nigeria Kenia Israel Iran Irak Saudi-Arabien Island Kroatien Serbien Rumänien Bulgarien Slowakei Slowenien".split(" "));
 const FAMOUS_P = /Einstein|Newton|Edison|Curie|Galilei|Darwin|Bell|Mozart|Beethoven|Vinci|Picasso|Kolumbus|Columbus|Freud|Kopernikus|Pasteur|Gutenberg|Röntgen|Hawking|Tesla|Marx|Goethe|Schiller|Bach|Van Gogh|Michelangelo/;
@@ -159,7 +195,7 @@ for (const x of BASE) {
   if (x.type !== "text") continue;
   for (const gk of [x.g, x.g2]) { if (!gk) continue; const G = GROUPS[gk] = GROUPS[gk] || new Map(); G.set(lc(x.a[0]), x.a[0]); }
 }
-for (const [g, l] of Object.entries(EXTRA)) { const G = GROUPS[g] = GROUPS[g] || new Map(); for (const s of l) if (!G.has(lc(s))) G.set(lc(s), s); }
+for (const [g, l] of Object.entries(EXTRA)) { if (INT) for (let i = l.length - 1; i >= 0; i--) if (!TO.has(String(l[i]).toLowerCase().trim())) l.splice(i, 1); const G = GROUPS[g] = GROUPS[g] || new Map(); for (const s of l) if (!G.has(lc(s))) G.set(lc(s), s); }
 require("./aliases").addAliases(BASE, (g) => (GROUPS[g] ? [...GROUPS[g].values()] : []));   // „Schalke“, „BVB“, „GTA“, „Amerika“ ... gelten auch
 
 function buildStaticPool(cat) {
@@ -167,20 +203,20 @@ function buildStaticPool(cat) {
   return shuf(list.length ? list : BASE);
 }
 
+const DYN = new Map();   // Modus International: gerade erzeugte Rechenfragen, deutsch -> englisch
+const dyn = (d, e) => { if (DYN.size > 3000) DYN.delete(DYN.keys().next().value); DYN.set(d, e); };
 // ---------- Rechen- und Zahlenreihen (unendlich viele) ----------
 function gen0() {   // Kopfrechnen wie in der Show: kurz und im Kopf lösbar
   const a = rnd(3, 12), b = rnd(3, 9), c = rnd(2, 9), x = rnd(11, 89), y = rnd(11, 89), n = rnd(2, 9), sq = rnd(4, 15);
-  if (EN) {
-    const t = pick([[`What is ${a} times ${b}?`, a * b], [`What is ${a} times ${b} plus ${c}?`, a * b + c], [`What is ${x} plus ${y}?`, x + y], [`What is ${x + y} minus ${y}?`, x], [`What is ${a * b} divided by ${b}?`, a], [`What is ${sq} squared?`, sq * sq],
-      [`What is the square root of ${sq * sq}?`, sq], [`What is 50 percent of ${n * 20}?`, n * 10], [`What is 10 percent of ${n * 50}?`, n * 5], [`How many legs do ${n} spiders have in total?`, n * 8], [`How many minutes are in ${n} hours?`, n * 60], [`How many days are in ${n} weeks?`, n * 7]]);
-    return { cat: "Sprache & Logik", q: t[0], a: [String(t[1])], type: "num", tol: 0, lvl: 1 };
-  }
-  const t = pick([
+  const E = [[`What is ${a} times ${b}?`, a * b], [`What is ${a} times ${b} plus ${c}?`, a * b + c], [`What is ${x} plus ${y}?`, x + y], [`What is ${x + y} minus ${y}?`, x], [`What is ${a * b} divided by ${b}?`, a], [`What is ${sq} squared?`, sq * sq],
+      [`What is the square root of ${sq * sq}?`, sq], [`What is 50 percent of ${n * 20}?`, n * 10], [`What is 10 percent of ${n * 50}?`, n * 5], [`How many legs do ${n} spiders have in total?`, n * 8], [`How many minutes are in ${n} hours?`, n * 60], [`How many days are in ${n} weeks?`, n * 7]];
+  const D = [
     [`Was ist ${a} mal ${b}?`, a * b], [`Was ist ${a} mal ${b} plus ${c}?`, a * b + c], [`Was ist ${x} plus ${y}?`, x + y],
     [`Was ist ${x + y} minus ${y}?`, x], [`Was ist ${a * b} geteilt durch ${b}?`, a], [`Was ergibt ${sq} hoch 2?`, sq * sq],
     [`Was ist die Wurzel aus ${sq * sq}?`, sq], [`Wie viel sind 50 Prozent von ${n * 20}?`, n * 10], [`Wie viel sind 10 Prozent von ${n * 50}?`, n * 5],
     [`Wie viele Beine haben ${n} Spinnen zusammen?`, n * 8], [`Wie viele Minuten sind ${n} Stunden?`, n * 60], [`Wie viele Tage sind ${n} Wochen?`, n * 7],
-  ]);
+  ];
+  const i = rnd(0, D.length - 1), t = EN ? E[i] : D[i]; if (INT) dyn(D[i][0], E[i][0]);
   return { cat: "Sprache & Logik", q: t[0], a: [String(t[1])], type: "num", tol: 0, lvl: 1 };
 }
 
@@ -191,6 +227,7 @@ function seq() {
   else if (t === 1) { const a = rnd(1, 4), r = pick([2, 3]); s = [0, 1, 2, 3, 4].map((i) => a * r ** i); next = a * r ** 5; }
   else if (t === 2) { const a = rnd(1, 5); s = [1, 2, 3, 4, 5].map((i) => (i + a) ** 2); next = (6 + a) ** 2; }
   else { let v = rnd(1, 10); const inc = rnd(1, 3); s = []; for (let i = 0; i < 5; i++) { s.push(v); v += inc + i; } next = v; }
+  if (INT) dyn(`Wie lautet die nächste Zahl? ${s.join(", ")}, …`, `What is the next number? ${s.join(", ")}, …`);
   return { cat: "Sprache & Logik", q: `${EN ? "What is the next number?" : "Wie lautet die nächste Zahl?"} ${s.join(", ")}, …`, a: [String(next)], type: "num", tol: 0 };
 }
 
@@ -309,4 +346,4 @@ function distractors(Q, n) {
 }
 
 const groupOf = (g) => (g && GROUPS[g] ? [...GROUPS[g].values()] : []);
-module.exports = { groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
+module.exports = { TO, DYN, groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };

@@ -3,14 +3,14 @@
 const fs = require("fs"), path = require("path");
 const PER = ["questions", "judge", "mcq", "brain", "daily", "reports", "duel", "survive", "board", "slf", "train", "giveaway", "aliases", "aussprache"].map((n) => path.join(__dirname, n + ".js"));
 const kept = {};   // Sprache -> geladene Module
-// Führt fn aus. Alle require() darin liefern die Module der gewünschten Sprache.
+// Führt fn aus. Alle require() darin liefern die Module der gewünschten Sprache (geht auch verschachtelt, z. B. Deutsch innerhalb von Englisch).
 function withLang(lang, fn) {
-  if (lang === "de") return fn();
-  const old = {}; for (const f of PER) { old[f] = require.cache[f]; delete require.cache[f]; if (kept[lang] && kept[lang][f]) require.cache[f] = kept[lang][f]; }
-  const before = global.QLANG; global.QLANG = lang;
+  const cur = global.QLANG || "de"; if (lang === cur) return fn();
+  const K = (l) => (kept[l] = kept[l] || {}), old = {};
+  for (const f of PER) { old[f] = require.cache[f]; if (old[f]) K(cur)[f] = old[f]; delete require.cache[f]; if (K(lang)[f]) require.cache[f] = K(lang)[f]; }
+  const before = global.QLANG; global.QLANG = lang === "de" ? undefined : lang;
   try { return fn(); } finally {
-    kept[lang] = kept[lang] || {};
-    for (const f of PER) { if (require.cache[f]) kept[lang][f] = require.cache[f]; if (old[f]) require.cache[f] = old[f]; else delete require.cache[f]; }
+    for (const f of PER) { if (require.cache[f]) K(lang)[f] = require.cache[f]; if (old[f]) require.cache[f] = old[f]; else delete require.cache[f]; }
     global.QLANG = before;
   }
 }
@@ -18,12 +18,26 @@ function withLang(lang, fn) {
 const codes = {};
 const regCodes = (lang, has) => { (codes[lang] = codes[lang] || []).push(has); };
 const elsewhere = (lang, code) => { for (const l in codes) if (l !== lang && codes[l].some((f) => f(code))) return l; return ""; };
-const NAME = { de: "Deutsch", en: "Englisch" };
+const NAME = { de: "Deutsch", en: "Englisch", int: "International" };
 // Fehlermeldung bei unbekanntem Code
-const noCode = (lang, code, msg) => { const l = elsewhere(lang, code); return l ? "Dieser Code gehört zu einem Spiel auf " + NAME[l] + ". Stelle oben im Menü die Sprache um." : msg; };
+const noCode = (lang, code, msg) => { const l = elsewhere(lang, code); return l === "int" ? "Dieser Code gehört zum Modus International. Wähle im Menü International aus." : l ? "Dieser Code gehört zu einem Spiel auf " + NAME[l] + ". Stelle oben im Menü die Sprache um." : msg; };
 const ios = [];   // Verbindungen aller Sprachen (für Einladungen an Freunde)
 // Englisch startet nur, wenn alle englischen Dateien im Ordner data liegen. Sonst läuft das deutsche Spiel ganz normal weiter.
 const have = () => { try { const l = fs.readdirSync(path.join(__dirname, "data")); return l.includes("en-aliases.js") && l.includes("en-slf-words.js") && l.filter((f) => /^en-\d\d-.+\.js$/.test(f)).length > 0; } catch (e) { return false; } };
+// „int“ = Modus International: alle spielen zusammen, jeder liest die Fragen in seiner Sprache (Übersetzungen: data/int-fragen.js)
 const langs = have() ? ["de", "en"] : ["de"];
+if (langs.length > 1 && fs.existsSync(path.join(__dirname, "data", "int-fragen.js"))) langs.push("int");
 if (langs.length < 2) console.error("Englisch ist aus: Im Ordner data fehlen die Dateien, die mit en- anfangen.");
-module.exports = { ios, withLang, regCodes, noCode, langs };
+// Übersetzungen: Kennung der deutschen Frage -> { q, a: [...], d: Map(deutsch -> englisch) }
+let TR = null;
+function trans() {
+  if (TR) return TR; TR = new Map(); let t = ""; try { t = require("./data/int-fragen"); } catch (e) { return TR; }
+  for (const l of t.split("\n")) {
+    const p = l.split("|"); if (p.length !== 4) continue;
+    const up = / word for "/.test(p[1]) ? (s) => s : (s) => (/^[a-z]([a-z -]|$)/.test(s) && !/^(macOS|al dente)/.test(s) ? s[0].toUpperCase() + s.slice(1) : s);   // Auswahl einheitlich groß, sonst fällt die richtige Antwort auf
+    const a = p[2].split(";"); a[0] = up(a[0]);
+    TR.set(p[0], { q: p[1], a, d: new Map(p[3] ? p[3].split(";").map((z) => { const i = z.indexOf("="); return i < 0 ? [z, up(z)] : [z.slice(0, i), up(z.slice(i + 1))]; }) : []) });
+  }
+  return TR;
+}
+module.exports = { trans, ios, withLang, regCodes, noCode, langs };

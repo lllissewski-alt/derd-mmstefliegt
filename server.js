@@ -3,7 +3,7 @@ const app=express(),srv=http.createServer(app),io=new Server(srv);
 app.use(express.static(__dirname+"/public"));
 require("./qimg").routes(app);
 require("./accounts")(app);
-const KEY=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
+const KEY0=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
 let Edge=null;try{if(process.env.FREE_TTS!=="0")Edge=require("msedge-tts")}catch(e){}
 let edgeFails=0,edgeBad=0;const ttsOn=()=>!!TTS||(!!Edge&&Date.now()>edgeBad);
 const LG=require("./sprachen"),IOS=LG.ios,FLUSH=[];
@@ -25,7 +25,7 @@ cache.set(ck,b);if(cache.size>300)cache.delete(cache.keys().next().value)}
 res.set("content-type","audio/mpeg").send(b)}catch(e){res.sendStatus(500)}});
 app.get("/health",(q,res)=>res.send("ok"));
 /* Das ganze Spiel, einmal pro Sprache gestartet (siehe ganz unten) */
-function game(io,LANG){const en=LANG==="en",main=LANG==="de";IOS.push(io);
+function game(io,LANG){const en=LANG==="en",main=LANG==="de",KEY=main?KEY0:"";IOS.push(io);
 const {ansKeys,BASE,buildStaticPool,gen:genQ,pickQuestion,pickEst,distractors,famKey}=require("./questions");
 const DIFFTXT={leicht:"leicht und allgemein bekannt",mittel:"mittel bis etwas schwer, nichts, was jeder sofort weiß",schwer:"schwer, für Quiz-Profis, aber fair und eindeutig"};
 const COL=["#7c3aed","#db2777","#f59e0b","#16a34a","#0ea5e9","#ef4444","#14b8a6","#64748b"],JT=["pass","hint","time"];
@@ -226,9 +226,9 @@ s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
-require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);require("./survive")(io);require("./board")(io);require("./slf")(io);require("./train")(io);brain.attach(io)}
+if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}brain.attach(io)}
 require("./contact")(app);require("./rank").admin(app);
 // Deutsch läuft wie immer auf "/", die anderen Sprachen auf "/en" usw.
-for(const l of LG.langs)LG.withLang(l,()=>{if(l==="de")return game(io,l);const n=io.of("/"+l);game({on:(e,f)=>n.on(e,f),to:r=>n.to(r),emit:(...a)=>n.emit(...a),sockets:{sockets:n.sockets}},l)});
+for(const l of LG.langs)LG.withLang(l,()=>{if(l==="de")return game(io,l);const n=io.of("/"+l);if(l==="int")return game(require("./inter")(n,require("./questions")),l);game({on:(e,f)=>n.on(e,f),to:r=>n.to(r),emit:(...a)=>n.emit(...a),sockets:{sockets:n.sockets}},l)});
 for(const sg of["SIGTERM","SIGINT"])process.once(sg,()=>{FLUSH.forEach(f=>f());process.exit(0)});
 srv.listen(process.env.PORT||3000,()=>console.log("läuft auf Port "+(process.env.PORT||3000)));
