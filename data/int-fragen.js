@@ -5476,4 +5476,145 @@ znav9n|What is slowly appearing here?|motorcycle;motorbike|Fahrrad=bicycle;Rolle
 17844gd|What is slowly appearing here?|volleyball|Fußball=football;Basketball=basketball;Tennisball=tennis ball
 r4hzzh|What is slowly appearing here?|boxing|Ringen=wrestling;Judo=judo;Karate=karate
 vkktbj|What is slowly appearing here?|trumpet|Posaune=trombone;Horn;Flöte=flute
+1oa2nk8|What is the study of fungi called?|mycology|Botanik=botany;Zoologie=zoology;Virologie=virology
+12frnys|In which part of a plant cell does photosynthesis happen?|chloroplasts;chloroplast|Zellkern=nucleus;Mitochondrien=mitochondria;Zellwand=cell wall
+qbxci2|What is the tissue called that carries water up through a plant?|xylem|Phloem=phloem;Kambium=cambium;Plasma=plasma
+1h7e822|Which plant has the largest single flower in the world?|Rafflesia;corpse lily|Titanenwurz=titan arum;Sonnenblume=sunflower;Riesenseerose=giant water lily
+dqr3rh|What was the supercontinent called in which all land was once joined?|Pangaea;Pangea|Gondwana;Laurasia;Atlantis
+1n52hpv|What is dating wood by its growth rings called?|dendrochronology|Radiologie=radiology;Stratigrafie=stratigraphy;Seismologie=seismology
+lj2m9g|What do you call ground that stays frozen all year round?|permafrost|Packeis=pack ice;Gletscher=glacier;Raureif=hoarfrost
+ew6r6i|Which tree with fan-shaped leaves is called a living fossil?|ginkgo;gingko|Ahorn=maple;Platane=plane tree;Akazie=acacia
+1yd6bl3|Which flower does the heart drug digitalis come from?|foxglove|Maiglöckchen=lily of the valley;Mohn=poppy;Arnika=arnica
+1hwdhmk|What is the medical term for having too few red blood cells?|anaemia;anemia|Leukämie=leukaemia;Hämophilie=haemophilia;Sepsis=sepsis
+1605144|Which bone is the clavicle?|collarbone|Schulterblatt=shoulder blade;Brustbein=breastbone;Kniescheibe=kneecap
+pt4n5h|Which bone is the patella?|kneecap|Schlüsselbein=collarbone;Wadenbein=calf bone;Elle=ulna
+1ntw959|What is the scientific name for red blood cells?|erythrocytes;erythrocyte|Leukozyten=leukocytes;Thrombozyten=thrombocytes;Lymphozyten=lymphocytes
+iq5wey|Which part of the brain is named after the seahorse?|hippocampus|Amygdala=amygdala;Hypophyse=pituitary gland;Thalamus=thalamus
+1xypxii|What is the medical term for short-sightedness?|myopia|Hyperopie=hyperopia;Katarakt=cataract;Glaukom=glaucoma
+17kiqi8|What is the fear of heights called?|acrophobia|Agoraphobie=agoraphobia;Klaustrophobie=claustrophobia;Arachnophobie=arachnophobia
+60r1r0|Where did the Athenians defeat the Persians in 490 BC?|Marathon|Salamis;Thermopylen=Thermopylae;Troja=Troy
+38nqbv|Which king of Babylon is famous for his code of laws?|Hammurabi|Nebukadnezar=Nebuchadnezzar;Gilgamesch=Gilgamesh;Dareios=Darius
+1395z9q|Who was the last Western Roman emperor?|Romulus Augustulus;Romulus Augustus|Nero;Konstantin=Constantine;Justinian
+1p76c5b|What was the marketplace in ancient Athens called?|agora|Akropolis=acropolis;Forum=forum;Kolosseum=colosseum
+1b65spr|To which castle did King Henry IV walk as a penitent in 1077?|Canossa|Wartburg;Hohenzollern;Avignon
+aod3ch|Where did William the Conqueror win in 1066?|Hastings|Agincourt;Waterloo;Crécy
+1gqtyu9|What is the famous English document of 1215 that limited the king's power?|Magna Carta;Magna Charta|Bill of Rights;Goldene Bulle=Golden Bull;Domesday Book
+7ehe4p|Which river did Caesar cross in 49 BC to start a civil war?|Rubicon|Tiber;Po;Rhein=Rhine
+1pgyjz3|In which battle did Prussia defeat Austria in 1866?|Königgrätz;Koniggratz;Sadowa|Sedan;Leipzig;Austerlitz
+3nyjvz|By what name did Joseph Dzhugashvili become known?|Stalin;Joseph Stalin;Josef Stalin|Lenin;Trotzki=Trotsky;Rasputin
+1y1zpv4|Who was the last Shah of Iran?|Mohammad Reza Pahlavi;Reza Pahlavi;Pahlavi|Ruhollah Chomeini=Ruhollah Khomeini;Saddam Hussein;Haile Selassie
+1jzej7d|What was the code name for the German attack on the Soviet Union in 1941?|Barbarossa;Operation Barbarossa|Overlord;Seelöwe=Sea Lion;Weserübung
+1mb74n|Which US president bought Louisiana from France in 1803?|Thomas Jefferson;Jefferson|George Washington;Abraham Lincoln;John Adams
+1uv2zgd|Who was the first president of Turkey?|Atatürk;Mustafa Kemal Atatürk;Kemal Atatürk;Mustafa Kemal|Recep Tayyip Erdoğan;Süleyman der Prächtige=Suleiman the Magnificent;İsmet İnönü
+ta5ole|In which town did Spain and Portugal sign the 1494 treaty dividing the New World?|Tordesillas|Madrid;Lissabon=Lisbon;Sevilla=Seville
+7drjw7|What is the parliament of Israel called?|Knesset|Duma;Sejm;Riksdag
+rwgwut|What is the lower house of the Russian parliament called?|Duma;State Duma|Knesset;Sejm;Kreml=Kremlin
+kgnluf|What is the parliament of Denmark called?|Folketing;Folketinget|Storting;Riksdag;Althing
+d06odg|What is the parliament of Iceland called?|Althing;Althingi|Folketing;Storting;Riksdag
+lzbwsl|In which city is the International Court of Justice?|The Hague;Hague;Den Haag|Genf=Geneva;Brüssel=Brussels;Straßburg=Strasbourg
+1ocjt3j|How many seats does the US Senate have?|100|50;435;538
+18qloqu|How many permanent members does the UN Security Council have?|5|7;10;15
+ml45ld|Who was the first Secretary-General of the United Nations?|Trygve Lie;Lie|Kofi Annan;Dag Hammarskjöld;Kurt Waldheim
+1703kn1|Which actor was born Thomas Mapother?|Tom Cruise|Tom Hanks;Brad Pitt;Johnny Depp
+9m063o|Which singer was born Katheryn Hudson?|Katy Perry|Lady Gaga;Pink;Kesha
+1gp6iaf|Which musician was born Reginald Dwight?|Elton John|David Bowie;Phil Collins;Rod Stewart
+inef8e|Which musician was born Gordon Sumner?|Sting|Bono;Seal;Moby
+16drcpy|Which film legend was born Norma Jeane?|Marilyn Monroe|Audrey Hepburn;Grace Kelly;Marlene Dietrich
+1k5ezou|Which singer was born Farrokh Bulsara?|Freddie Mercury|George Michael;Prince;Elton John
+1b60zsk|Which singer's real name is Paul Hewson?|Bono|Sting;Mick Jagger;Chris Martin
+8m8m29|Which actor's real name is Mark Sinclair?|Vin Diesel|Dwayne Johnson;Jason Statham;Bruce Willis
+idsxz0|Which rapper's real name is Calvin Broadus?|Snoop Dogg;Snoop|Ice Cube;50 Cent;Dr. Dre
+12555ep|Which famous mother managed the careers of Kim, Khloé and Kourtney?|Kris Jenner;Kris;Kris Kardashian|Caitlyn Jenner;Paris Hilton;Tina Knowles
+1aurdf3|Who created The Simpsons?|Matt Groening;Groening|Seth MacFarlane;Walt Disney;Trey Parker
+pkzrk3|Who drew Peanuts with Snoopy?|Charles M. Schulz;Charles Schulz;Schulz|Jim Davis;Carl Barks;Matt Groening
+eza68k|Under which pen name was Tintin published?|Hergé;Herge|Peyo;Uderzo;Morris
+u3phpo|Which cartoonist created the Smurfs?|Peyo|Hergé;Morris;Uderzo
+cp102|Who drew Asterix?|Albert Uderzo;Uderzo|Hergé;Peyo;Morris
+z9wdwo|Who created Dragon Ball?|Akira Toriyama;Toriyama|Eiichiro Oda;Masashi Kishimoto;Hayao Miyazaki
+1xtneuy|Who created One Piece?|Eiichiro Oda;Oda|Akira Toriyama;Masashi Kishimoto;Tite Kubo
+m5bkas|What is Gargamel's cat called?|Azrael|Garfield;Luzifer=Lucifer;Sylvester
+11c7hdz|Which 1928 short film made Mickey Mouse famous?|Steamboat Willie|Fantasia;Bambi;Dumbo
+1840bir|In which US state is South Park?|Colorado|Texas;Kansas;Nevada
+1ntev4a|What is the surname of the family in Family Guy?|Griffin|Simpson;Smith;Belcher
+1c1h59|What alias does Walter White use in Breaking Bad?|Heisenberg|Einstein;Oppenheimer;Mendel
+1ld80xk|What is the chicken chain in Breaking Bad called?|Los Pollos Hermanos;Pollos Hermanos|Big Kahuna Burger;Krosse Krabbe=Krusty Krab;Dunder Mifflin
+j4zpvz|What is the paper company in the US version of The Office?|Dunder Mifflin|Initech;Wayne Enterprises;Stark Industries
+1r9n48l|What is the coffee shop in Friends called?|Central Perk|MacLaren's;Cheers;Café Nervosa
+1w8jfc8|What is the bar in How I Met Your Mother called?|MacLaren's;MacLarens;MacLaren's Pub;McLarens|Central Perk;Cheers;Moe's
+ob31qp|Which family has a lion as its sigil in Game of Thrones?|Lannister|Stark;Targaryen;Baratheon
+tv2r0r|On which continent is King's Landing in Game of Thrones?|Westeros|Essos;Mittelerde=Middle-earth;Narnia
+1wvyf84|What is Dr. House's first name?|Gregory;Greg|James;Robert;Eric
+fdgdq6|In which city is the series Dexter mainly set?|Miami|Los Angeles;Boston;Chicago
+lkasku|What is Baby Yoda's real name in The Mandalorian?|Grogu|Din Djarin;Ahsoka;Ewok
+babkp6|In which small town is the German series Dark set?|Winden|Hawkins;Schwarzwald=Black Forest;Finsterau
+5zz9lt|In which city is Peaky Blinders set?|Birmingham|London;Manchester;Liverpool
+1bb9woi|What number does the main character wear in the first season of Squid Game?|456|001;067;218
+175dk14|What is the leader of the gang in Money Heist called?|Professor;The Professor;El Profesor|Berlin;Tokio=Tokyo;Denver
+awgk8c|What spirit is the base of a Manhattan cocktail?|whiskey;whisky;rye;bourbon|Gin=gin;Rum=rum;Wodka=vodka
+27mt1g|Which cocktail is made of vodka, coffee liqueur and cream?|White Russian|Black Russian;Mudslide=Espresso Martini;Moscow Mule
+p8t0jf|Which liqueur turns cocktails blue?|Blue Curaçao;Curaçao;Blue Curacao;Curacao|Amaretto=amaretto;Campari;Limoncello=limoncello
+10vg35m|Which grape is Chablis made from?|Chardonnay|Riesling;Merlot;Silvaner
+gtfp9p|Which fruit is Calvados made from?|apple;apples|Birne=pear;Pflaume=plum;Kirsche=cherry
+z5vzug|What is the second major type of coffee bean besides Arabica?|Robusta;Canephora|Java;Colombia;Mokka=Mocha
+1hrqw3k|What was Dom Pérignon, after whom the champagne is named?|a monk;monk|Winzer=a farmer;Arzt=a doctor;Koch=a cook
+7kpm76|Which Mexican spirit is sometimes sold with a worm in it?|mezcal;mescal|Pisco=pisco;Cachaça=cachaça;Grappa=grappa
+12r0t1m|What do you call a 1.5-litre bottle of champagne?|magnum|Piccolo=piccolo;Jeroboam=jeroboam;Nebukadnezar=nebuchadnezzar
+6di20j|What makes tonic water bitter?|quinine|Hopfen=hops;Koffein=caffeine;Wermut=wormwood
+fo4r9q|Who is seen as the first computer programmer in history?|Ada Lovelace;Lovelace;Ada|Marie Curie;Grace Hopper;Hedy Lamarr
+14873wz|What was the US forerunner of the internet called?|Arpanet|Teletext;Usenet;Ethernet
+1kpto6q|What is the surname of the other famous Steve who co-founded Apple?|Wozniak;Steve Wozniak|Ballmer;Cook;Gates
+k0qlkj|Which decimal number is FF in hexadecimal?|255|256;128;511
+qd6evr|What is Google's parent company called?|Alphabet|Meta;Oracle;Amazon
+1hvsvpa|Which port number does HTTPS normally use?|443|80;21;8080
+1erbqx|In which country was the QR code invented?|Japan|USA;Südkorea=South Korea;Deutschland=Germany
+1nbpyeb|Who developed the programming language C++?|Bjarne Stroustrup;Stroustrup|Dennis Ritchie;James Gosling;Linus Torvalds
+1fz3lka|Which language is used to query databases?|SQL|HTML;CSS;Python
+11e6vol|Which figure of speech is "bittersweet"?|oxymoron|Alliteration=alliteration;Hyperbel=hyperbole;Reim=rhyme
+17ql12r|Which figure of speech is "the sun is smiling"?|personification|Alliteration=alliteration;Ironie=irony;Reim=rhyme
+apdub3|What do you call a sentence that uses every letter of the alphabet?|pangram|Anagramm=anagram;Palindrom=palindrome;Akrostichon=acrostic
+fyn9el|What do you call a word made by rearranging the letters of another?|anagram|Palindrom=palindrome;Akronym=acronym;Synonym=synonym
+1s98cwu|What is the study of the origin of words called?|etymology|Syntax=syntax;Semantik=semantics;Phonetik=phonetics
+h80fqn|What are sound words like "buzz" or "cuckoo" called?|onomatopoeia|Alliteration=alliteration;Metapher=metaphor;Hyperbel=hyperbole
+x1ndtt|What is the little wave above the Spanish ñ called?|tilde|Cedille=cedilla;Trema=diaeresis;Zirkumflex=circumflex
+aesx6t|How many faces does a dodecahedron have?|12|10;20;8
+14nc79i|What is the solid with 20 equal triangular faces called?|icosahedron|Oktaeder=octahedron;Tetraeder=tetrahedron;Dodekaeder=dodecahedron
+122hp8g|What is the first prime number above 100?|101|103;107;109
+fetup|What is the sum of all numbers from 1 to 100?|5050|5000;1010;10100
+p7uikp|What is 17 times 17?|289|279;299;269
+xcy0pn|What is 5 factorial, 5 times 4 times 3 times 2 times 1?|120|60;100;150
+1usgl3h|How many prime numbers are there between 1 and 20?|8|7;9;10
+1a32m0x|How many degrees do all the angles of a pentagon add up to?|540|360;720;450
+kq8ifu|How many seconds are in a day?|86400;86,400|84600;36000;90000
+1vk9moi|What is the square root of 625?|25|35;15;65
+1790u0j|What is 1000 minus 7 times 77?|461|539;451;471
+1cfr7zw|What is the longest side of a right-angled triangle called?|hypotenuse|Kathete=leg;Tangente=tangent;Diagonale=diagonal
+5mmftz|What material does a furrier work with?|fur;furs|Holz=wood;Glas=glass;Zinn=tin
+1qscpb0|What does a cooper make?|barrels;barrel;casks|Boote=boats;Schuhe=shoes;Körbe=baskets
+c0dsrr|What do you call someone who collects stamps?|philatelist|Numismatiker=numismatist;Philosoph=philosopher;Bibliothekar=librarian
+otoqah|What does a numismatist collect?|coins;coin|Briefmarken=stamps;Schmetterlinge=butterflies;Bierdeckel=beer mats
+1jfqrze|Which part of the body does a podiatrist look after?|feet;foot|Hände=hands;Ohren=ears;Haare=hair
+18hr0co|Which animals does an entomologist study?|insects;insect;bugs|Vögel=birds;Fische=fish;Schlangen=snakes
+cofa5q|Which disease does an oncologist treat?|cancer|Diabetes=diabetes;Rheuma=rheumatism;Asthma=asthma
+hpjdut|How many millimetres wide is a sheet of A4 paper?|210|297;200;148
+4lndy3|What is the jeans fabric named after the city of Nîmes?|denim|Cord=corduroy;Leinen=linen;Flanell=flannel
+wx94k8|Which royal house gave its name to a famous tie knot?|Windsor|Habsburg;Tudor;Bourbon
+1mbe23r|Which paper size do you get when you fold an A4 sheet in half?|A5|A3;A6;A2
+13hrwdx|What do you call someone who makes coffee for a living?|barista|Sommelier=sommelier;Concierge=concierge;Butler=butler
+8lb919|Which country has the internet ending .ch?|Switzerland|China;Chile;Tschechien=Czechia
+1wtib6b|Which country has the internet ending .at?|Austria|Australien=Australia;Belgien=Belgium;Andorra
+1bvzoss|Which country has the internet ending .es?|Spain|Estland=Estonia;Schweden=Sweden;El Salvador
+1u8sw6w|Which country has the internet ending .se?|Sweden|Serbien=Serbia;Schweiz=Switzerland;Senegal
+4r4w5n|Which country has the internet ending .it?|Italy|Island=Iceland;Israel;Irland=Ireland
+14883n6|Which country has the internet ending .ie?|Ireland|Italien=Italy;Island=Iceland;Indien=India
+os8tds|Which country has the internet ending .nz?|New Zealand|Niederlande=Netherlands;Norwegen=Norway;Namibia
+xx82ai|Which country has the internet ending .ua?|Ukraine|Uganda;Uruguay;Usbekistan=Uzbekistan
+149zhg0|Which country has the internet ending .is?|Iceland|Israel;Irland=Ireland;Italien=Italy
+yweofe|Which country has the internet ending .hr?|Croatia|Ungarn=Hungary;Honduras;Haiti
+dy7rya|Which country has the internet ending .lv?|Latvia|Litauen=Lithuania;Luxemburg=Luxembourg;Liechtenstein
+waj08r|Which country has the internet ending .za?|South Africa|Sambia=Zambia;Simbabwe=Zimbabwe;Tansania=Tanzania
+ccgteu|Which country has the internet ending .ee?|Estonia|Ägypten=Egypt;Äthiopien=Ethiopia;Ecuador
+1sotbga|Which country has the internet ending .tv?|Tuvalu|Tansania=Tanzania;Taiwan;Vietnam
+jdwkrm|Which country has the internet ending .ma?|Morocco|Madagaskar=Madagascar;Malta;Malaysia
+dxpsun|Which country has the internet ending .lk?|Sri Lanka|Libyen=Libya;Liberia;Libanon=Lebanon
+figt6t|Which country has the internet ending .kh?|Cambodia|Kasachstan=Kazakhstan;Kenia=Kenya;Kirgisistan=Kyrgyzstan
 `;
