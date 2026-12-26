@@ -98,7 +98,7 @@ Welches Tier ist kein Bremer Stadtmusikant: Esel, Hund, Katze, Hahn oder Pferd?|
 Wohin wollen die Bremer Stadtmusikanten?|Bremen|1
 Wie viele Tiere sind die Bremer Stadtmusikanten?|4|vier|2
 Wie heißen die zwei Brüder, die das Märchenbuch „Kinder- und Hausmärchen“ sammelten?|Jacob und Wilhelm Grimm|Jacob und Wilhelm|1
-Was muss der Frosch im Märchen „Der Froschkönig“ tun, damit er zum Prinzen wird? (Nach dem Märchen der Brüder Grimm)|An die Wand geworfen werden|An die Wand geworfen|3
+Was muss der Frosch im Märchen „Der Froschkönig“ tun, damit er zum Prinzen wird? (Nach dem Märchen der Brüder Grimm)|Er wird an die Wand geworfen|An die Wand geworfen|3
 Was verliert die Prinzessin im Märchen „Der Froschkönig“ im Brunnen?|Goldene Kugel|goldene Kugel|2
 Wie heißt der kleine Mann, der Stroh zu Gold spinnt?|Rumpelstilzchen|1
 Was muss die Müllerstochter bei Rumpelstilzchen erraten?|Seinen Namen|Name|1

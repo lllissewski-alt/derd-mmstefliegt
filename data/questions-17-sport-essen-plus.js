@@ -6,7 +6,7 @@ Sport|Welches Land gewann die Fußball-WM 2014?|Deutschland|Brasilien|Argentinie
 Sport|Welches Land gewann die Fußball-WM 2010?|Spanien|Niederlande|Deutschland|Italien|2
 Sport|Welches Land gewann die Fußball-WM 2018?|Frankreich|Kroatien|Belgien|Brasilien|1
 Sport|Welches Land gewann die Fußball-WM 2022 in Katar?|Argentinien|Frankreich|Kroatien|Marokko|1
-Sport|Wer ist Rekordtorschütze der Fußball-Weltmeisterschaften?|Miroslav Klose|Pelé|Ronaldo|Gerd Müller|3
+Sport|Wer ist Rekordtorschütze der Fußball-Weltmeisterschaften?|Kylian Mbappé|Lionel Messi|Miroslav Klose|Ronaldo|3
 Sport|Bei welchem Verein spielte Lionel Messi lange Zeit?|FC Barcelona|Real Madrid|Bayern München|Juventus Turin|1
 Sport|Mit welcher Rückennummer ist Cristiano Ronaldo am bekanntesten?|7|10|9|11|2
 Sport|Welcher deutsche Verein trägt den Beinamen Die Roten?|FC Bayern München|Borussia Dortmund|FC Schalke 04|Hertha BSC|1

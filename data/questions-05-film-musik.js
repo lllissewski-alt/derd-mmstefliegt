@@ -414,9 +414,8 @@ Balalaika|Russland|2
 Bouzouki|Griechenland|3
 Ukulele|Hawaii|2
 Kastagnetten|Spanien|2
-Bandoneon|Argentinien|3
+Bandoneon|Deutschland|3
 Zither|Bayern und Österreich|3
-Mundharmonika|USA|3
 Panflöte|Südamerika (Anden)|3
 `;
 const SERIEN = `

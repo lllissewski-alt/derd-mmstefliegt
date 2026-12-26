@@ -1,11 +1,11 @@
 // Sport: Turniere, Vereine, Rekorde, Regeln.
-const WM = `1930 Uruguay|1934 Italien|1938 Italien|1950 Uruguay|1954 Deutschland|1958 Brasilien|1962 Brasilien|1966 England|1970 Brasilien|1974 Deutschland|1978 Argentinien|1982 Italien|1986 Argentinien|1990 Deutschland|1994 Brasilien|1998 Frankreich|2002 Brasilien|2006 Italien|2010 Spanien|2014 Deutschland|2018 Frankreich|2022 Argentinien`;
-const WMORT = `1930 Uruguay|1934 Italien|1938 Frankreich|1950 Brasilien|1954 in der Schweiz|1958 Schweden|1962 Chile|1966 England|1970 Mexiko|1974 Deutschland|1978 Argentinien|1982 Spanien|1986 Mexiko|1990 Italien|1994 USA|1998 Frankreich|2002 Südkorea und Japan|2006 Deutschland|2010 Südafrika|2014 Brasilien|2018 Russland|2022 Katar`;
+const WM = `1930 Uruguay|1934 Italien|1938 Italien|1950 Uruguay|1954 Deutschland|1958 Brasilien|1962 Brasilien|1966 England|1970 Brasilien|1974 Deutschland|1978 Argentinien|1982 Italien|1986 Argentinien|1990 Deutschland|1994 Brasilien|1998 Frankreich|2002 Brasilien|2006 Italien|2010 Spanien|2014 Deutschland|2018 Frankreich|2022 Argentinien|2026 Spanien`;
+const WMORT = `1930 Uruguay|1934 Italien|1938 Frankreich|1950 Brasilien|1954 in der Schweiz|1958 Schweden|1962 Chile|1966 England|1970 Mexiko|1974 Deutschland|1978 Argentinien|1982 Spanien|1986 Mexiko|1990 Italien|1994 USA|1998 Frankreich|2002 Südkorea und Japan|2006 Deutschland|2010 Südafrika|2014 Brasilien|2018 Russland|2022 Katar|2026 USA, Kanada und Mexiko`;
 const EM = `1960 Sowjetunion|1964 Spanien|1968 Italien|1972 Westdeutschland|1976 Tschechoslowakei|1980 Westdeutschland|1984 Frankreich|1988 Niederlande|1992 Dänemark|1996 Deutschland|2000 Frankreich|2004 Griechenland|2008 Spanien|2012 Spanien|2016 Portugal|2020 Italien|2024 Spanien`;
 const FWM = `1991 USA|1995 Norwegen|1999 USA|2003 Deutschland|2007 Deutschland|2011 Japan|2015 USA|2019 USA|2023 Spanien`;
 const SOMMER = `1896 Athen|1900 Paris|1904 St. Louis|1908 London|1912 Stockholm|1920 Antwerpen|1924 Paris|1928 Amsterdam|1932 Los Angeles|1936 Berlin|1948 London|1952 Helsinki|1956 Melbourne|1960 Rom|1964 Tokio|1968 Mexiko-Stadt|1972 München|1976 Montreal|1980 Moskau|1984 Los Angeles|1988 Seoul|1992 Barcelona|1996 Atlanta|2000 Sydney|2004 Athen|2008 Peking|2012 London|2016 Rio de Janeiro|2024 Paris`;
 const WINTER = `1924 Chamonix|1928 St. Moritz|1932 Lake Placid|1936 Garmisch-Partenkirchen|1952 Oslo|1956 Cortina d’Ampezzo|1964 Innsbruck|1968 Grenoble|1972 Sapporo|1984 Sarajevo|1988 Calgary|1992 Albertville|1994 Lillehammer|1998 Nagano|2002 Salt Lake City|2006 Turin|2010 Vancouver|2014 Sotschi|2018 Pyeongchang|2022 Peking`;
-const CL = `1997 Borussia Dortmund|1999 Manchester United|2001 FC Bayern München|2005 FC Liverpool|2007 AC Mailand|2008 Manchester United|2009 FC Barcelona|2010 Inter Mailand|2011 FC Barcelona|2012 FC Chelsea|2013 FC Bayern München|2014 Real Madrid|2015 FC Barcelona|2016 Real Madrid|2017 Real Madrid|2018 Real Madrid|2019 FC Liverpool|2020 FC Bayern München|2021 FC Chelsea|2022 Real Madrid|2023 Manchester City|2024 Real Madrid|2025 Paris Saint-Germain`;
+const CL = `1997 Borussia Dortmund|1999 Manchester United|2001 FC Bayern München|2005 FC Liverpool|2007 AC Mailand|2008 Manchester United|2009 FC Barcelona|2010 Inter Mailand|2011 FC Barcelona|2012 FC Chelsea|2013 FC Bayern München|2014 Real Madrid|2015 FC Barcelona|2016 Real Madrid|2017 Real Madrid|2018 Real Madrid|2019 FC Liverpool|2020 FC Bayern München|2021 FC Chelsea|2022 Real Madrid|2023 Manchester City|2024 Real Madrid|2025 Paris Saint-Germain|2026 Paris Saint-Germain`;
 const MEISTER = `2003/04 Werder Bremen|2006/07 VfB Stuttgart|2007/08 FC Bayern München|2008/09 VfL Wolfsburg|2010/11 Borussia Dortmund|2011/12 Borussia Dortmund|2023/24 Bayer 04 Leverkusen|2024/25 FC Bayern München|1997/98 1. FC Kaiserslautern|1995/96 Borussia Dortmund`;
 // Stadion|Verein|Stufe
 const STADIEN = `
@@ -37,8 +37,6 @@ Parc des Princes|Paris Saint-Germain|2
 La Bombonera|Boca Juniors|3
 Estádio da Luz|Benfica Lissabon|3
 Celtic Park|Celtic Glasgow|3
-Wembley-Stadion|englische Nationalmannschaft|2
-Maracanã|Rio de Janeiro (berühmtes Fußballstadion)|2
 `;
 const SPITZ = `
 Die Knappen|FC Schalke 04|2
@@ -116,7 +114,7 @@ Welcher Boxer wurde „The Greatest“ genannt?|Muhammad Ali|Ali|1
 Welche deutschen Brüder waren lange Schwergewichtsweltmeister im Boxen?|Klitschko|Wladimir und Vitali Klitschko|Die Klitschkos|2
 Wie heißt der schnellste Sprinter der Welt über 100 Meter (Weltrekord 9,58 s)?|Usain Bolt|Bolt|1
 Welcher Schwimmer gewann insgesamt 23 olympische Goldmedaillen?|Michael Phelps|Phelps|2
-Wer ist Rekordtorschütze der Fußball-Weltmeisterschaften mit 16 Toren?|Miroslav Klose|Klose|2
+Welcher Deutsche schoss bei Fußball-Weltmeisterschaften insgesamt 16 Tore?|Miroslav Klose|Klose|2
 Wer ist Rekordtorschütze der Bundesliga mit 365 Toren?|Gerd Müller|Müller|2
 Wer hat die meisten Länderspiele für Deutschland (150)?|Lothar Matthäus|Matthäus|3
 Wer wird „Der Kaiser“ genannt?|Franz Beckenbauer|Beckenbauer|1
@@ -184,7 +182,7 @@ module.exports = (api) => {
   const Y = (t) => t.split("|").map((x) => { const i = x.indexOf(" "); return [x.slice(0, i), x.slice(i + 1)]; });
   const wm = Y(WM), wo = Y(WMORT);
   for (const [y, w] of wm) out.push(api.T("Sport", `Wer wurde ${y} Fußball-Weltmeister der Männer?`, w, { lvl: +y >= 1990 ? 1 : 2, g: "wm-land", f: "wm-sieger" }));
-  for (const [y, w] of wo) out.push(api.T("Sport", `In welchem Land (oder in welchen Ländern) fand die Fußball-WM ${y} statt?`, [w.replace("in der ", ""), ...w.split(" und ")], { lvl: +y >= 1998 ? 1 : 2, g: "wm-land", f: "wm-ort" }));
+  for (const [y, w] of wo) out.push(api.T("Sport", `In welchem Land (oder in welchen Ländern) fand die Fußball-WM ${y} statt?`, [w.replace("in der ", ""), ...w.split(/, | und /)], { lvl: +y >= 1998 ? 1 : 2, g: "wm-land", f: "wm-ort" }));
   api.extra("wm-land", ["Deutschland", "Italien", "Frankreich", "Spanien", "England", "Brasilien", "Argentinien", "Uruguay", "Niederlande", "Portugal", "Kroatien", "Russland", "Mexiko", "USA", "Schweden", "Belgien"]);
   for (const [y, w] of Y(EM)) out.push(api.T("Sport", `Wer wurde ${y} Fußball-Europameister der Männer?`, w === "Westdeutschland" ? [w, "Deutschland", "BRD"] : w, { lvl: +y >= 1996 ? 1 : 3, g: "wm-land", f: "em-sieger" }));
   for (const [y, w] of Y(FWM)) out.push(api.T("Sport", `Wer wurde ${y} Fußball-Weltmeister der Frauen?`, w, { lvl: +y >= 2011 ? 2 : 3, g: "wm-land", f: "fwm-sieger" }));

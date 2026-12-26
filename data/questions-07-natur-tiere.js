@@ -136,7 +136,7 @@ Welche Frucht trägt die Rotbuche?|Bucheckern|Bucheckern|3
 Welche Frucht trägt die Rosskastanie?|Kastanie|Rosskastanie|1
 Welcher Nadelbaum wirft im Herbst seine Nadeln ab?|Lärche|3
 Welcher Baum hat eine weiße Rinde mit dunklen Streifen?|Birke|2
-Welcher ist der häufigste Baum in Deutschland?|Fichte|3
+Welcher ist der häufigste Baum in Deutschland?|Kiefer|Waldkiefer|Föhre|3
 Welcher ist der größte Baum der Welt (nach Volumen)?|Mammutbaum|Riesenmammutbaum|3
 Welche Pflanze ist als „Pusteblume“ bekannt?|Löwenzahn|1
 Welche Pflanze wächst als Frühlingsblume aus einer Zwiebel und ist das Symbol der Niederlande?|Tulpe|1

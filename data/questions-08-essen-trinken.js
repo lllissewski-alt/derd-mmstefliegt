@@ -51,8 +51,6 @@ Haggis|Schottland|2
 Irish Stew|Irland|3
 Tajine|Marokko|2
 Couscous|Marokko|2
-Falafel|Israel|2
-Hummus|Libanon|2
 Köttbullar|Schweden|2
 Stroopwafel|Niederlande|2
 Pommes frites|Belgien|2
@@ -70,7 +68,6 @@ Spätzle|Deutschland|2
 Königsberger Klopse|Deutschland|3
 Pavlova|Neuseeland|3
 Chatschapuri|Georgien|3
-Knödel mit Rahmsauce (Svíčková)|Tschechien|3
 `;
 // Käse|Land|Stufe
 const KAESE = `

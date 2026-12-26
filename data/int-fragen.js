@@ -649,7 +649,7 @@ fp2r3x|What is an official language of Kosovo?|Albanian and Serbian;Albanian|
 zzvf7k|What currency is used in Greece?|euro|
 ol9kbs|What is the capital of Bulgaria?|Sofia|
 16o86yj|Which continent is Bulgaria on?|Europe|Asien=Asia;Afrika=Africa;Nordamerika=North America;Südamerika=South America;Australien=Australia
-14m8f97|What currency is used in Bulgaria?|lev|
+14m8f97|What currency is used in Bulgaria?|euro|
 1xedth0|Which continent is Romania on?|Europe|Asien=Asia;Afrika=Africa;Nordamerika=North America;Südamerika=South America;Australien=Australia
 izh3sk|What currency is used in Romania?|leu|
 3gyddf|What is the capital of Moldova?|Chisinau|
@@ -715,7 +715,7 @@ yhhpcd|What is an official language of Pakistan?|Urdu and English;Urdu|
 14r4qo4|Which continent is Bangladesh on?|Asia|Europa=Europe;Afrika=Africa;Nordamerika=North America;Südamerika=South America;Australien=Australia
 3525tw|What currency is used in Bangladesh?|taka|
 jfc0ua|What is an official language of Bangladesh?|Bengali|
-8q84pi|What is the capital of Sri Lanka?|Colombo|
+8q84pi|What is the capital of Sri Lanka?|Sri Jayawardenepura Kotte;Kotte;Sri Jayewardenepura Kotte;Colombo|
 1bnpa1x|Which continent is Sri Lanka on?|Asia|Europa=Europe;Afrika=Africa;Nordamerika=North America;Südamerika=South America;Australien=Australia
 j2zbzz|What is an official language of Sri Lanka?|Sinhala and Tamil;Sinhala|
 14xk1at|What currency is used in the Maldives?|rufiyaa|
@@ -2410,7 +2410,7 @@ nfct5w|Who is the song "Dragostea Din Tei (Numa Numa)" by?|O-Zone|
 hxrpgo|Who is the song "Papaoutai" by?|Stromae|
 sni5cl|Who is the song "Skandal im Sperrbezirk" by?|Spider Murphy Gang|
 1n2ulk6|Who is the song "Looking for Freedom" by?|David Hasselhoff|
-hlx1fk|Who is the song "Ohne dich" by?|Münchener Freiheit|
+hlx1fk|Who is the song "Ohne dich (schlaf ich heut Nacht nicht ein)" by?|Münchener Freiheit|
 1qdlc42|Who is the song "Let It Go" by?|Idina Menzel|
 1rmspm8|Who is the song "Gimme! Gimme! Gimme!" by?|ABBA|
 1oyin6|Who is the song "Zombie" by?|The Cranberries|
@@ -2558,7 +2558,7 @@ encdyp|Which country or region does the instrument "sitar" come from?|India|
 1jp3bow|Which country or region does the instrument "bouzouki" come from?|Greece|
 33i6i5|Which country or region does the instrument "ukulele" come from?|Hawaii|
 m7pdjl|Which country or region does the instrument "castanets" come from?|Spain|
-zlqapu|Which country or region does the instrument "bandoneon" come from?|Argentina|
+zlqapu|Which country or region does the instrument "bandoneon" come from?|Germany|
 1ymq5fm|Which country or region does the instrument "zither" come from?|Bavaria and Austria;Bavaria;Austria|
 1ts3sk|Which country or region does the instrument "harmonica" come from?|USA;United States;US;America|
 siz852|Which country or region does the instrument "pan flute" come from?|the Andes;South America|
@@ -4500,7 +4500,7 @@ wr16te|What is the male hero of The Last of Us called?|Joel|Nathan Drake;Master 
 sirfyh|Which country won the 2014 football World Cup?|Germany|Brasilien=Brazil;Argentinien=Argentina;Spanien=Spain
 1s1p6qt|Which country won the 2018 football World Cup?|France|Kroatien=Croatia;Belgien=Belgium;Brasilien=Brazil
 umim9s|Which country won the 2022 World Cup in Qatar?|Argentina|Frankreich=France;Kroatien=Croatia;Marokko=Morocco
-4fgxb7|Who has scored the most goals at men's football World Cups?|Miroslav Klose;Klose|Pelé;Ronaldo;Gerd Müller
+4fgxb7|Who has scored the most goals at men's football World Cups?|Kylian Mbappé;Mbappé;Mbappe|Lionel Messi;Miroslav Klose;Ronaldo
 xmfjx1|At which club did Lionel Messi play for many years?|Barcelona;FC Barcelona;Barca|Real Madrid;Bayern München=Bayern Munich;Juventus Turin=Juventus
 1b4yoda|Which shirt number is Cristiano Ronaldo best known for?|7|10;9;11
 1dd8fs|What are the club colours of Borussia Dortmund?|black and yellow;yellow and black|Rot-Weiß=red and white;Blau-Weiß=blue and white;Grün-Weiß=green and white
@@ -5617,4 +5617,8 @@ ccgteu|Which country has the internet ending .ee?|Estonia|Ägypten=Egypt;Äthiop
 jdwkrm|Which country has the internet ending .ma?|Morocco|Madagaskar=Madagascar;Malta;Malaysia
 dxpsun|Which country has the internet ending .lk?|Sri Lanka|Libyen=Libya;Liberia;Libanon=Lebanon
 figt6t|Which country has the internet ending .kh?|Cambodia|Kasachstan=Kazakhstan;Kenia=Kenya;Kirgisistan=Kyrgyzstan
+exqv8d|Which German scored 16 World Cup goals in total?|Miroslav Klose;Klose|
+1i8gkjd|Which country won the 2026 men's football World Cup?|Spain|
+mckxcr|Who won the Champions League in 2026?|Paris Saint-Germain;PSG|
+1bypd95|Which country or countries hosted the 2026 football World Cup?|USA, Canada and Mexico;USA;Canada;Mexico|
 `;

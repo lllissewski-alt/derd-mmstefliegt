@@ -32,7 +32,7 @@ Nordmazedonien|Skopje|eu|Mazedonischer Denar|Mazedonisch|3
 Albanien|Tirana|eu|Lek|Albanisch|2
 Kosovo|Pristina|eu|Euro|Albanisch und Serbisch|3
 Griechenland|Athen|eu|Euro|Griechisch|1
-Bulgarien|Sofia|eu|Lew|Bulgarisch|2
+Bulgarien|Sofia|eu|Euro|Bulgarisch|2
 Rumänien|Bukarest|eu|Leu|Rumänisch|2
 Moldawien|Chișinău|eu|Moldau-Leu|Rumänisch|3
 Ukraine|Kiew|eu|Hrywnja|Ukrainisch|1
@@ -220,7 +220,7 @@ const SUB_EXTRA = {
   "eu-ost": ["Krakau", "Danzig", "Odessa", "Sankt Petersburg", "Brünn", "Košice", "Lwiw"],
   "na-nord": ["New York", "Los Angeles", "Toronto", "Chicago", "Vancouver", "Guadalajara", "Montreal"],
 };
-const MULTI = { "Bolivien": ["Sucre", "La Paz"], "Südafrika": ["Pretoria", "Kapstadt", "Bloemfontein"], "Niederlande": ["Amsterdam"], "Singapur": ["Singapur"], "Monaco": ["Monaco"], "Luxemburg": ["Luxemburg"] };
+const MULTI = { "Sri Lanka": ["Sri Jayewardenepura Kotte", "Sri Jayawardenepura", "Kotte", "Colombo"], "Bolivien": ["Sucre", "La Paz"], "Südafrika": ["Pretoria", "Kapstadt", "Bloemfontein"], "Niederlande": ["Amsterdam"], "Singapur": ["Singapur"], "Monaco": ["Monaco"], "Luxemburg": ["Luxemburg"] };
 
 module.exports = (api) => {
   const out = [];
@@ -230,7 +230,7 @@ module.exports = (api) => {
     out.push(api.T("Geografie", `Wie heißt die Hauptstadt von ${land}?`, MULTI[land] || hs, { lvl, g: "hauptstadt:" + reg, g2: SUBOF[land] ? "hauptstadt:" + SUBOF[land] : undefined, f: "hauptstadt" }));
     if (lvl <= 2 && !/^(Vereinigtes|USA)/.test(land)) out.push(api.T("Geografie", `Auf welchem Kontinent liegt ${land}?`, reg === "na" ? ["Nordamerika", "Mittelamerika", "Amerika"] : reg === "sa" ? ["Südamerika", "Amerika"] : REGION[reg], { lvl: Math.max(1, lvl - 1), d: ["Europa", "Asien", "Afrika", "Nordamerika", "Südamerika", "Australien"], f: "kontinent", g: "kontinent" }));
     out.push(api.T("Geografie", `Welche Währung gilt in ${land}?`, cur === "Renminbi (Yuan)" ? ["Renminbi", "Yuan", "Renminbi (Yuan)"] : cur, { lvl: cur === "Euro" ? 1 : Math.min(3, lvl + 1), g: "waehrung", f: "waehrung" }));
-    out.push(api.T("Geografie", `Welche Sprache ist Amtssprache in ${land}?`, [lang, lang.split(/,| und /)[0]], { lvl, g: "sprache", f: "sprache" }));
+    if (!/^(Mali|Niger)$/.test(land)) out.push(api.T("Geografie", `Welche Sprache ist Amtssprache in ${land}?`, [lang, lang.split(/,| und /)[0]], { lvl, g: "sprache", f: "sprache" }));
   }
   for (const [k, l] of Object.entries(SUB_EXTRA)) api.extra("hauptstadt:" + k, l);
   for (const [reg, l] of Object.entries(CITY_EXTRA)) api.extra("hauptstadt:" + reg, l);
