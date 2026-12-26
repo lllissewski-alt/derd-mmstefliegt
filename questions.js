@@ -345,5 +345,6 @@ function distractors(Q, n) {
   return out;
 }
 
+require("./korrektur")(BASE, EN);   // Sprache glätten, Fehlerhaftes entfernen
 const groupOf = (g) => (g && GROUPS[g] ? [...GROUPS[g].values()] : []);
 module.exports = { TO, DYN, groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };

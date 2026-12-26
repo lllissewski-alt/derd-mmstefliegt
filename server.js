@@ -1,3 +1,4 @@
+require("./schutz");
 const express=require("express"),http=require("http"),{Server}=require("socket.io");
 const app=express(),srv=http.createServer(app),io=new Server(srv);
 app.use(express.static(__dirname+"/public"));
