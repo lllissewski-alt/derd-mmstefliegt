@@ -362,7 +362,7 @@ Wie nennt man die Vorsilbe „un-“ oder „miss-“?|Präfix|Vorsilbe|3
 Wie nennt man die Nachsilbe „-heit“ oder „-keit“?|Suffix|Nachsilbe|3
 Wie viele Silben hat das Wort „Schmetterling“?|3|drei|2
 Wie viele Buchstaben hat das Wort „Rhabarber“?|9|neun|3
-Wie viele Vokale hat das deutsche Alphabet (a, e, i, o, u)?|5|fünf|1
+Wie viele Vokale hat das deutsche Alphabet, wenn man die Umlaute nicht mitzählt?|5|fünf|1
 Wie heißt der Fachbegriff für „Rechtschreibung“?|Orthografie|Orthographie|3
 Welche Sprache hat die meisten Muttersprachler weltweit?|Chinesisch|Mandarin|2
 Welche Sprache spricht man in Brasilien?|Portugiesisch|1

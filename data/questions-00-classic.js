@@ -209,7 +209,7 @@ Wie nennt man eine Figur mit acht Ecken?|Achteck|Oktagon
 Wie viel ist die Quadratwurzel aus 144?|12|zwölf
 Wie viele Grad beträgt die Winkelsumme eines Dreiecks?|180
 Welches Wort passt nicht: Apfel, Birne, Karotte, Banane?|Karotte
-Wie viele Vokale hat das deutsche Alphabet (a, e, i, o, u)?|5|fünf
+Wie viele Vokale hat das deutsche Alphabet, wenn man die Umlaute nicht mitzählt?|5|fünf
 `
 };
 
