@@ -43,18 +43,19 @@ function dayData(day) {
   const old = db.day === day ? db : null;
   if (old) return old;
   const r = rng(seedOf("df-daily|" + day));
-  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !x.img && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel|^Complete the|^Riddle/.test(x.q));
+  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && x.type === "text" && x.lvl <= 2 && !/^https?:/.test(x.img || "") && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel|^Complete the|^Riddle/.test(x.q));
   const cats = shuffle([...new Set(pool.map((x) => x.cat))], r);
   const qs = [];
   for (let i = 0; i < N; i++) {
     const cat = cats[i % cats.length];
-    const wantShow = r() < 0.85, inCat = pool.filter((x) => x.cat === cat), sub = inCat.filter((x) => !x.cmp && !!(x.show || x.open) === wantShow), cand = sub.length ? sub : inCat;
+    const wantImg = i % 4 === 2, inCat = wantImg ? pool.filter((x) => x.img && !qs.some((y) => y.cat === x.cat && y.img)) : pool.filter((x) => x.cat === cat && !x.img);   // 2 von 10 Fragen mit Bild
+    const wantShow = !wantImg && r() < 0.85, sub = inCat.filter((x) => !x.cmp && !!(x.show || x.open) === wantShow), cand = sub.length ? sub : inCat;
     for (let tries = 0; tries < 20 && cand.length; tries++) {
       const x = cand[Math.floor(r() * cand.length)];
       const ds = Q.distractors(x, 3);
       if (ds.length < 3 || qs.some((y) => y.h === x.h)) continue;
       const opts = shuffle([x.a[0], ...ds], r);
-      qs.push({ h: x.h, q: x.qs || x.q, cat: x.cat, opts, ans: x.a[0] }); break;
+      qs.push({ h: x.h, q: x.qs || x.q, img: x.img || "", cat: x.cat, opts, ans: x.a[0] }); break;
     }
   }
   // Fortschritt der Vortage behalten (nur die letzten 7 Tage)
@@ -81,7 +82,7 @@ module.exports = (io) => {
       if (!q) return finish();
       run.t0 = Date.now(); run.open = true;
       if (q.h) brain.mark(s, q.h);
-      s.emit("dq:q", { i: run.i, h: q.h, n: d.qs.length, text: q.q, cat: q.cat, opts: q.opts, ms: MS, score: run.score });
+      s.emit("dq:q", { i: run.i, h: q.h, n: d.qs.length, text: q.q, img: q.img || "", cat: q.cat, opts: q.opts, ms: MS, score: run.score });
       clearTimeout(run.timer); run.timer = setTimeout(() => settle(-1), MS + 1200);
     };
     const settle = (k) => {

@@ -10,7 +10,7 @@ const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.phara
 const rnd = (a, b) => a + Math.random() * (b - a);
 const DEF = EN ? ["City", "Country", "River", "Animal", "Name"] : ["Stadt", "Land", "Fluss", "Tier", "Name"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWZ".split("");
-const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VOTE || 25000, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
+const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VOTE || 0, RES = +process.env.SL_RES || 10000, SLACK = +process.env.SL_SLACK || 3000;
 const NOTIME = +process.env.SL_NOTIME || 600000;   // „Ohne Zeit“: Notbremse nach 10 Minuten, falls jemand nicht mehr reagiert
 const DRAW = +process.env.SL_DRAW || 3000;   // so lange dauert die Buchstaben-Auslosung (letzter Teil: Buchstabe steht fest)
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -26,7 +26,7 @@ module.exports = (io) => {
   const find = (s) => s.sl;
   const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
   const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
-  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: L.all, cats: L.cats, rounds: L.rounds, time: L.time });
+  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: L.all, cats: L.cats, rounds: L.rounds, time: L.time, vt: L.vt });
   const sync = (L) => to(L, "sl:lobby", lobbyState(L));
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(fn, ms); };
   const humans = (L) => L.ps.filter((p) => !p.bot);
@@ -40,6 +40,7 @@ module.exports = (io) => {
     if (L.phase === "lobby") return sync(L);
     to(L, "sl:left", { name: was.name, players: pubPlayers(L) });
     if (L.phase === "play" && L.ps.every((p) => p.fin)) endPlay(L);
+    if (L.phase === "vote" && humans(L).some((p) => p.vok)) votesDone(L);
     if (L.phase === "play" && L.stopBy === was) L.stopBy = null;
   }
 
@@ -93,9 +94,15 @@ module.exports = (io) => {
     const table = L.cats.map((cat, ci) => ({ cat, items: L.ps.map((p) => ({ id: p.s.id, text: p.ans[ci] || "", auto: !!p.ans[ci] && okShape(p.ans[ci], L.letter) })).filter((x) => x.text) }));
     L.table = table;
     clearBots(L);
-    const solo = humans(L).length < 2;
-    to(L, "sl:vote", { letter: L.letter, table, ms: solo ? 0 : VOTE, players: pubPlayers(L) });
-    later(L, solo ? 400 : VOTE + 600, () => score(L));
+    const solo = humans(L).length < 2, vt = VOTE || L.vt * 1000;
+    for (const p of L.ps) p.vok = false;
+    to(L, "sl:vote", { letter: L.letter, table, ms: solo ? 0 : vt, players: pubPlayers(L) });
+    later(L, solo ? 400 : vt + 600, () => score(L));
+  }
+  // Wer mit dem Prüfen fertig ist, drückt „Fertig“. Sind alle fertig, geht es sofort weiter.
+  function votesDone(L) {
+    if (L.phase !== "vote") return; const h = humans(L), n = h.filter((p) => p.vok).length;
+    to(L, "sl:vok", { n, of: h.length }); if (h.length && n === h.length) score(L);
   }
   function rejVote(L, p, c, id) {
     if (L.phase !== "vote") return;
@@ -135,7 +142,7 @@ module.exports = (io) => {
     const me = () => { const L = find(s); return L && { L, p: L.ps.find((x) => x.s === s) }; };
     s.on("sl:create", guard((m) => {
       leave(s);
-      const L = { code: newCode(), ps: [], phase: "lobby", cats: DEF.slice(), all: CATS.slice(), custom: 0, bt: [], rounds: 5, time: 60, usedL: new Set(), round: 0, timer: null }; lobbies.set(L.code, L);
+      const L = { code: newCode(), ps: [], phase: "lobby", cats: DEF.slice(), all: CATS.slice(), custom: 0, bt: [], rounds: 5, time: 60, vt: 60, usedL: new Set(), round: 0, timer: null }; lobbies.set(L.code, L);
       L.ps.push(who(m)); s.sl = L; sync(L);
     }));
     s.on("sl:join", guard((m) => {
@@ -152,6 +159,7 @@ module.exports = (io) => {
       if (Array.isArray(m.cats)) { const c = [...new Set(m.cats)].filter((v) => L.all.includes(v)).slice(0, 8); if (c.length >= 3) L.cats = L.all.filter((v) => c.includes(v)); }
       if ([3, 5, 8].includes(+m.rounds)) L.rounds = +m.rounds;
       if ([0, 45, 60, 90].includes(m.time)) L.time = +m.time;
+      if ([30, 60, 90, 120].includes(m.vt)) L.vt = m.vt;   // Zeit zum Abstimmen
       sync(L);
     }));
     s.on("sl:addcat", guard((m) => {
@@ -182,6 +190,7 @@ module.exports = (io) => {
     s.on("sl:stop", guard((m) => { const x = me(); if (x && x.p) stop(x.L, x.p, m.a); }));
     s.on("sl:fin", guard((m) => { const x = me(); if (x && x.p) submit(x.L, x.p, m.a); }));
     s.on("sl:rej", guard((m) => { const x = me(); if (x && x.p) rejVote(x.L, x.p, m.c, String(m.id)); }));
+    s.on("sl:vok", guard(() => { const x = me(); if (!x || !x.p || x.L.phase !== "vote") return; x.p.vok = !x.p.vok; votesDone(x.L); }));
     s.on("sl:skip", guard(() => { const x = me(); if (x && x.L.ps[0].s === s && x.L.phase === "res") (x.L.round >= x.L.rounds ? finish : startRound)(x.L); }));
     s.on("sl:again", guard(() => {
       const x = me(); if (!x || x.L.phase !== "end" || x.L.ps[0].s !== s) return;

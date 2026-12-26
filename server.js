@@ -226,7 +226,7 @@ s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
-if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}brain.attach(io)}
+if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}require("./modus")(io,{drop,slf:LANG!=="int"});brain.attach(io)}
 require("./contact")(app);require("./rank").admin(app);
 // Deutsch läuft wie immer auf "/", die anderen Sprachen auf "/en" usw.
 for(const l of LG.langs)LG.withLang(l,()=>{if(l==="de")return game(io,l);const n=io.of("/"+l);if(l==="int")return game(require("./inter")(n,require("./questions")),l);game({on:(e,f)=>n.on(e,f),to:r=>n.to(r),emit:(...a)=>n.emit(...a),sockets:{sockets:n.sockets}},l)});
