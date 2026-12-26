@@ -30,6 +30,7 @@ function game(io,LANG){const en=LANG==="en",main=LANG==="de",KEY=main?KEY0:"";IO
 const {ansKeys,BASE,buildStaticPool,gen:genQ,pickQuestion,pickEst,distractors,famKey}=require("./questions");
 const DIFFTXT={leicht:"leicht und allgemein bekannt",mittel:"mittel bis etwas schwer, nichts, was jeder sofort weiß",schwer:"schwer, für Quiz-Profis, aber fair und eindeutig"};
 const COL=["#7c3aed","#db2777","#f59e0b","#16a34a","#0ea5e9","#ef4444","#14b8a6","#64748b"],JT=["pass","hint","time"];
+const zb=Q=>(Q.multi?"zum Beispiel ":"")+Q.a[0];   // „Nenne …“: mehrere Antworten sind richtig
 const clean=(x,n)=>String(x==null?"":x).replace(/[<>&"'`\u0000-\u001f]/g,"").slice(0,n),cid=x=>/^[a-z0-9_]{1,16}$/.test(String(x))?String(x):"",cleanPid=x=>/^[A-Za-z0-9_-]{8,40}$/.test(String(x))?String(x):"";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.random()*a.length|0],shuf=a=>[...a].sort(()=>Math.random()-.5),rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const DUMB=en?["Pizza","The Moon","Manchester United","42","A dog","Fish and chips","Napoleon","I’ll just say London","Mario","WiFi","Potato","A dinosaur"]:["Pizza","Der Mond","Bayern München","42","Hund","Schnitzel","Napoleon","Ich sag mal Berlin","Mario","WLAN","Kartoffel","Dinosaurier"];
@@ -138,7 +139,7 @@ let a;if(p.bot){await nap(2500+Math.random()*(T-5500));a=botAns(p,Q)}else{const 
 emit(r,"stop");
 if(a==="__pass__"&&!forced){p.dots.push("s");sync(r);emit(r,"verdict",{id:p.id,name:p.name,pass:1});await hear(p.name+" gibt die Frage weiter.",1200);const al=alive(),o=al[(al.indexOf(p)+1)%al.length];if(o&&o!==p)await doTurn(o,Q,"Weitergegeben von "+p.name,true);return}
 const ok=await judge(Q,a,!p.bot),gave=!p.bot&&a!=="(keine Antwort)";if(gave&&Q.h)brain.answer(Q.h,ok,true);p.log.push({q:Q.q,i:Q.img,a,ok,r:Q.a[0]});p.dots.push(ok?"g":"r");sync(r);
-emit(r,"verdict",{id:p.id,name:p.name,a,ok,right:Q.a[0],...brain.extra(Q.h,true)});await hear(ok?"Genau, das stimmt!":"Leider falsch. Die richtige Antwort lautet: "+Q.a[0],1200)}
+emit(r,"verdict",{id:p.id,name:p.name,a,ok,right:zb(Q),...brain.extra(Q.h,true)});await hear(ok?"Genau, das stimmt!":"Leider falsch. Die richtige Antwort lautet: "+zb(Q),1200)}
 let round=0;
 while(alive().length>2){round++;r.rnd=round;const order=alive();order.forEach(p=>{p.log=[];p.dots=[]});sync(r);emit(r,"round",round);await hear("Runde "+round,800);
 for(let k=0;k<r.set.per;k++)for(const p of order){if(p.h<1)continue;await doTurn(p,await nextQ(r),"Runde "+round)}
@@ -159,7 +160,7 @@ emit(r,"q",{id:"all",h:Q.h,text:Q.q,img:Q.img,label:n>r.set.fin?"Stechen":`Final
 const hs=f.filter(p=>!p.bot).map(p=>p.id);let g={};if(hs.length)g=await ask(r,hs,T+1500);else await nap(5000);if(r.dead)throw"x";
 emit(r,"stop");const as=f.map(p=>p.bot?botAns(p,Q):(g[p.id]||"(keine Antwort)"));const res=await Promise.all(f.map((p,i)=>judge(Q,as[i],!p.bot)));
 res.forEach((x,i)=>{if(x)sc[i]++;if(!f[i].bot&&Q.h&&as[i]!=="(keine Antwort)")brain.answer(Q.h,x,true)});
-emit(r,"fverdict",{right:Q.a[0],...brain.extra(Q.h,true),res:f.map((p,i)=>({name:p.name,ok:res[i],a:as[i]})),sc});await hear("Die richtige Antwort lautet: "+Q.a[0],2000)}
+emit(r,"fverdict",{right:zb(Q),...brain.extra(Q.h,true),res:f.map((p,i)=>({name:p.name,ok:res[i],a:as[i]})),sc});await hear("Die richtige Antwort lautet: "+zb(Q),2000)}
 const w=sc[0]>sc[1]?f[0]:f[1];r.ps.filter(p=>!p.bot).forEach(p=>{const k=p.pid||p.id;const b=r.board[k]||(r.board[k]={name:p.name,wins:0,fin:0,games:0});b.name=p.name;b.games++;if(f.includes(p))b.fin++;if(p===w)b.wins++;io.to(p.id).emit("played",[...r.game])});
 emit(r,"end",{id:w.id,name:w.name,av:w.av,sc});await hear(w.name+" gewinnt!",4000);await nap(3000);
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}

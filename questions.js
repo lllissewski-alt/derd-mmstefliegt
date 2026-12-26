@@ -51,6 +51,15 @@ const api = {
     const K = { G: "Geografie", W: "Wissenschaft", H: "Geschichte", F: "Film & Musik", S: "Sport", L: "Sprache & Logik", N: "Natur & Tiere", E: "Essen & Trinken", T: "Technik & Games", C: "Comics & Märchen", P: "Promis & Streamer" };
     return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => { const p = l.split("|"); if (p.length !== 7 || !K[p[0]] || !/^[123]$/.test(p[6])) { console.error("Englische Frage fehlerhaft:", l); return null; } return { cat: K[p[0]], q: p[1], a: p[2].split(";"), d: p.slice(3, 6), type: "text", lvl: +p[6], fixed: true, show: true, ...extra }; }).filter(Boolean);
   },
+  // Neue Fragetypen (Pakete 24 bis 31). Zeile: "Stufe|Richtig;auch richtig|Text|falsch;falsch;falsch". Stufe 1 = leicht, 2-4 = mittel, 5 = schwer (zugleich Punktestufe im Quiz-Board).
+  // o: cat = Thema im Hauptspiel, t = Buchstabe des Board-Themas, q = Satzvorlage mit $, g = Gruppe (liefert die falschen Antworten), f = Fragetyp, multi = mehrere richtige Antworten
+  neu(o, txt) {
+    return txt.trim().split("\n").filter((l) => l.includes("|")).map((l) => {
+      const p = l.split("|"), m = /^([A-Za-z]?)([1-5])$/.exec(p[0]); if (!m || p.length < 3) { console.error("Neue Frage fehlerhaft:", l); return null; }
+      const x = { cat: o.cat, q: o.q ? o.q.replace("$", p[2]) : p[2], a: p[1].split(";"), type: "text", lvl: [1, 2, 2, 2, 3][m[2] - 1], fixed: true, show: true, th: (m[1] || o.t) + m[2] };
+      if (p[3]) x.d = p[3].split(";"); if (o.g && !p[3]) x.g = o.g; if (o.f) x.f = o.f; if (o.multi) x.multi = true; return x;
+    }).filter(Boolean);
+  },
   // Einzelne Frage: T(Kategorie, Frage, Antwort(en), {lvl, g, f, d, img})
   T(cat, q, a, o = {}) { return { cat, q, a: [].concat(a), type: "text", lvl: 2, ...o }; },
   // Schätzfrage mit Zahl
@@ -249,7 +258,7 @@ const AK = new WeakMap();
 const ansKeys = (x) => {
   if (!x || !x.a) return [];
   let k = AK.get(x); if (k) return k;
-  k = (x.cmp || x.type === "est" || x.type === "num" || /^Wahr oder falsch/.test(x.q || "")) ? [] :
+  k = (x.cmp || x.multi || x.type === "est" || x.type === "num" || /^Wahr oder falsch/.test(x.q || "")) ? [] :
     [...new Set(x.a.map((s) => "A|" + String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim()).filter((s) => s.length >= 6 && !/^A\|\d+$/.test(s)))];
   AK.set(x, k); return k;
 };

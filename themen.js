@@ -23,8 +23,8 @@ const cats = (typed) => { const P = pool(typed); return Object.values(D.namen).f
 const lvlOf = (x, l) => Math.max(1, Math.min(5, l + (x.lvl - (x.lvl0 || x.lvl))));   // was sich im Spiel als leichter oder schwerer zeigt, rückt eine Stufe
 const fam = (x) => x.f || x.g || "~" + x.h;
 function build(x, typed) {
-  const b = mcq.build(x); if (b) return { ...b, right: x.a[0] };
-  return typed ? { h: x.h, cat: x.cat, q: x.qs || x.q, img: x.img || "", opts: [x.a[0]], ans: 0, lvl: x.lvl, right: x.a[0] } : null;
+  const b = mcq.build(x); if (b) return { ...b, right: (typed && x.multi ? "zum Beispiel " : "") + x.a[0] };
+  return typed ? { h: x.h, cat: x.cat, q: x.qs || x.q, img: x.img || "", opts: [x.a[0]], ans: 0, lvl: x.lvl, right: (x.multi ? "zum Beispiel " : "") + x.a[0] } : null;
 }
 // Fünf Fragen eines Themas, von leicht (100) nach schwer (500). used = schon benutzte Fragen und Antworten, used.avoid = früher gestellte.
 function column(cat, typed, used) {
