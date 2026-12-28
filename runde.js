@@ -24,7 +24,7 @@ const zieh = (L, list, key, ok) => {
 const seen = (a) => new Map((Array.isArray(a) ? a : []).slice(-700).filter((x) => typeof x === "string" && x.length < 160).map((x, i) => [x, i + 1]));
 const NAH = { welt: 150, europa: 60, de: 15 };   // so weit müssen die Orte eines Spiels mindestens auseinanderliegen (nicht erst „Köln“, dann „Kölner Dom“)
 
-// Alle Fragen für Karten-Pin in einer Form: a = Art (ort, verein, land, natur, fluss, wissen), q = Frage, n = Auflösung, h = schwer, t = Tipp zur Halbzeit
+// Alle Fragen für Karten-Pin in einer Form: a = Art (ort, verein, land, natur, fluss, wissen), q = Frage, n = Auflösung, h = schwer, t = Tipp für die letzten 5 Sekunden
 const POOL = {}, ART = { ort: "orte", verein: "verein", land: "land", natur: "natur", fluss: "natur", wissen: "wissen" }, WAS = ["orte", "land", "natur", "wissen", "verein"];
 for (const reg in WEITE) {
   const P = (POOL[reg] = Object.fromEntries(WAS.map((w) => [w, []]))), hin = (k, n) => { const t = MEHR.tipp[k] && MEHR.tipp[k][n]; return t ? "liegt in: " + t : ""; };
@@ -103,7 +103,7 @@ module.exports = (io) => {
       const o = L.cur = zieh(L, auswahl(L), (x) => x.k, (x) => !L.nah.some((n) => km(n.la, n.lo, x.la, x.lo) < NAH[L.reg])); L.nah.push(o);
       to(L, "pk:round", { ...base, reg: L.reg, q: o.q, art: o.a, verein: o.a === "verein", rang: !!L.rang, k: o.k, tipp: !!o.t });
       L.ende = Date.now() + ms; L.eil = L.tippDa = false;
-      if (o.t) L.bt.push(setTimeout(() => tipp(L, o), ms / 2));   // Tipp zur Halbzeit, für alle gleich
+      if (o.t) L.bt.push(setTimeout(() => tipp(L, o), ms > EIL ? ms - EIL : ms / 2));   // Tipp in den letzten 5 Sekunden, aber nur, wenn bis dahin noch keiner festgelegt hat
       for (const b of L.ps.filter((p) => p.bot)) L.bt.push(setTimeout(() => botPin(L, b, o), ms * (0.2 + Math.random() * 0.6)));
     } else {
       const eher = L.art === "eher" || L.art === "mix" && L.ps.length > 2 && L.round % 2 === 0;
@@ -126,10 +126,10 @@ module.exports = (io) => {
   }
   const tipp = (L, o) => { if (L.phase !== "play" || L.cur !== o || L.tippDa || !o.t) return; L.tippDa = true; to(L, "pk:tipp", { t: o.t }); };
   const botPin = (L, b, o) => { if (L.phase !== "play" || L.cur !== o || b.ok) return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, o.la + r * Math.sin(w))), Math.max(-179, Math.min(179, o.lo + r * Math.cos(w)))]; b.ok = true; check(L); };
-  // Karten-Pin: Sobald der erste echte Spieler festgelegt hat, bleiben den anderen noch 5 Sekunden (der Tipp kommt dann sofort)
+  // Karten-Pin: Sobald der erste echte Spieler festgelegt hat, bleiben den anderen noch 5 Sekunden (einen Tipp gibt es dann nicht mehr)
   const eile = (L, p) => {
     if (L.phase !== "play" || L.eil || L.ende - Date.now() <= EIL || L.ps.every((q) => q.ok)) return;
-    L.eil = true; const o = L.cur; clearBots(L); L.ende = Date.now() + EIL; to(L, "pk:eil", { ms: EIL, id: p.s.id, name: p.name }); tipp(L, o); later(L, EIL + SLACK, () => solve(L));
+    L.eil = true; const o = L.cur; clearBots(L); L.ende = Date.now() + EIL; to(L, "pk:eil", { ms: EIL, id: p.s.id, name: p.name }); later(L, EIL + SLACK, () => solve(L));
     const allein = humans(L).every((q) => q.ok); for (const b of L.ps.filter((q) => q.bot && !q.ok)) L.bt.push(setTimeout(() => botPin(L, b, o), allein ? 300 + Math.random() * 900 : EIL * (0.2 + Math.random() * 0.6)));
   };
   const check = (L) => { if (L.phase !== "play") return; if (L.ps.every((p) => p.ok)) return solve(L); to(L, "pk:done", { ids: L.ps.filter((p) => p.ok).map((p) => p.s.id) }); };
