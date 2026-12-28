@@ -9,7 +9,7 @@ module.exports = (io, { drop, slf = true, runde = true }) => {
   // In welcher privaten Lobby ist der Spieler gerade? (nur vor oder nach einem Spiel)
   const where = (s) => {
     if (s.rm) { const r = s.rm, hs = r.ps.filter((p) => !p.bot); return r.pub || r.on ? null : { mode: "priv", code: r.code, host: hs[0] && hs[0].id === s.id, all: hs.map((p) => sockOf(p.id)).filter(Boolean) }; }
-    const L = s.bl || s.sl || s.pk; if (!L || (L.phase !== "lobby" && L.phase !== "end")) return null;
+    const L = s.bl || s.sl || s.pk; if (!L || L.rang || (L.phase !== "lobby" && L.phase !== "end")) return null;
     return { mode: s.bl ? "board" : s.sl ? "slf" : L.mode, code: L.code, host: L.ps[0].s === s, all: L.ps.filter((p) => !p.bot).map((p) => p.s) };
   };
   const quit = (s) => { if (s.rm) drop(s); for (const [k, ev] of [["bl", "bd:leave"], ["sl", "sl:leave"], ["pk", "pk:leave"]]) if (s[k]) s.listeners(ev).forEach((f) => f()); };

@@ -1,7 +1,8 @@
 // Zwei Runden-Modi mit gemeinsamer Lobby (nur Deutsch):
 //   pin = Karten-Pin: Ort auf der Landkarte treffen, je näher, desto mehr Punkte (allein, mit Bots oder Freunden)
-//   wer = Wer kennt wen?: Fragen über die eigene Gruppe (2 bis 8 Spieler, keine Bots)
-const LG = require("./sprachen"), LANG = global.QLANG || "de", ORTE = require("./data/orte"), { UEBER, EHER } = require("./data/kennt");
+//         dazu Ranked allein (rangpin.js)
+//   wer = Wer kennt wen?: Fragen über die eigene Gruppe (2 bis 8 Spieler, auch mit Bots; gefragt wird nur nach echten Spielern)
+const LG = require("./sprachen"), LANG = global.QLANG || "de", ORTE = require("./data/orte"), { THEMEN, UEBER, EHER } = require("./data/kennt"), RP = require("./rangpin"), { readToken } = require("./accounts");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n), FID = /^[A-Z0-9]{6,10}$/;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, TIME = +process.env.PK_TIME || 0, SLACK = 600;
 const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
@@ -11,19 +12,20 @@ const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.
 const RAD = Math.PI / 180;
 const km = (a, b, c, d) => { const x = Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); };
 const punkte = (dist, reg) => { const frei = WEITE[reg] / 40; return Math.round(1000 * Math.exp(-Math.max(0, dist - frei) / WEITE[reg])); };
+const TH = new Set(THEMEN.map(([k]) => k)), aktiv = new Set();   // Konten, die gerade ein Rang-Spiel offen haben
 const zieh = (list, used, key) => { let l = list.filter((x) => !used.has(key(x))); if (!l.length) { for (const x of list) used.delete(key(x)); l = list; } const x = l[Math.floor(Math.random() * l.length)]; used.add(key(x)); return x; };
 
 module.exports = (io) => {
   const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
   const humans = (L) => L.ps.filter((p) => !p.bot);
   const pub = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
-  const sync = (L) => to(L, "pk:lobby", { mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own });
+  const sync = (L) => to(L, "pk:lobby", { mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own, was: L.was, bek: L.bek, th: L.th });
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(() => { try { fn(); } catch (e) { console.log("[RUNDE]", e.message); } }, ms); };
   const clearBots = (L) => { L.bt.forEach(clearTimeout); L.bt = []; };
   const must = (L) => (L.mode === "wer" ? 2 : 1);
 
   function leave(s) {
-    const L = s.pk; if (!L) return; s.pk = null;
+    const L = s.pk; if (!L) return; s.pk = null; if (L.rang && L.phase !== "end") rangEnde(L);   // abgebrochen: fehlende Runden zählen 0
     const i = L.ps.findIndex((p) => p.s === s); if (i < 0) return;
     const [was] = L.ps.splice(i, 1);
     if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
@@ -33,6 +35,12 @@ module.exports = (io) => {
     if (L.ps.length < must(L)) return finish(L, "Es sind zu wenige Spieler übrig.");
     if (L.phase === "play") { if (L.about === was) next(L); else check(L); }   // Hauptperson weg: neue Frage
   }
+  function rangEnde(L) {
+    const p = L.ps[0]; aktiv.delete(L.rang); return RP.result(L.rang, p.name, p.av, p.score / L.rounds);
+  }
+  // Welche Orte kommen infrage? Orte, Fußballvereine oder gemischt; „bekannt“ lässt die schwierigen weg.
+  const auswahl = (L) => { const v = L.was === "verein" || (L.was === "mix" && Math.random() < 0.5), l = ORTE[(v ? "v_" : "") + L.reg]; return { v, l: L.bek ? l.filter((o) => !o[3]) : l }; };
+  const thema = (L, l) => (L.th.length ? l.filter((x) => L.th.includes(x.k)) : l);
   function next(L) {
     clearTimeout(L.timer); clearBots(L);
     if (L.round >= L.rounds) return finish(L);
@@ -40,17 +48,25 @@ module.exports = (io) => {
     for (const p of L.ps) { p.a = null; p.ok = false; }
     const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L) };
     if (L.mode === "pin") {
-      L.cur = zieh(ORTE[L.reg], L.used, (o) => L.reg + o[0]); to(L, "pk:round", { ...base, reg: L.reg, q: L.cur[0] });
+      if (L.rang) L.reg = ["welt", "europa", "de"][L.round % 3];
+      const { v, l } = auswahl(L); L.cur = zieh(l, L.used, (o) => L.reg + (v ? "v" : "") + o[0]); L.verein = v; to(L, "pk:round", { ...base, reg: L.reg, q: L.cur[0], verein: v, rang: !!L.rang });
       for (const b of L.ps.filter((p) => p.bot)) L.bt.push(setTimeout(() => { if (L.phase !== "play") return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, L.cur[1] + r * Math.sin(w))), Math.max(-179, Math.min(179, L.cur[2] + r * Math.cos(w)))]; b.ok = true; check(L); }, ms * (0.2 + Math.random() * 0.6)));
     } else {
       const eher = L.art === "eher" || L.art === "mix" && L.ps.length > 2 && L.round % 2 === 0;
       if (eher) {
-        const own = L.own.filter((q) => !L.used.has("o" + q)), q = own.length ? own[0] : zieh(EHER, L.used, (x) => "e" + x); if (own.length) L.used.add("o" + q);
+        const own = L.own.filter((q) => !L.used.has("o" + q)), q = own.length ? own[0] : zieh(thema(L, EHER), L.used, (x) => "e" + x.q).q; if (own.length) L.used.add("o" + q);
         L.cur = { q, ids: L.ps.map((p) => p.s.id) }; to(L, "pk:round", { ...base, art: "eher", q });
       } else {
-        const wenig = Math.min(...L.ps.map((p) => p.dran)), l = L.ps.filter((p) => p.dran === wenig); L.about = l[Math.floor(Math.random() * l.length)]; L.about.dran++;   // alle kommen gleich oft dran
-        L.cur = zieh(UEBER, L.used, (x) => "u" + x.q); to(L, "pk:round", { ...base, art: "ueber", q: L.cur.q, opts: L.cur.o, about: L.about.s.id });
+        const hs = humans(L), wenig = Math.min(...hs.map((p) => p.dran)), l = hs.filter((p) => p.dran === wenig); L.about = l[Math.floor(Math.random() * l.length)]; L.about.dran++;   // alle kommen gleich oft dran
+        L.cur = zieh(thema(L, UEBER), L.used, (x) => "u" + x.q); to(L, "pk:round", { ...base, art: "ueber", q: L.cur.q, opts: L.cur.o, about: L.about.s.id });
       }
+      // Bots raten bzw. stimmen ab. Beim Abstimmen schließen sie sich manchmal einer Stimme an, damit Mehrheiten entstehen.
+      for (const b of L.ps.filter((p) => p.bot)) L.bt.push(setTimeout(() => {
+        if (L.phase !== "play") return;
+        if (L.about) b.a = Math.floor(Math.random() * L.cur.o.length);
+        else { const da = L.ps.map((p) => p.a).filter((a) => a && L.ps.some((p) => p.s.id === a)), l = da.length && Math.random() < 0.45 ? da : L.ps.map((p) => p.s.id); b.a = l[Math.floor(Math.random() * l.length)]; }
+        b.ok = true; check(L);
+      }, Math.min(ms * 0.7, 2000 + Math.random() * 6000)));
     }
     later(L, ms + SLACK, () => solve(L));
   }
@@ -59,7 +75,7 @@ module.exports = (io) => {
     if (L.phase !== "play") return; clearTimeout(L.timer); clearBots(L);
     const gain = new Map(L.ps.map((p) => [p, 0])), out = { mode: L.mode, last: L.round >= L.rounds, ms: RES };
     if (L.mode === "pin") {
-      const [name, la, lo] = L.cur; out.reg = L.reg; out.ort = { name, la, lo };
+      const [name, la, lo] = L.cur; out.reg = L.reg; out.rang = !!L.rang; out.ort = { name: L.verein ? name + (name.includes(L.cur[4]) ? "" : " (" + L.cur[4] + ")") : name, la, lo };
       out.pins = L.ps.map((p) => { const d = p.a ? km(la, lo, p.a[0], p.a[1]) : null; if (d != null) gain.set(p, punkte(d, L.reg)); return { id: p.s.id, la: p.a && p.a[0], lo: p.a && p.a[1], km: d == null ? null : Math.round(d) }; });
     } else if (L.about) {
       const r = L.about.a; out.art = "ueber"; out.about = L.about.s.id; out.q = L.cur.q; out.opts = L.cur.o; out.right = r; out.picks = L.ps.map((p) => ({ id: p.s.id, a: p.a }));
@@ -75,8 +91,8 @@ module.exports = (io) => {
   }
   function finish(L, why) {
     clearTimeout(L.timer); clearBots(L); L.phase = "end";
-    const l = pub(L).sort((a, b) => b.score - a.score), top = l[0] ? l[0].score : 0;
-    to(L, "pk:end", { mode: L.mode, players: l, winners: l.filter((p) => p.score === top).map((p) => p.id), why: why || "" });
+    const rk = L.rang ? rangEnde(L) : undefined, l = pub(L).sort((a, b) => b.score - a.score), top = l[0] ? l[0].score : 0;
+    to(L, "pk:end", { mode: L.mode, players: l, winners: l.filter((p) => p.score === top).map((p) => p.id), why: why || "", rk });
   }
 
   io.on("connection", (s) => {
@@ -86,7 +102,7 @@ module.exports = (io) => {
     const hostIn = (...ph) => { const x = me(); return x && x.L.ps[0].s === s && ph.includes(x.L.phase) ? x.L : null; };
     s.on("pk:create", guard((m) => {
       const mode = m.mode === "wer" ? "wer" : "pin"; leave(s);
-      const L = { mode, code: newCode(), ps: [who(m)], phase: "lobby", rounds: mode === "pin" ? 5 : 10, time: mode === "pin" ? 20 : 30, reg: "welt", art: "mix", own: [], used: new Set(), bt: [], round: 0, timer: null };
+      const L = { mode, code: newCode(), ps: [who(m)], phase: "lobby", rounds: mode === "pin" ? 5 : 10, time: mode === "pin" ? 20 : 30, reg: "welt", art: "mix", own: [], was: "orte", bek: true, th: [], used: new Set(), bt: [], round: 0, timer: null };
       lobbies.set(L.code, L); s.pk = L; sync(L);
     }));
     s.on("pk:join", guard((m) => {
@@ -104,6 +120,9 @@ module.exports = (io) => {
       if ([15, 20, 30, 45].includes(m.time)) L.time = m.time;
       if (Object.hasOwn(WEITE, String(m.reg))) L.reg = m.reg;
       if (["mix", "ueber", "eher"].includes(m.art)) L.art = m.art;
+      if (["orte", "verein", "mix"].includes(m.was)) L.was = m.was;
+      if (typeof m.bek === "boolean") L.bek = m.bek;
+      if (Array.isArray(m.th)) { L.th = [...new Set(m.th)].filter((t) => TH.has(t)); if (L.th.length === TH.size) L.th = []; }
       sync(L);
     }));
     s.on("pk:own", guard((m) => {   // eigene „Wer würde am ehesten“-Fragen
@@ -115,7 +134,7 @@ module.exports = (io) => {
       L.own.push(q); if (L.art === "ueber") L.art = "mix"; sync(L);
     }));
     s.on("pk:bots", guard((m) => {
-      const L = hostIn("lobby"); if (!L || L.mode !== "pin") return;
+      const L = hostIn("lobby"); if (!L) return;
       if (m.act === "clear") L.ps = humans(L);
       else { const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length), used = new Set(L.ps.map((p) => p.name));
         while (L.ps.length < Math.min(want, MAXP)) { const b = BOTN.find((q) => !used.has(q[0])) || ["Bot" + L.ps.length, "p.cowboy"]; used.add(b[0]); L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, name: b[0], av: b[1], score: 0, dran: 0, a: null, ok: false, bot: true }); } }
@@ -136,8 +155,21 @@ module.exports = (io) => {
       else { if (!L.cur.ids.includes(m.a) || !L.ps.some((q) => q.s.id === m.a)) return; p.a = m.a; }
       p.ok = true; check(L);
     }));
+    // Rang-Spiel: 10 Orte allein (Welt, Europa und Deutschland im Wechsel), nur mit Konto
+    const konto = async (m) => { await RP.db.ready; return readToken(m && typeof m === "object" ? m.token : ""); };
+    s.on("pk:rstat", async (m) => { try { const u = await konto(m); s.emit("pk:rstat", { acc: !!u, me: u ? RP.view(u) : null, board: RP.board() }); } catch (e) { console.log("[RUNDE]", e.message); } });
+    s.on("pk:rang", async (m) => {
+      try {
+        const u = await konto(m); if (!u) return s.emit("pk:err", "Ranked geht nur mit Konto. Bitte melde dich an.");
+        leave(s); if (!s.connected) return;
+        if (aktiv.has(u)) return s.emit("pk:err", "Du spielst schon in einem anderen Fenster.");
+        aktiv.add(u); const v = RP.view(u);
+        const L = { mode: "pin", code: newCode(), ps: [who(m)], phase: "lobby", rounds: 10, time: 20, reg: "welt", art: "mix", own: [], was: "orte", bek: v.tier < 2, th: [], used: new Set(), bt: [], round: 0, timer: null, rang: u };
+        lobbies.set(L.code, L); s.pk = L; next(L);
+      } catch (e) { console.log("[RUNDE]", e.message); }
+    });
     s.on("pk:skip", guard(() => { const L = hostIn("res"); if (L) next(L); }));
-    s.on("pk:again", guard(() => { const L = hostIn("end"); if (!L) return; L.phase = "lobby"; for (const p of L.ps) p.score = 0; sync(L); }));
+    s.on("pk:again", guard(() => { const L = hostIn("end"); if (!L || L.rang) return; L.phase = "lobby"; for (const p of L.ps) p.score = 0; sync(L); }));
     s.on("pk:inv", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
       for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl && !t.pk) t.emit("pk:inv", { name: x.p.name, code: x.L.code, mode: x.L.mode, titel: NAME[x.L.mode], lang: LANG });
