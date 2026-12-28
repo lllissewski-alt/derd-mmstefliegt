@@ -96,7 +96,7 @@ const FOOD = `
 🧇|Waffel|Pfannkuchen|Cracker|Toast|2
 🍕|Pizza|Quiche|Fladen|Pastete|1
 🍔|Hamburger|Sandwich|Döner|Pizza|1
-🍟|Pommes|Chips|Kroketten|Nuggets|1
+🍟|Pommes|Bratkartoffeln|Kroketten|Nuggets|1
 🌭|Hotdog|Döner|Burger|Wrap|1
 🌮|Taco|Pizza|Sandwich|Brezel|2
 🍝|Spaghetti|Pizza|Reis|Lasagne|1
