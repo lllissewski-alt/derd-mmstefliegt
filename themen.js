@@ -4,6 +4,7 @@ const Q = require("./questions"), brain = require("./brain"), mcq = require("./m
 const EN = global.QLANG === "en", D = require("./data/themen");
 const INFO = new Map();   // Hash -> [Thema, Stufe, tippbar]
 for (const [k, l] of Object.entries(EN ? D.en : D.de)) for (const h of l.split(" ")) INFO.set(h, [D.namen[k[0]], +k[1], k[2] !== "-"]);
+for (const x of Q.BASE) if (x.foto || (x.img || "").startsWith("@pix:/qi/t/") || (x.img || "").startsWith("/qi/t/")) INFO.set(x.h, [D.namen.A, [1, 1, 3, 5][x.lvl] + (x.lvl < 3 && parseInt(x.h, 36) % 2), true]);   // Tierfotos: leicht 1-2, mittel 3-4, schwer 5
 const NOMC = /Ergänze|^Complete the|^Wofür steht (die Abkürzung|[A-Z„])|^What does the abbreviation/;
 const pools = {};
 // Alle Fragen eines Modus: Thema -> Liste von [Frage, Stufe]

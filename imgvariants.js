@@ -12,5 +12,12 @@ module.exports = (BASE) => {
   for (const x of even(flags, 40)) out.push(mk(x, "@pix:" + x.img, "Zu welchem Land gehört diese verpixelte Flagge?", "bild-pixel-flagge", x.lvl + 1));
   for (const x of even(tiere, 25)) out.push(mk(x, "@pix:" + x.img, "Welches Tier wird hier langsam sichtbar?", "bild-pixel-tier", x.lvl));
   for (const x of even(dinge, 20)) out.push(mk(x, "@pix:" + x.img, "Was wird hier langsam sichtbar?", "bild-pixel-ding", x.lvl));
+  // Gibt es Tierfotos, ersetzen sie die Tier-Emojis (nur die Schatten bleiben)
+  const fotos = BASE.filter((x) => x.foto);
+  if (fotos.length) {
+    for (let i = BASE.length - 1; i >= 0; i--) if (tiere.includes(BASE[i])) BASE.splice(i, 1);
+    for (let i = out.length - 1; i >= 0; i--) if (out[i].f === "bild-pixel-tier") out.splice(i, 1);
+    for (const x of even(fotos, 45)) out.push(mk(x, "@pix:" + x.img, "Welches Tier wird hier langsam sichtbar?", "bild-pixel-tier", x.lvl));
+  }
   return out.filter((x) => x.g !== undefined || true);
 };

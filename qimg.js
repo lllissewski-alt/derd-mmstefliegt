@@ -57,7 +57,18 @@ function geo(p) {
 
 const KIND = { clock, cnt, seq, geo };
 let FLAGS = {}; try { FLAGS = require("./data/flags.json"); } catch (e) { console.error("data/flags.json fehlt"); }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+let TF = { fotos: [], BILD: {} }; try { TF = require("./data/tierfotos"); } catch (e) { console.error("data/tierfotos.js fehlt"); }
+const lizUrl = (l) => { const m = l.match(/^CC (BY(?:-SA)?) (\d\.\d)(?: (\w\w))?$/); return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? m[3] + "/" : ""}` : l === "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : ""; };
+// Seite mit allen Fotografen und Lizenzen (bei freien Fotos vorgeschrieben)
+const nachweis = () => `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bildnachweise</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px 16px;background:#0f172a;color:#e2e8f0}a{color:#7dd3fc}li{margin:6px 0}</style></head><body><p><a href="/">← Zurück zum Spiel</a></p><h1>Bildnachweise</h1><p>Die Tierfotos stammen von Wikimedia Commons und wurden verkleinert. Für die verkleinerten Fotos gilt jeweils dieselbe Lizenz wie für das Original.</p><ul>${[...TF.fotos].sort((a, b) => a.a[0].localeCompare(b.a[0], "de")).map((x) => { const u = lizUrl(x.liz), l = x.liz === "Public domain" ? "gemeinfrei" : x.liz; return `<li><a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(x.datei))}" target="_blank" rel="noopener">${esc(x.a[0])}</a>: ${esc(x.von)}, ${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>` : esc(l)}</li>`; }).join("")}</ul></body></html>`;
 function routes(app) {
+  app.get("/bildnachweise", (req, res) => res.type("html").send(nachweis()));
+  app.get("/qi/t/:c.jpg", (req, res) => {
+    const b = Object.prototype.hasOwnProperty.call(TF.BILD, req.params.c) && TF.BILD[req.params.c];
+    if (!b) return res.status(404).end();
+    res.set("Content-Type", "image/jpeg").set("Cache-Control", "public, max-age=604800").send(Buffer.from(b, "base64"));
+  });
   app.get("/qi/flag/:c.png", (req, res) => {
     const b = Object.prototype.hasOwnProperty.call(FLAGS, req.params.c) && FLAGS[req.params.c];
     if (!b) return /^[a-z-]{2,8}$/.test(req.params.c) ? res.redirect("https://flagcdn.com/w320/" + req.params.c + ".png") : res.status(404).end();

@@ -38,6 +38,11 @@ function trans() {
     const a = p[2].split(";"); a[0] = up(a[0]);
     TR.set(p[0], { q: p[1], a, d: new Map(p[3] ? p[3].split(";").map((z) => { const i = z.indexOf("="); return i < 0 ? [z, up(z)] : [z.slice(0, i), up(z.slice(i + 1))]; }) : []) });
   }
+  // Tierfotos: Übersetzung kommt direkt aus der Fotoliste
+  try {
+    const F = require("./data/tierfotos"), { fnv } = require("./fairness");
+    for (const [k, q, x] of F.uebersetzt()) TR.set(fnv(k), { q, a: [...x.en], d: new Map(x.d.filter((z) => F.EN.has(z)).map((z) => [z, F.EN.get(z)])) });
+  } catch (e) { console.error("Tierfotos (Englisch):", e.message); }
   return TR;
 }
 module.exports = { trans, ios, withLang, regCodes, noCode, langs };
