@@ -5,6 +5,7 @@ const EN = global.QLANG === "en", D = require("./data/themen");
 const INFO = new Map();   // Hash -> [Thema, Stufe, tippbar]
 for (const [k, l] of Object.entries(EN ? D.en : D.de)) for (const h of l.split(" ")) INFO.set(h, [D.namen[k[0]], +k[1], k[2] !== "-"]);
 for (const x of Q.BASE) if (x.foto || (x.img || "").startsWith("@pix:/qi/t/") || (x.img || "").startsWith("/qi/t/")) INFO.set(x.h, [D.namen.A, [1, 1, 3, 5][x.lvl] + (x.lvl < 3 && parseInt(x.h, 36) % 2), true]);   // Tierfotos: leicht 1-2, mittel 3-4, schwer 5
+for (const x of Q.BASE) if (x.th && x.th[0] === "Y") INFO.set(x.h, ["Kreativ gefragt", +x.th[1], true]);   // kreative Fragen (Paket 33)
 const NOMC = /Ergänze|^Complete the|^Wofür steht (die Abkürzung|[A-Z„])|^What does the abbreviation/;
 const pools = {};
 // Alle Fragen eines Modus: Thema -> Liste von [Frage, Stufe]
@@ -20,7 +21,7 @@ function pool(typed) {
   for (const [c, l] of P) { const n = (a) => l.filter((z) => a.includes(z[1])).length; if (l.length < 25 || n([1, 2]) < 8 || n([3, 4]) < 6 || n([4, 5]) < 5) P.delete(c); }
   return (pools[key] = P);
 }
-const cats = (typed) => { const P = pool(typed); return Object.values(D.namen).filter((c) => P.has(c)); };
+const cats = (typed) => { const P = pool(typed); return [...Object.values(D.namen), "Kreativ gefragt"].filter((c) => P.has(c)); };
 const lvlOf = (x, l) => Math.max(1, Math.min(5, l + (x.lvl - (x.lvl0 || x.lvl))));   // was sich im Spiel als leichter oder schwerer zeigt, rückt eine Stufe
 const fam = (x) => x.f || x.g || "~" + x.h;
 function build(x, typed) {

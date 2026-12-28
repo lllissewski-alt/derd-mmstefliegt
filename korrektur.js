@@ -62,6 +62,7 @@ const AUCH = {
   "Wer schrieb „Dornröschen“?": ["die Brüder Grimm", "Brüder Grimm", "Grimm", "Gebrüder Grimm"], "Wer schrieb „Der gestiefelte Kater“?": ["die Brüder Grimm", "Brüder Grimm", "Grimm", "Gebrüder Grimm"],
   "Welcher flugunfähige Vogel lebt in Australien?": ["Kasuar"], "In welcher Stadt steht der Petersdom?": ["Rom"],
 };
+const DOPPELT = require("./data/doppelt");
 const LAUT = (t) => `Wie nennt man den Laut, den ${t} von sich gibt?`;
 Object.assign(AUCH, {
   "Auf welchem Kontinent liegt die Türkei?": ["Europa"], "Auf welchem Kontinent liegt Russland?": ["Asien"], "Auf welchem Kontinent liegt Zypern?": ["Asien"],
@@ -102,7 +103,7 @@ module.exports = (BASE, en) => {
   for (let i = BASE.length - 1; i >= 0; i--) {
     const x = BASE[i];
     if (!en) {
-      if (WEG.test(x.q)) { BASE.splice(i, 1); continue; }
+      if (WEG.test(x.q) || DOPPELT.has(x.h)) { BASE.splice(i, 1); continue; }
       const q = text(x.q); if (q !== x.q) { if (da.has(q)) { BASE.splice(i, 1); continue; } da.add(q); x.q = q; }   // gibt es den Satz schon, reicht eine Frage
     }
     extra(x); if (x.en) extra(x.en);
