@@ -96,7 +96,7 @@ module.exports = (io) => {
     clearTimeout(L.timer); clearBots(L);
     if (L.round >= L.rounds) return finish(L);
     L.round++; L.phase = "play"; L.about = null; L.cur = null;
-    for (const p of L.ps) { p.a = null; p.ok = false; }
+    for (const p of L.ps) { p.a = null; p.ok = p.weiter = false; }
     const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L) };
     if (L.mode === "pin") {
       if (L.rang) L.reg = L.plan.regs[L.round - 1];
@@ -234,7 +234,11 @@ module.exports = (io) => {
         s.emit("pk:wait", { me: RP.view(u) }); paare();
       } catch (e) { console.log("[RUNDE]", e.message); }
     });
-    s.on("pk:skip", guard(() => { const L = hostIn("res"); if (L && !L.rang) next(L); }));
+    s.on("pk:skip", guard(() => {   // Weiter: in der Lobby der Gastgeber, in Ranked erst, wenn beide gedrückt haben
+      const x = me(); if (!x || x.L.phase !== "res") return; const { L, p } = x;
+      if (!L.rang) { if (L.ps[0].s === s) next(L); return; }
+      p.weiter = true; if (L.ps.every((q) => q.weiter)) return next(L); to(L, "pk:weiter", { id: s.id, name: p.name });
+    }));
     s.on("pk:again", guard(() => { const L = hostIn("end"); if (!L || L.rang) return; L.phase = "lobby"; for (const p of L.ps) p.score = 0; sync(L); }));
     s.on("pk:inv", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
