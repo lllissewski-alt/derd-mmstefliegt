@@ -4,7 +4,7 @@
 //   wer = Wer kennt wen?: Fragen über die eigene Gruppe (2 bis 8 Spieler, auch mit Bots; gefragt wird nur nach echten Spielern)
 const LG = require("./sprachen"), LANG = global.QLANG || "de", ORTE = require("./data/orte"), MEHR = require("./data/mehr"), RANK = require("./rank"), { THEMEN, UEBER, EHER } = require("./data/kennt"), RP = require("./rangpin"), { readToken } = require("./accounts");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n), FID = /^[A-Z0-9]{6,10}$/;
-const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, RR = 9, START = +process.env.PK_START || 3000, TIME = +process.env.PK_TIME || 0, SLACK = 600;
+const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, RR = 9, START = +process.env.PK_START || 3000, TIME = +process.env.PK_TIME || 0, SLACK = 600, EIL = +process.env.PK_EIL || 5000;
 const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
@@ -102,8 +102,9 @@ module.exports = (io) => {
       if (L.rang) L.reg = L.plan.regs[L.round - 1];
       const o = L.cur = zieh(L, auswahl(L), (x) => x.k, (x) => !L.nah.some((n) => km(n.la, n.lo, x.la, x.lo) < NAH[L.reg])); L.nah.push(o);
       to(L, "pk:round", { ...base, reg: L.reg, q: o.q, art: o.a, verein: o.a === "verein", rang: !!L.rang, k: o.k, tipp: !!o.t });
-      if (o.t) L.bt.push(setTimeout(() => { if (L.phase === "play" && L.cur === o) to(L, "pk:tipp", { t: o.t }); }, ms / 2));   // Tipp zur Halbzeit, für alle gleich
-      for (const b of L.ps.filter((p) => p.bot)) L.bt.push(setTimeout(() => { if (L.phase !== "play") return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, L.cur.la + r * Math.sin(w))), Math.max(-179, Math.min(179, L.cur.lo + r * Math.cos(w)))]; b.ok = true; check(L); }, ms * (0.2 + Math.random() * 0.6)));
+      L.ende = Date.now() + ms; L.eil = L.tippDa = false;
+      if (o.t) L.bt.push(setTimeout(() => tipp(L, o), ms / 2));   // Tipp zur Halbzeit, für alle gleich
+      for (const b of L.ps.filter((p) => p.bot)) L.bt.push(setTimeout(() => botPin(L, b, o), ms * (0.2 + Math.random() * 0.6)));
     } else {
       const eher = L.art === "eher" || L.art === "mix" && L.ps.length > 2 && L.round % 2 === 0;
       if (eher) {
@@ -123,6 +124,14 @@ module.exports = (io) => {
     }
     later(L, ms + SLACK, () => solve(L));
   }
+  const tipp = (L, o) => { if (L.phase !== "play" || L.cur !== o || L.tippDa || !o.t) return; L.tippDa = true; to(L, "pk:tipp", { t: o.t }); };
+  const botPin = (L, b, o) => { if (L.phase !== "play" || L.cur !== o || b.ok) return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, o.la + r * Math.sin(w))), Math.max(-179, Math.min(179, o.lo + r * Math.cos(w)))]; b.ok = true; check(L); };
+  // Karten-Pin: Sobald der erste echte Spieler festgelegt hat, bleiben den anderen noch 5 Sekunden (der Tipp kommt dann sofort)
+  const eile = (L, p) => {
+    if (L.phase !== "play" || L.eil || L.ende - Date.now() <= EIL || L.ps.every((q) => q.ok)) return;
+    L.eil = true; const o = L.cur; clearBots(L); L.ende = Date.now() + EIL; to(L, "pk:eil", { ms: EIL, id: p.s.id, name: p.name }); tipp(L, o); later(L, EIL + SLACK, () => solve(L));
+    const allein = humans(L).every((q) => q.ok); for (const b of L.ps.filter((q) => q.bot && !q.ok)) L.bt.push(setTimeout(() => botPin(L, b, o), allein ? 300 + Math.random() * 900 : EIL * (0.2 + Math.random() * 0.6)));
+  };
   const check = (L) => { if (L.phase !== "play") return; if (L.ps.every((p) => p.ok)) return solve(L); to(L, "pk:done", { ids: L.ps.filter((p) => p.ok).map((p) => p.s.id) }); };
   function solve(L) {
     if (L.phase !== "play") return; clearTimeout(L.timer); clearBots(L);
@@ -211,7 +220,7 @@ module.exports = (io) => {
         if (!m.ok || !p.a) return;
       } else if (L.about) { if (!Number.isInteger(m.a) || !L.cur.o[m.a]) return; p.a = m.a; }
       else { if (!L.cur.ids.includes(m.a) || !L.ps.some((q) => q.s.id === m.a)) return; p.a = m.a; }
-      p.ok = true; check(L);
+      p.ok = true; check(L); if (L.mode === "pin") eile(L, p);
     }));
     // Ranked: Gegnersuche, nur mit Konto
     const konto = async (m) => { await RP.db.ready; return readToken(m && typeof m === "object" ? m.token : ""); };
