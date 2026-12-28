@@ -322,7 +322,7 @@ module.exports = (api) => [
 2|Schweiz;Österreich;Frankreich;Slowenien;San Marino;Vatikanstadt;Vatikan|Nenne ein Nachbarland von Italien.|Kroatien;Deutschland;Albanien
 2|Norwegen;Finnland;Dänemark|Nenne ein Nachbarland von Schweden.|Island;Estland;Polen
 1|USA;Guatemala;Belize|Nenne ein Nachbarland von Mexiko.|Kuba;Honduras;Panama
-2|Rhein;Donau;Inn;Rhone;Aare;Reuss;Limmat;Tessin;Ticino|Nenne einen Fluss, der durch die Schweiz fließt.|Elbe;Seine;Themse
+2|Rhein;Inn;Rhone;Aare;Reuss;Limmat;Tessin;Ticino|Nenne einen Fluss, der durch die Schweiz fließt.|Elbe;Seine;Themse
 2|Mosel;Main;Neckar;Lahn;Ruhr;Aare;Sieg;Lippe;Nahe;Ahr;Ill;Wupper|Nenne einen Nebenfluss des Rheins.|Isar;Havel;Spree
 2|Wien;Budapest;Bratislava;Belgrad|Nenne eine Hauptstadt an der Donau.|Prag;Sofia;Warschau
 2|Estland;Lettland;Litauen|Nenne einen der drei baltischen Staaten.|Finnland;Belarus;Moldau
@@ -356,7 +356,7 @@ module.exports = (api) => [
 2|Fliegenpilz;Knollenblätterpilz;Grüner Knollenblätterpilz;Pantherpilz;Satansröhrling;Kahler Krempling;Giftlorchel;Spitzgebuckelter Raukopf;Karbolchampignon|Nenne einen giftigen Pilz.|Pfifferling;Steinpilz;Marone
 1|Steinpilz;Pfifferling;Champignon;Marone;Maronenröhrling;Shiitake;Austernpilz;Parasol;Butterpilz;Morchel;Trüffel;Birkenpilz;Rotkappe|Nenne einen Speisepilz.|Fliegenpilz;Pantherpilz;Satansröhrling
 2|Bergkristall;Rubin;Saphir;Smaragd;Diamant;Topas;Amethyst;Opal;Aquamarin;Türkis;Granat;Turmalin;Jade|Nenne einen Edelstein.|Kreide;Kohle;Marmor
-2|Adler;Bussard;Falke;Habicht;Milan;Eule;Uhu;Geier;Sperber;Turmfalke;Mäusebussard;Seeadler|Nenne einen Greifvogel.|Kranich;Specht;Rabe
+2|Adler;Bussard;Falke;Habicht;Milan;Geier;Sperber;Turmfalke;Mäusebussard;Seeadler|Nenne einen Greifvogel.|Kranich;Specht;Rabe
 2|Schwalbe;Storch;Kranich;Kuckuck;Star;Nachtigall;Mauersegler;Wildgans;Weißstorch;Rauchschwalbe|Nenne einen Zugvogel aus Deutschland.|Spatz;Elster;Uhu
 2|Schneeglöckchen;Krokus;Tulpe;Narzisse;Osterglocke;Märzenbecher;Winterling;Hyazinthe;Primel;Leberblümchen|Nenne eine Blume, die im Frühling als eine der ersten blüht.|Sonnenblume;Aster;Dahlie
 1|Pudel;Dackel;Labrador;Schäferhund;Boxer;Dogge;Mops;Beagle;Husky;Rottweiler;Dalmatiner;Terrier;Chihuahua;Golden Retriever;Collie;Bernhardiner;Schnauzer;Spitz;Cocker Spaniel;Border Collie|Nenne eine Hunderasse.|Haflinger;Siam;Perser
@@ -475,7 +475,7 @@ module.exports = (api) => [
 2|16;25;36;49;64;81|Nenne eine Quadratzahl zwischen 10 und 99.|20;48;75
 2|Quadrat;Rechteck;Raute;Trapez;Parallelogramm;Drachenviereck;Rhombus|Nenne eine Art von Viereck.|Ellipse;Pyramide;Zylinder
 2|Kugel;Würfel;Quader;Zylinder;Kegel;Pyramide;Prisma;Tetraeder|Nenne einen geometrischen Körper.|Kreis;Quadrat;Strecke
-3|Spanisch;Italienisch;Französisch;Portugiesisch;Rumänisch;Katalanisch;Latein;Rätoromanisch|Nenne eine romanische Sprache.|Polnisch;Schwedisch;Ungarisch
+3|Spanisch;Italienisch;Französisch;Portugiesisch;Rumänisch;Katalanisch;Rätoromanisch;Galicisch;Okzitanisch;Sardisch|Nenne eine romanische Sprache.|Polnisch;Schwedisch;Ungarisch
 3|Polnisch;Russisch;Tschechisch;Slowakisch;Kroatisch;Serbisch;Bulgarisch;Ukrainisch;Slowenisch;Sorbisch;Belarussisch|Nenne eine slawische Sprache.|Finnisch;Rumänisch;Litauisch
 3|28;29;30;31|Nenne eine mögliche Anzahl von Tagen in einem Monat.|27;32;26
 4|Finnisch;Ungarisch;Estnisch;Samisch|Nenne eine Sprache, die mit Finnisch verwandt ist oder Finnisch selbst.|Schwedisch;Lettisch;Russisch

@@ -214,7 +214,7 @@ module.exports = (api) => [
 4|Muschel|Schalentier im Meer und Teil vom alten Telefonhörer
 4|Koralle|Bewohner vom Riff und roter Schmuckstein
 4|Perle|Schatz der Auster und Kosewort für die Freundin im Ruhrpott
-4|Rubin|Roter Edelstein und Vorname vom Regisseur Rick
+4|Rubin|Roter Edelstein und Nachname vom Musikproduzenten Rick
 4|Platte|Schallträger aus Vinyl und Hochhaus der DDR
 4|Libero|Freier Abwehrspieler und Annahmespezialist beim Volleyball
 4|Eckball;Ecke|Standardsituation beim Fußball und Treffpunkt zweier Wände
@@ -417,7 +417,6 @@ module.exports = (api) => [
 4|Vater|Stief+Unser
 4|Mutter|Groß+Mal
 4|Sprache;Sprach|Fremd+Kurs
-4|Ruf|Bereitschafts+Mord
 4|Flöte;Flöten|Quer+Kessel
 4|Kessel|Heiz+Flicker
 4|Pauke;Pauken|Kessel+Schlag
@@ -460,7 +459,6 @@ module.exports = (api) => [
 4|Kamm|Hahnen+Molch
 4|Locke;Locken|Haar+Wickler
 4|Schau|Nabel+Fenster
-4|Winkel|Spitz+Messer
 4|Kreis|Teufels+Säge
 4|Bote;Boten|Eil+Stoff
 4|Reigen|Ringel+Tanz

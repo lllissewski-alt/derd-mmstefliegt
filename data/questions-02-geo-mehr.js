@@ -488,7 +488,7 @@ Abstand Erde–Mond in Tausend Kilometern|384|.05
 const FAKTEN = `
 Welches ist das größte Land der Erde (nach Fläche)?|Russland|1
 Welches ist das kleinste Land der Erde?|Vatikanstadt|Vatikan|1
-Welches Land hat die meisten Einwohner?|Indien|China|1
+Welches Land hat die meisten Einwohner?|Indien|1
 Welches ist die größte Insel der Erde?|Grönland|1
 Welcher ist der längste Fluss Europas?|Wolga|2
 Welcher ist der tiefste See der Erde?|Baikalsee|Baikal|2

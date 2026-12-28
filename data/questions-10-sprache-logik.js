@@ -106,9 +106,9 @@ in den sauren Apfel beißen|etwas Unangenehmes tun|1
 die Perlen vor die Säue werfen|Wertvolles an Unwürdige verschwenden|3
 einen Narren an jemandem gefressen haben|jemanden besonders mögen|3
 Himmel und Hölle in Bewegung setzen|alles versuchen|2
-im Trüben fischen|undurchsichtige Vorteile suchen|3
+im Trüben fischen|eine unklare Lage zum eigenen Vorteil nutzen|3
 etwas auf die lange Bank schieben|etwas verzögern|2
-das Kind mit dem Bade ausschütten|zu viel wegwerfen|3
+das Kind mit dem Bade ausschütten|mit dem Schlechten auch das Gute wegwerfen|3
 sich die Zähne an etwas ausbeißen|an etwas scheitern|3
 jemandem den Rücken stärken|jemanden unterstützen|2
 Öl ins Feuer gießen|einen Streit anheizen|1
@@ -141,7 +141,7 @@ Lapidar|knapp und schlicht|3
 Plausibel|einleuchtend|2
 Vehement|heftig, nachdrücklich|3
 Zynisch|bitter-spöttisch|3
-Prokrastination|krankhaftes Aufschieben|3
+Prokrastination|ständiges Aufschieben|3
 Resilienz|seelische Widerstandskraft|2
 Empathie|Einfühlungsvermögen|2
 Paradoxon|scheinbarer Widerspruch|3
@@ -294,7 +294,6 @@ Wie viele Tage hat ein Schaltjahr?|366|1
 Wie viele Wochen hat ein Jahr (ungefähr)?|52|1
 Wie viele Stunden hat ein Tag?|24|1
 Wie viele Tage hat der Februar in einem normalen Jahr?|28|1
-Wie viel sind ein Dutzend?|12|zwölf|1
 Wie viel ist ein Gros (in Dutzend ausgedrückt)?|12|3
 Wie viel ist ein Schock (alte Mengeneinheit)?|60|3
 Wie lautet die nächste Zahl? 1, 1, 2, 3, 5, 8, …|13|2
@@ -358,8 +357,8 @@ Wie nennt man ein japanisches Gedicht mit 17 Silben?|Haiku|3
 Wie nennt man ein Gedicht mit fünf Zeilen aus Limerick-Art, oft witzig?|Limerick|3
 Wie nennt man eine Geschichte, in der Tiere sprechen und eine Lehre vermittelt wird?|Fabel|2
 Wie nennt man eine kurze, lustige Geschichte mit Pointe?|Witz|Anekdote|1
-Wie nennt man die Vorsilbe „un-“ oder „miss-“?|Präfix|Vorsilbe|3
-Wie nennt man die Nachsilbe „-heit“ oder „-keit“?|Suffix|Nachsilbe|3
+Wie heißt der Fachbegriff für eine Vorsilbe wie „un-“ oder „miss-“?|Präfix|3
+Wie heißt der Fachbegriff für eine Nachsilbe wie „-heit“ oder „-keit“?|Suffix|3
 Wie viele Silben hat das Wort „Schmetterling“?|3|drei|2
 Wie viele Buchstaben hat das Wort „Rhabarber“?|9|neun|3
 Wie viele Vokale hat das deutsche Alphabet, wenn man die Umlaute nicht mitzählt?|5|fünf|1

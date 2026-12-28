@@ -410,7 +410,7 @@ module.exports = (api) => [
 3|100;Hundert;Hunderter;100 Euro|Euro-Scheine: 5, 10, 20, 50, …|75;150;200
 3|2 Euro;Zwei Euro;2|Münzen: 20 Cent, 50 Cent, 1 Euro, …|5 Euro;75 Cent;3 Euro
 3|Oberleutnant|Bundeswehr-Offiziere: Leutnant, …|Major;Feldwebel;Admiral
-4|General|Major, Oberstleutnant, Oberst, …|Leutnant;Hauptmann;Gefreiter
+4|Brigadegeneral;General|Major, Oberstleutnant, Oberst, …|Leutnant;Hauptmann;Gefreiter
 4|Zeta|Gamma, Delta, Epsilon, …|Theta;Kappa;Omega
 4|Levitikus;Leviticus;3. Buch Mose;Drittes Buch Mose|Bibel: Genesis, Exodus, …|Hiob;Psalmen;Deuteronomium
 4|34|Fibonacci: 5, 8, 13, 21, …|29;31;42

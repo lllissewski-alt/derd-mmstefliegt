@@ -237,7 +237,6 @@ Welche Burgerkette ist für den „Whopper“ bekannt?|Burger King|1
 Welche Kette steht für „Colonel Sanders“ und Hähnchen?|KFC|Kentucky Fried Chicken|2
 Welche Kaffeekette stammt aus Seattle?|Starbucks|1
 In welcher Stadt hat Dr. Oetker seinen Sitz?|Bielefeld|3
-Welche Marke steht für „Schogetten“ oder die lila Kuh?|Milka|1
 Aus welchem Land stammt Nestlé?|Schweiz|2
 Wie nennt man ein Frühstück mit Getreideflocken, Milch und Früchten?|Müsli|1
 Wie nennt man eine Mahlzeit, die zwischen Frühstück und Mittagessen gegessen wird?|Brunch|2

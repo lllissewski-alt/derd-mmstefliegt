@@ -120,7 +120,7 @@ Geschichte|Welche Stadt belagerten die Griechen im Trojanischen Krieg laut Homer
 Geschichte|Welches berühmte Kriegslist-Geschenk brachte laut Sage Troja zu Fall?|Das Trojanische Pferd|Der goldene Apfel|Das Goldene Vlies|Die Büchse der Pandora|1
 Geschichte|Welcher Philosoph war der Lehrer von Alexander dem Großen?|Aristoteles|Sokrates|Platon|Pythagoras|2
 Geschichte|Welcher Philosoph musste im Jahr 399 v. Chr. den Schierlingsbecher trinken?|Sokrates|Platon|Aristoteles|Diogenes|2
-Geschichte|Wie hießen die berühmten Gesetzgeber des antiken Athen?|Solon|Perikles|Leonidas|Themistokles|3
+Geschichte|Wie hieß der berühmte Gesetzgeber des antiken Athen?|Solon|Perikles|Leonidas|Themistokles|3
 Geschichte|Welcher spartanische König fiel 480 v. Chr. mit seinen 300 Kriegern bei den Thermopylen?|Leonidas|Themistokles|Kimon|Perikles|2
 Geschichte|Wie hieß das Heer, das 490 v. Chr. bei Marathon von den Griechen besiegt wurde?|Das persische Heer|Das ägyptische Heer|Das römische Heer|Das karthagische Heer|2
 Geschichte|Welcher Lauf erinnert an den Boten, der den Sieg bei Marathon verkündet haben soll?|Der Marathon|Der Sprint|Der Hürdenlauf|Der Staffellauf|1

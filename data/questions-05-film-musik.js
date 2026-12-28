@@ -139,7 +139,7 @@ Bully Herbig|Abahachi in „Der Schuh des Manitu“|2
 Christoph Waltz|SS-Oberst Landa in „Inglourious Basterds“|3
 Tom Holland|Spider-Man im MCU|1
 Zendaya|MJ in den MCU-Spider-Man-Filmen und Chani in „Dune“|3
-Millie Bobby Brown|Elfie (Eleven) in „Stranger Things“|2
+Millie Bobby Brown|Elfi (Eleven) in „Stranger Things“|2
 Pedro Pascal|den Titelhelden in „The Mandalorian“|3
 Henry Cavill|Geralt von Riva in „The Witcher“ (ab 2019)|3
 Bryan Cranston|Walter White in „Breaking Bad“|3
@@ -436,7 +436,6 @@ Gilmore Girls|Stars Hollow|3
 The Big Bang Theory|Pasadena|3
 Sherlock Holmes (Wohnort)|Baker Street 221B in London|2
 SpongeBob Schwammkopf|Bikini Bottom|1
-Die Sendung mit der Maus|Köln|3
 Gute Zeiten, schlechte Zeiten|Berlin|2
 Lindenstraße|München|3
 Pippi Langstrumpf|Villa Kunterbunt|1

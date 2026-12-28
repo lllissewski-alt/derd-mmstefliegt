@@ -196,7 +196,7 @@ Wie heißt SpongeBobs Nachbar, der Tintenfisch?|Thaddäus Tentakel|Thaddäus|1
 Wie heißt der geizige Besitzer der Krossen Krabbe?|Mr. Krabs|Herr Krabs|2
 Wie heißt der Hase, der „Was ist los, Doc?“ sagt?|Bugs Bunny|1
 Wie heißt die schwarze Ente bei den Looney Tunes?|Daffy Duck|2
-Wie heißt der Vogel, der immer vor dem Kojoten wegrennt?|Road Runner|Wile E. Coyote|2
+Wie heißt der Vogel, der immer vor dem Kojoten wegrennt?|Road Runner|2
 Welches Duo besteht aus einer Katze und einer Maus, die sich ständig jagen?|Tom und Jerry|1
 Welches Tier ist Garfield?|Kater|Katze|1
 Welches Essen liebt Garfield?|Lasagne|1
