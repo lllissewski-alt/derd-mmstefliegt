@@ -29,6 +29,14 @@ const FIX = {
   "Zu welcher Tierklasse gehört die Art Weißer Hai?": "Zu welcher Tierklasse gehört der Weiße Hai?", "Zu welcher Tierklasse gehört die Art Weinbergschnecke?": "Zu welcher Tierklasse gehört die Weinbergschnecke?",
   "In welcher Stadt steht die Skyline mit dem Wolkenkratzer Willis Tower?": "In welcher Stadt steht der Willis Tower?", "In welchem Land steht die Skyline mit dem Wolkenkratzer Willis Tower?": "In welchem Land steht der Willis Tower?",
 };
+Object.assign(FIX, {
+  "Welche Sängerin ist für den „Eras Tour“ bekannt?": "Welche Sängerin ist für die „Eras Tour“ bekannt?",
+  "Wie heißt der Todesstern-Planet, der in „Eine neue Hoffnung“ zerstört wird?": "Welchen Planeten zerstört der Todesstern in „Eine neue Hoffnung“?",
+  "In welcher Sportart gibt es „Pommelpferd“ und „Barren“?": "In welcher Sportart gibt es „Pauschenpferd“ und „Barren“?",
+  "Wie nannte man die Truppentransporter der Alliierten Luftbrücke umgangssprachlich?": "Wie nannte man die Transportflugzeuge der Berliner Luftbrücke umgangssprachlich?",
+  "Welches Ereignis am 17. Juni 1953 gedenkt man in Deutschland?": "Woran erinnert in Deutschland der 17. Juni 1953?",
+  "Aus welchem Kontinent stammt die Tomate ursprünglich?": "Von welchem Kontinent stammt die Tomate ursprünglich?",
+});
 const WEG = new RegExp([
   "^In welcher Stadt steht (das Ulmer Münster|die Chinesische Mauer)", "^In welchem Land steht (die Klagemauer|der Felsendom)",   // verrät sich selbst / umstritten
   "^Wer gründete (SAP|Volkswagen)\\?", "Ohmsche Gesetz\\?$", "^Wofür ist Georg Simon Ohm", "^In welchem Land liegt der Gipfel Mount Vinson",
@@ -54,6 +62,40 @@ const AUCH = {
   "Wer schrieb „Dornröschen“?": ["die Brüder Grimm", "Brüder Grimm", "Grimm", "Gebrüder Grimm"], "Wer schrieb „Der gestiefelte Kater“?": ["die Brüder Grimm", "Brüder Grimm", "Grimm", "Gebrüder Grimm"],
   "Welcher flugunfähige Vogel lebt in Australien?": ["Kasuar"], "In welcher Stadt steht der Petersdom?": ["Rom"],
 };
+const LAUT = (t) => `Wie nennt man den Laut, den ${t} von sich gibt?`;
+Object.assign(AUCH, {
+  "Auf welchem Kontinent liegt die Türkei?": ["Europa"], "Auf welchem Kontinent liegt Russland?": ["Asien"], "Auf welchem Kontinent liegt Zypern?": ["Asien"],
+  "Wohin mündet der Fluss Tiber?": ["Mittelmeer"], "Wohin mündet der Fluss Po?": ["Mittelmeer", "Adriatisches Meer"],
+  "Woran erinnert in Deutschland der 17. Juni 1953?": ["Volksaufstand", "Volksaufstand in der DDR", "Aufstand in der DDR", "Arbeiteraufstand", "Aufstand"],
+  "Wessen Expedition umsegelte 1519 bis 1522 erstmals die Erde?": ["Magellan", "Ferdinand Magellan"],
+  "Wann begann die Industrielle Revolution?": ["Im 18. Jahrhundert", "18. Jahrhundert"],
+  "Aus welchem Land stammt das Gericht „Pavlova“?": ["Australien"], "Wer gründete Netflix?": ["Marc Randolph", "Randolph"], "Wer gründete Apple?": ["Steve Wozniak", "Wozniak"],
+  "Wie nennt man Kaffee mit viel aufgeschäumter Milch auf Espresso?": ["Latte macchiato", "Latte"], "Wie nennt man Kaffee mit viel aufgeschäumter Milch in Italien?": ["Latte macchiato", "Latte"],
+  "Was bedeutet das Fremdwort „Prokrastination“?": ["Aufschieben", "Aufschieberitis"],
+  "Wie nennt man das Jungtier von einer Ziege?": ["Kitz", "Geißlein", "Ziegenkitz"], "Wie nennt man ein männliches Schaf?": ["Schafbock", "Bock"], "Wie nennt man das Jungtier von einem Löwen?": ["Löwenjunges", "Junges", "Löwenbaby"],
+  "Wie geht es weiter? Major, Oberstleutnant, Oberst, …": ["General", "Brigadegeneral"],
+  [LAUT("eine Ente")]: ["quaken", "quakt"], [LAUT("eine Gans")]: ["schnattert"], [LAUT("eine Ziege")]: ["meckert"], [LAUT("ein Pferd")]: ["wiehert"], [LAUT("ein Elefant")]: ["trompetet"], [LAUT("ein Schwein")]: ["quieken", "quiekt"], [LAUT("eine Maus")]: ["fiepen", "fiept", "quieken"], [LAUT("eine Eule")]: ["heulen", "rufen", "ruft"],
+  // dieselben Fragen auf Englisch
+  "Which continent is Turkey on?": ["Europe"], "Which continent is Russia on?": ["Asia"], "Which continent is Cyprus on?": ["Asia"],
+  "Where does the river Tiber flow into?": ["Mediterranean Sea", "Mediterranean"], "Where does the river Po flow into?": ["Mediterranean Sea", "Mediterranean"],
+  "Which country does the dish \"pavlova\" come from?": ["Australia"], "Who founded Netflix?": ["Marc Randolph", "Randolph"], "Who founded Apple?": ["Steve Wozniak", "Wozniak"],
+  "What is Italian coffee with a lot of frothed milk called?": ["latte macchiato", "latte"],
+});
+// Antworten, die nicht (oder nicht eindeutig) stimmen
+const RAUS = {
+  "Auf welchem Kontinent liegt Kanada?": ["Mittelamerika"], "Auf welchem Kontinent liegt Mexiko?": ["Mittelamerika"],
+  "Welches Wort fehlt im Liedtitel? „Aber bitte mit …“": ["Milch", "Rahm"], [LAUT("ein Elefant")]: ["trompett"],
+  "Ein Wort, zwei Bedeutungen: Schachfigur und höfliches Wort für eine Frau?": ["Königin"], "Ein Wort, zwei Bedeutungen: Schachfigur und Sportler auf der Skischanze?": ["Pferd"],
+  "Which country has the largest population?": ["China"],
+};
+const FALSCH_RAUS = { "In welcher Sportart gibt es „Mittellinie“ und „Abseits“?": ["Eishockey"], "In which sport do you find \"halfway line\" and \"offside\"?": ["Ice hockey"] };   // könnte auch stimmen
+const extra = (x) => {
+  const g = (o) => (Object.hasOwn(o, x.q) ? o[x.q] : null), w = g(RAUS), f = g(FALSCH_RAUS), a = g(AUCH), low = (s) => String(s).toLowerCase().trim();
+  if (w) for (let i = x.a.length - 1; i >= 0; i--) if (w.some((s) => low(s) === low(x.a[i])) && x.a.length > 1) x.a.splice(i, 1);
+  if (a) x.a.push(...a.filter((s) => !x.a.some((y) => low(y) === low(s))));
+  if (f && x.d) x.d = x.d.filter((s) => !f.some((y) => low(y) === low(s)));
+  if (x.d) { const own = new Set(x.a.map(low)); x.d = x.d.filter((s) => !own.has(low(s))); if (!x.d.length) delete x.d; }   // eine richtige Antwort steht nie bei den falschen
+};
 module.exports = (BASE, en) => {
   const da = new Set();
   for (const x of BASE) if (!x.img) da.add(x.q);
@@ -63,7 +105,6 @@ module.exports = (BASE, en) => {
       if (WEG.test(x.q)) { BASE.splice(i, 1); continue; }
       const q = text(x.q); if (q !== x.q) { if (da.has(q)) { BASE.splice(i, 1); continue; } da.add(q); x.q = q; }   // gibt es den Satz schon, reicht eine Frage
     }
-    if (!en && AUCH[x.q]) x.a.push(...AUCH[x.q].filter((s) => !x.a.includes(s)));
-    if (x.d) { const own = new Set(x.a.map((s) => String(s).toLowerCase().trim())); x.d = x.d.filter((s) => !own.has(String(s).toLowerCase().trim())); if (!x.d.length) delete x.d; }   // eine richtige Antwort steht nie bei den falschen
+    extra(x); if (x.en) extra(x.en);
   }
 };

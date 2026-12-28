@@ -135,6 +135,7 @@ function check(Q, input) {
 }
 // Modus International: Eine Antwort zählt in beiden Sprachen.
 const ENJ = global.QLANG === "int" ? require("./sprachen").withLang("en", () => require("./judge")) : null;
-const wrongIn = (Q, input) => { const a = norm(input), h = (l) => (l || []).some((z) => norm(z) === a); return !h(Q.a) && !h(Q.en && Q.en.a) && (h(Q.d) || h(Q.en && Q.en.d)); };   // bekannte falsche Antwort, egal in welcher Sprache
+const wrongIn = (Q, input) => { const a = norm(input), h = (l) => (l || []).some((z) => norm(z) === a); if (h(Q.a) || h(Q.en && Q.en.a)) return false; if (h(Q.d) || h(Q.en && Q.en.d)) return true;
+  const G = [...Qs.groupOf(Q.g), ...Qs.groupOf(Q.g2)]; return h(G) || h(G.map((z) => Qs.TO.get(String(z).toLowerCase().trim())).filter(Boolean)); };   // bekannte falsche Antwort, egal in welcher Sprache
 const checkInt = (Q, input) => !wrongIn(Q, input) && check(Q, input) || !wrongIn(Q, input) && (Q.en ? ENJ.check(Q.en, input) : (Q.type === "num" && ENJ.check(Q, input)));
 module.exports = { check: ENJ ? checkInt : check, nums, closest, truth, norm };
