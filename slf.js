@@ -198,7 +198,7 @@ module.exports = (io) => {
     }));
     s.on("sl:inv", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
-      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code, lang: LANG });
+      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl && !t.pk) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code, lang: LANG });
     }));
     s.on("sl:leave", () => leave(s));
     s.on("disconnect", () => leave(s));

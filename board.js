@@ -218,7 +218,7 @@ module.exports = (io) => {
     s.on("bd:inv", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || !s.fid || !FID.test(String(m.to))) return;
       const me = L.ps.find((p) => p.s === s);
-      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code, lang: LANG });
+      for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.pk) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code, lang: LANG });
     }));
     s.on("bd:leave", () => leave(s));
     s.on("disconnect", () => leave(s));
