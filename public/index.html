@@ -267,7 +267,7 @@ if(!d.code){   // Schritt 1: alte Lobby aufräumen und kurz warten
 clearInterval(slTick);room=null;bdL=null;slL=null;pkL=null;bdQ=null;curQ=null;try{localStorage.removeItem("df_room")}catch(e){}stopSay();if(ms){ms.getTracks().forEach(t=>t.stop());ms=null}Object.values(pcs).forEach(c=>c.close());pcs={};document.querySelectorAll("audio[id^=a_]").forEach(a=>a.remove());["ov","pmo"].forEach(i=>document.getElementById(i)?.remove());
 xm=d.to==="priv"?null:d.to;dqOn=!!xm;swOn=true;clearTimeout(swT);swT=setTimeout(()=>swEnd("Der Wechsel hat nicht geklappt. Bitte tretet der Lobby neu bei."),12000);
 app.className="bq";app.innerHTML=`<div class="card" style="text-align:center;margin-top:20vh"><div style="font-size:48px">🔀</div><h2>${(LMOD.find(m=>m[0]===d.to)||["","",""])[2]}</h2><p class="mu">Alle wechseln zusammen den Modus …</p></div>`;
-if(d.host){if(d.to==="priv")go("create",S);else if(d.to==="board")bdCreate();else if(d.to==="slf")sock.emit("sl:create",duMe());else sock.emit("pk:create",{...duMe(),mode:d.to})}return}
+if(d.host){if(d.to==="priv")go("create",S);else if(d.to==="board")bdCreate();else if(d.to==="slf")sock.emit("sl:create",duMe());else sock.emit("pk:create",{...pkMe(),mode:d.to})}return}
 if(!swOn)return;   // Schritt 2: der neuen Lobby beitreten
 if(d.to==="priv")go("join",{...S,code:d.code});else if(d.to==="board")bdAccept(d.code);else if(d.to==="slf")slAccept(d.code);else pkAccept(d.code,d.to)});
 for(const e of ["room","bd:lobby","sl:lobby","pk:lobby"])sock.on(e,()=>{swOn=false;clearTimeout(swT)});
