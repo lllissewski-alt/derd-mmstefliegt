@@ -9,7 +9,9 @@ let Edge=null;try{if(process.env.FREE_TTS!=="0")Edge=require("msedge-tts")}catch
 let edgeFails=0,edgeBad=0;const ttsOn=()=>!!TTS||(!!Edge&&Date.now()>edgeBad);
 const LG=require("./sprachen"),IOS=LG.ios,FLUSH=[];
 // Kleine Profilbilder für die Freundesliste: nur im Arbeitsspeicher, nur für gegenseitige Freunde. fid -> {p: Bild, fr: Freunde}
-const fpics=new Map(),FPIC=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+const ACC=require("./accounts"),fpAsk=new Map(),fpics=new Map(),FPIC=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+const sendFp=(s,fl)=>{s.fps=s.fps||new Map();const out={};let n=0;for(const x of fl){const e=fpics.get(x),v=e?(e.fr.has(s.fid)?e.p:undefined):(known.get(x)||{}).nopic?"":undefined;if(v!==undefined&&s.fps.get(x)!==v&&n<60){s.fps.set(x,v);out[x]=v;n++}}if(n)s.emit("fpics",out)};
+require("./hooks").on("forget",f=>fpics.delete(f));
 const known=new Map(),online=new Map(),pendReq=new Map(),pendAcc=new Map(),pendRem=new Map();   // Freunde und Online-Status: gemeinsam für alle Sprachen
 const socksOf=fid=>[...(online.get(fid)||[])].map(i=>{for(const n of IOS){const t=n.sockets.sockets.get(i);if(t)return t}}).filter(Boolean);
 const cache=new Map(),hits=new Map();setInterval(()=>hits.clear(),60000);
@@ -191,7 +193,7 @@ if(r.on)return s.emit("err","Das Spiel läuft schon.");join(s,r,d)});
 s.on("spoken",k=>{const r=s.rm;if(!r||k!==r.k||!r.acks)return;r.acks.add(s.id);if(r.ackWait&&r.ps.filter(p=>!p.bot).every(p=>r.acks.has(p.id)))r.ackWait()});
 s.on("hello",d=>{if(!d||!FID.test(String(d.fid)))return;if(s.fid&&online.get(s.fid))online.get(s.fid).delete(s.id);
 s.fid=d.fid;if(d.name)known.set(d.fid,{name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"p.cowboy",nopic:typeof d.fp!=="string"&&!!(known.get(d.fid)||{}).nopic});if(known.size>20000)known.delete(known.keys().next().value);s.noreq=!!d.noreq;s.blocked=new Set((Array.isArray(d.blocked)?d.blocked:[]).filter(x=>FID.test(String(x))).slice(0,300));s.friends=new Set((Array.isArray(d.friends)?d.friends:[]).filter(x=>FID.test(String(x))).slice(0,300));
-if(typeof d.fp==="string"){const p=d.fp.length<9000&&FPIC.test(d.fp)?d.fp:"";fpics.delete(s.fid);if(p){fpics.set(s.fid,{p,fr:s.friends});if(fpics.size>4000)fpics.delete(fpics.keys().next().value)}else known.get(s.fid)&&(known.get(s.fid).nopic=true)}else if(fpics.has(s.fid))fpics.get(s.fid).fr=s.friends;
+if(typeof d.fp==="string"){const p=d.fp.length<9000&&FPIC.test(d.fp)?d.fp:"";fpics.delete(s.fid);if(p){fpics.set(s.fid,{p,fr:s.friends});if(fpics.size>1000)fpics.delete(fpics.keys().next().value)}else known.get(s.fid)&&(known.get(s.fid).nopic=true)}else if(fpics.has(s.fid))fpics.get(s.fid).fr=s.friends;
 if(!online.has(s.fid))online.set(s.fid,new Set());online.get(s.fid).add(s.id);
 if(!s.noreq)for(const x of pendReq.get(s.fid)||[])if(!s.blocked.has(x.from))s.emit("frq",x);pendReq.delete(s.fid);
 for(const x of pendAcc.get(s.fid)||[])s.emit("friend",x);pendAcc.delete(s.fid);for(const x of pendRem.get(s.fid)||[])s.emit("unfriend",{fid:x});pendRem.delete(s.fid)});
@@ -206,7 +208,10 @@ s.on("frx",d=>{if(!s.fid||!d||!FID.test(String(d.to)))return;const t=socksOf(d.t
 const q2=pendAcc.get(d.to);if(q2)pendAcc.set(d.to,q2.filter(m=>m.fid!==s.fid));const q3=pendAcc.get(s.fid);if(q3)pendAcc.set(s.fid,q3.filter(m=>m.fid!==d.to))});
 s.on("pres",l=>{if(!Array.isArray(l))return;{const fn=l.filter(x=>FID.test(String(x))&&known.has(x)&&s.friends&&s.friends.has(x)).slice(0,300).map(x=>{const{name,av}=known.get(x);return{fid:x,name,av}});if(fn.length)s.emit("fnames",fn);
 // Bilder nur schicken, wenn sie neu sind (undefined = noch nichts bekannt, "" = kein Bild mehr)
-s.fps=s.fps||new Map();const out={};let n=0;for(const {fid:x} of fn){const e=fpics.get(x),v=e?(e.fr.has(s.fid)?e.p:undefined):known.get(x).nopic?"":undefined;if(v!==undefined&&s.fps.get(x)!==v&&n<60){s.fps.set(x,v);out[x]=v;n++}}if(n)s.emit("fpics",out)}s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
+const fl=s.friends?[...new Set(l)].filter(x=>s.friends.has(x)).slice(0,300):[];sendFp(s,fl);
+// Freund war seit dem Start des Servers nicht da: Bild aus seinem Konto holen (höchstens alle 10 Minuten je Person)
+const now=Date.now(),ask=fl.filter(x=>!fpics.has(x)&&!(known.get(x)||{}).nopic&&now-(fpAsk.get(x)||0)>6e5).slice(0,60);if(ask.length){for(const x of ask)fpAsk.set(x,now);if(fpAsk.size>20000)fpAsk.clear();
+ACC.picsByFid(ask).then(m=>{for(const x in m){if(fpics.has(x)||(known.get(x)||{}).nopic)continue;const p=m[x].pic;if(p.length<45000&&FPIC.test(p)){fpics.set(x,{p,fr:m[x].fr});if(fpics.size>1000)fpics.delete(fpics.keys().next().value)}}if(s.connected)sendFp(s,ask)}).catch(e=>{for(const x of ask)fpAsk.delete(x);console.log("[FREUNDE] Bilder:",e.message)})}}s.emit("pres",l.filter(x=>FID.test(String(x))&&socksOf(x).some(t=>t.friends&&t.friends.has(s.fid))).slice(0,300))});
 s.on("inv",d=>{const r=s.rm;if(!s.fid||!r||r.pub||!d||!FID.test(String(d.to)))return;const me=r.ps.find(p=>p.id===s.id);for(const t of socksOf(d.to))if(t.friends&&t.friends.has(s.fid)&&!t.rm&&!t.noreq)t.emit("inv",{name:me?me.name:"Ein Freund",code:r.code,lang:LANG})});
 s.on("report",d=>{const r=s.rm;if(!r||!d)return;const p=r.ps.find(x=>x.id===d.id);const me=r.ps.find(x=>x.id===s.id);if(!p||!me||p===me||p.bot)return;
 const why=["name","bild","antwort","sonstiges"].includes(d.reason)?d.reason:"sonstiges";const k=p.pid||p.id,rp=(r.reports[k]=r.reports[k]||{});(rp[why]=rp[why]||new Set()).add(me.pid||me.id);

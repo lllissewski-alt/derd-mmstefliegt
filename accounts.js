@@ -195,5 +195,14 @@ module.exports = function mount(app) {
   }));
   process.once("exit", flush);
 };
+// Bild, Name und Freunde zu Freundescodes (für die Freundesliste, wenn der Freund gerade offline ist). Bei doppelten Codes zählt das zuletzt gespeicherte Konto.
+module.exports.picsByFid = async (list) => {
+  const l = [...new Set(list)].filter((x) => /^[A-Z0-9]{6,10}$/.test(String(x))).slice(0, 60), out = {}; if (!l.length) return out;
+  const put = (fid, pic, name, av, fr) => { if (l.includes(fid) && !out[fid]) out[fid] = { pic: String(pic || ""), name, av, fr: new Set((Array.isArray(fr) ? fr : []).map((x) => x && x.fid)) }; };
+  if (!USE_DB) { for (const a of Object.values(mem)) { const S = a.data && a.data.S; if (S) put(S.fid, S.pic, S.name, S.av, S.friends); } return out; }
+  const e = encodeURIComponent, r = await sb("GET", `accounts?${e("data->S->>fid")}=in.(${l.join(",")})&select=${["fid:data->S->>fid", "pic:data->S->>pic", "name:data->S->>name", "av:data->S->>av", "fr:data->S->friends"].map(e).join(",")}&order=updated_at.desc.nullslast&limit=120`);
+  if (!r.ok) throw new Error("db " + r.status);
+  for (const x of r.json || []) put(x.fid, x.pic, x.name, x.av, x.fr); return out;
+};
 module.exports.readToken = readToken;
 module.exports.makeToken = makeToken;
