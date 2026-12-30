@@ -1,6 +1,14 @@
 // „Wer kennt wen?“, nach Themen sortiert. Mit „|“ = Über euch: Frage und 4 Antworten (eine Person antwortet ehrlich, die anderen raten). Ohne „|“ = alle stimmen ab, auf wen es passt.
 const T = {
-  alltag: ["🏠 Alltag", `Größte Angst?|Höhe|Spinnen|Dunkelheit|Vor Leuten reden
+  alltag: ["🏠 Alltag", `Paket kommt beim Nachbarn an. Wann wird es abgeholt?|Sofort|Am nächsten Tag|Nach einer Woche|Der Nachbar bringt es genervt vorbei
+Es klingelt unerwartet an der Tür. Was jetzt?|Aufmachen|Durch den Spion schauen|Ganz leise sein|Bruder oder Mitbewohner schicken
+Was liegt neben dem Bett?|Buch|Leere Gläser|Nur das Handy|Ein ganzer Kleiderschrank
+Wie wird aufgeräumt?|Jeden Tag ein bisschen|Einmal im Monat alles|Alles in den Schrank stopfen|Wenn die Eltern kommen
+Rolltreppe oder Treppe?|Immer Treppe|Rolltreppe stehen|Rolltreppe laufen|Aufzug
+Wer würde am ehesten eine To-do-Liste schreiben und sie dann verlieren?
+Wer würde am ehesten zurückwinken, obwohl jemand anderes gemeint war?
+Wer würde am ehesten „Ich bin gleich da“ schreiben und noch unter der Dusche stehen?
+Größte Angst?|Höhe|Spinnen|Dunkelheit|Vor Leuten reden
 Morgens nach dem Wecker?|Sofort aufstehen|Fünfmal Snooze|Erst mal ans Handy|Wecker überhört
 Was nervt am meisten?|Unpünktlichkeit|Lautes Kauen|Angeberei|Sprachnachrichten über 3 Minuten
 Haustier der Wahl?|Hund|Katze|Etwas Exotisches|Bloß kein Tier
@@ -75,7 +83,13 @@ Wer lacht am lautesten?
 Wer ist am ehrlichsten?
 Wer hat die meisten Tabs offen?
 Wer verliert am häufigsten seine Sachen?`],
-  musik: ["🎵 Musik", `Wie läuft Karaoke?|Volle Show|Nur in der Gruppe|Nur Publikum|Ich gehe nach Hause
+  musik: ["🎵 Musik", `Wo wird am lautesten gesungen?|Unter der Dusche|Im Auto|Im Stadion|Nirgends, zum Glück
+Wer darf auf der Party an die Musik?|Nur ich|Der mit dem besten Handyakku|Alle abwechselnd|Bloß nicht ich
+Welches Instrument würde passen?|Schlagzeug|Klavier|E-Gitarre|Triangel
+Wer würde am ehesten voller Überzeugung den falschen Text singen?
+Wer würde am ehesten dasselbe Lied 50 Mal am Tag hören?
+Wer würde am ehesten bei einer Castingshow bis ins Finale kommen?
+Wie läuft Karaoke?|Volle Show|Nur in der Gruppe|Nur Publikum|Ich gehe nach Hause
 Welche Musik läuft im Auto?|Rap|Pop|Rock|Schlager
 Welche Musik läuft am meisten?|Deutschrap|Pop|Techno und House|Rock und Metal
 Wie wird Musik gehört?|Kopfhörer, den ganzen Tag|Laut über die Box|Nur im Auto|Kaum
@@ -103,7 +117,11 @@ Wer würde am ehesten ein eigenes Lied aufnehmen?
 Wer würde am ehesten auf einem Konzert in der ersten Reihe stehen?
 Wer würde am ehesten ein Lied eine Woche lang in Dauerschleife hören?
 Wer hat das beste Rhythmusgefühl?`],
-  style: ["👕 Style", `Wie sieht das Zimmer gerade aus?|Blitzsauber|Geht so|Stuhl voller Klamotten|Katastrophe
+  style: ["👕 Style", `Wie lange dauert es im Bad?|5 Minuten|15 Minuten|Eine halbe Stunde|Alle anderen warten schon
+Was wird im Winter angezogen?|Dicke Jacke|Drei Pullover|Trotzdem kurze Hose|Wird schon warm
+Wer würde am ehesten fünf Jahre lang denselben Hoodie tragen?
+Wer würde am ehesten drei Stunden shoppen und nur Socken kaufen?
+Wie sieht das Zimmer gerade aus?|Blitzsauber|Geht so|Stuhl voller Klamotten|Katastrophe
 Wie lange im Bad?|5 Minuten|15 Minuten|30 Minuten|Bis jemand klopft
 Wie viele Paar Schuhe?|1 bis 3|4 bis 8|9 bis 15|Ich zähle nicht mehr
 Welcher Style passt am besten?|Sportlich|Schick|Streetwear|Hauptsache bequem
@@ -132,7 +150,11 @@ Wer würde am ehesten mit zwei verschiedenen Socken rausgehen?
 Wer würde am ehesten im Winter kurze Hosen tragen?
 Wer würde am ehesten einen neuen Modetrend starten?
 Wer würde am ehesten seine Haare knallbunt färben?`],
-  essen: ["🍕 Essen", `Was muss auf die Pizza?|Salami|Margherita reicht|Hawaii|So viel wie möglich
+  essen: ["🍕 Essen", `Was wird um 2 Uhr nachts gegessen?|Döner|Kalte Pizza|Cornflakes|Nichts, da wird geschlafen
+Was kann wirklich gut gekocht werden?|Nudeln|Ein ganzes Menü|Rührei|Der Lieferdienst
+Wer würde am ehesten das Essen fotografieren, bis es kalt ist?
+Wer würde am ehesten keine Pommes wollen und dann allen welche wegessen?
+Was muss auf die Pizza?|Salami|Margherita reicht|Hawaii|So viel wie möglich
 Welches Getränk zum Essen?|Wasser|Cola|Eistee|Bier oder Wein
 Was wird im Restaurant bestellt?|Immer dasselbe|Etwas Neues|Das Billigste|Das, was die anderen nehmen
 Beste Mahlzeit des Tages?|Frühstück|Mittagessen|Abendessen|Mitternachtssnack
@@ -168,7 +190,14 @@ Wer würde am ehesten um Mitternacht noch kochen?
 Wer hat immer Snacks dabei?
 Wer würde am ehesten den ganzen Tag nur Süßes essen?
 Wer verträgt am wenigsten Schärfe?`],
-  party: ["🎉 Party & Freunde", `Perfekter Samstagabend?|Feiern gehen|Zocken|Film auf der Couch|Früh schlafen
+  party: ["🎉 Party & Freunde", `Wann wird nach Hause gegangen?|Als Erstes|Gegen Mitternacht|Wenn das Licht angeht|Wird vor Ort geschlafen
+Wo trifft man die Person auf der Party?|Tanzfläche|Küche|Balkon|Beim Hund
+Silvester am liebsten?|Große Party|Kleine Runde|Raclette und Bett|Irgendwo in der Sonne
+Wer würde am ehesten von der Party verschwinden, ohne Tschüss zu sagen?
+Wer würde am ehesten dieselbe Geschichte zum zehnten Mal erzählen?
+Wer würde am ehesten für die ganze Gruppe alles planen?
+Wer würde am ehesten sich in der Schlange vor dem Klo mit Fremden anfreunden?
+Perfekter Samstagabend?|Feiern gehen|Zocken|Film auf der Couch|Früh schlafen
 Was passiert auf der Tanzfläche?|Als Erste Person drauf|Erst nach zwei Getränken|Nur mitwippen|Niemals
 Was ist das Schlimmste auf einer Party?|Schlechte Musik|Kein Essen|Zu viele Fremde|Dass sie endet
 Silvester am liebsten …|Große Party|Kleine Runde|Allein auf der Couch|Um 22 Uhr im Bett
@@ -196,7 +225,13 @@ Wer würde am ehesten auf dem Tisch tanzen?
 Wer würde am ehesten auf der eigenen Party einschlafen?
 Wer würde am ehesten eine ganze Party alleine unterhalten?
 Wem würdet ihr am ehesten ein Geheimnis anvertrauen?`],
-  filme: ["🎬 Filme & Zocken", `Welcher Film am Abend?|Horror|Komödie|Action|Romantik
+  filme: ["🎬 Filme & Zocken", `Wie wird eine Serie geschaut?|Eine Folge am Tag|Alles in einer Nacht|Nebenbei am Handy|Nach der ersten Folge abgebrochen
+Beim Horrorfilm?|Lachen|Augen zu|Jemanden festhalten|Gar nicht erst mitgucken
+Welche Rolle im Heist-Film?|Das Gehirn|Der Fahrer|Der Hacker|Der, der alles vermasselt
+Verloren im Spiel. Und jetzt?|Noch eine Runde|Controller fliegt|Der Lag war schuld|Glückwunsch sagen
+Wer würde am ehesten bei jedem Film nach zehn Minuten einschlafen?
+Wer würde am ehesten aus Versehen das Ende verraten?
+Welcher Film am Abend?|Horror|Komödie|Action|Romantik
 Welche Rolle in einem Raubüberfall-Film?|Das Gehirn|Fluchtfahrer|Hacker|Wird als Erste Person erwischt
 Was passiert bei Gesellschaftsspielen?|Muss gewinnen|Spaß zählt|Schummelt|Fragt dreimal nach den Regeln
 Welche Serie wird immer wieder geschaut?|Comedy|Krimi|Anime|Reality-TV
@@ -227,7 +262,12 @@ Wer würde am ehesten Streamer werden?
 Wer würde am ehesten eine ganze Nacht durchzocken?
 Wer würde im Horrorfilm als Letzte oder Letzter überleben?
 Wer würde am ehesten bei einem Spiel schummeln?`],
-  liebe: ["💘 Liebe", `Was ist beim ersten Date wichtig?|Humor|Aussehen|Gutes Gespräch|Gutes Essen
+  liebe: ["💘 Liebe", `Wie wird geflirtet?|Direkt|Mit Witzen|Mit Blicken|Aus Versehen gar nicht
+Wer schreibt nach dem Date zuerst?|Sofort ich|Ich warte einen Tag|Die andere Person|Keiner, aus Stolz
+Größter Abtörner?|Unhöflich zum Kellner|Ständig am Handy|Zu viel Parfüm|Kein Humor
+Wer würde am ehesten nicht merken, dass gerade geflirtet wird?
+Wer würde am ehesten nach dem ersten Date schon die Hochzeit planen?
+Was ist beim ersten Date wichtig?|Humor|Aussehen|Gutes Gespräch|Gutes Essen
 Bestes erstes Date?|Essen gehen|Kino|Spaziergang|Etwas Verrücktes
 Wer schreibt zuerst?|Ich|Die andere Person|Nach drei Tagen Warten|Keiner, deshalb klappt es nie
 Was ist am wichtigsten?|Humor|Treue|Aussehen|Gleiche Interessen
@@ -247,7 +287,11 @@ Wer würde am ehesten in Las Vegas heiraten?
 Wer würde am ehesten beim ersten Date sein Portemonnaie vergessen?
 Wer würde am ehesten seinen Schwarm aus Versehen anrufen?
 Wer würde am ehesten merken, dass jemand flirtet, aber erst eine Woche später?`],
-  reisen: ["✈️ Reisen", `Lieblingsplatz im Urlaub?|Strand|Berge|Großstadt|Am liebsten zu Hause
+  reisen: ["✈️ Reisen", `Wie wird der Koffer gepackt?|Mit Liste, Tage vorher|Am Abend davor|Eine Stunde vor Abfahrt|Ohne Unterhosen
+Fensterplatz oder Gang?|Fenster|Gang|Egal, Hauptsache schlafen|Freiwillig in der Mitte
+Wer würde am ehesten sich trotz Handy-Navi verlaufen?
+Wer würde am ehesten schon am ersten Urlaubstag Sonnenbrand bekommen?
+Lieblingsplatz im Urlaub?|Strand|Berge|Großstadt|Am liebsten zu Hause
 Welche Achterbahn?|Die höchste|Eine kleine|Nur zuschauen|Ich halte die Taschen
 Wo wäre das Traumhaus?|Am Meer|In der Großstadt|Im Wald|Auf dem Dorf
 Verirrt in einer fremden Stadt. Und jetzt?|Karte am Handy|Leute fragen|Einfach weiterlaufen|Freunde anrufen
@@ -276,7 +320,12 @@ Wer würde auf der Rückbank als Erste oder Erster einschlafen?
 Wer macht im Urlaub die meisten Fotos?
 Wer hat den schwersten Koffer?
 Wer ist der beste Reisepartner?`],
-  schule: ["📚 Schule & Arbeit", `Welcher Schultyp?|Streber|Klassenclown|Schlafend in der letzten Reihe|Immer zu spät
+  schule: ["📚 Schule & Arbeit", `Gruppenarbeit. Welche Rolle?|Macht alles allein|Redet nur|Macht das Design|Steht nur auf dem Titelblatt
+Abgabe ist morgen. Was jetzt?|Schon seit Wochen fertig|Nachtschicht|Um Verlängerung bitten|Welche Abgabe?
+Lieblingsfach?|Sport|Kunst oder Musik|Mathe oder Naturwissenschaften|Pause
+Wer würde am ehesten ein richtig strenger Lehrer werden?
+Wer würde am ehesten mit der besten Ausrede davonkommen?
+Welcher Schultyp?|Streber|Klassenclown|Schlafend in der letzten Reihe|Immer zu spät
 Wann beginnt das Lernen für eine Prüfung?|Wochen vorher|Ein paar Tage vorher|Am Abend davor|Welche Prüfung?
 Lieblingsfach in der Schule?|Sport|Mathe|Sprachen|Pause
 Was wäre der Traumberuf?|Streamer|Chef der eigenen Firma|Etwas mit Reisen|Beruf? Lieber Lotto
@@ -302,7 +351,9 @@ Wer würde am ehesten Lehrer oder Lehrerin werden?
 Wer würde am ehesten im Meeting einschlafen?
 Wer würde am ehesten am ersten Tag zu spät zur Arbeit kommen?
 Wer würde am ehesten bei einer Präsentation einen Lachanfall bekommen?`],
-  sport: ["⚽ Sport", `Traumauto?|Sportwagen|Geländewagen|Elektroauto|Hauptsache, es fährt
+  sport: ["⚽ Sport", `Wer würde am ehesten nach einer Niederlage beleidigt sein?
+Wer würde am ehesten sich schon beim Aufwärmen verletzen?
+Traumauto?|Sportwagen|Geländewagen|Elektroauto|Hauptsache, es fährt
 Wie oft wird Sport gemacht?|Fast jeden Tag|Ein- bis zweimal pro Woche|Nur mit schlechtem Gewissen|Treppe zählt auch
 Welcher Sport macht am meisten Spaß?|Fußball|Fitness|Schwimmen|Sport schauen
 Fitnessstudio?|Mehrmals pro Woche|Ab und zu|Zahle nur den Beitrag|Nie
@@ -322,7 +373,11 @@ Wer hat die beste Ausrede, um nicht zum Sport zu gehen?
 Wer würde am ehesten bei einem Fußballspiel den Schiedsrichter anschreien?
 Wer würde am ehesten Fallschirm springen?
 Wer würde am ehesten nach fünf Minuten Joggen aufgeben?`],
-  wasw: ["🤪 Was wäre, wenn", `Welche Superkraft?|Fliegen|Unsichtbar sein|Gedanken lesen|Zeit anhalten
+  wasw: ["🤪 Was wäre, wenn", `Zombies greifen an. Was wird gemacht?|Kämpfen|Verstecken|Supermarkt sichern|Als Erstes gebissen
+Ein Tag als Tier. Welches?|Adler|Katze|Delfin|Faultier
+Wer würde am ehesten bei einer Zeitreise aus Versehen die Welt verändern?
+Wer würde am ehesten als Superheld den Umhang in der Tür einklemmen?
+Welche Superkraft?|Fliegen|Unsichtbar sein|Gedanken lesen|Zeit anhalten
 Eine Million gewonnen. Was zuerst?|Reisen|Sparen und anlegen|Auto kaufen|Mit Freunden feiern
 Zombie-Angriff! Was ist der Plan?|Kämpfen|Verstecken|Weglaufen|Als Erste Person gebissen werden
 Einsame Insel. Was kommt mit?|Messer|Beste Freunde|Musik|Kiste voller Snacks
