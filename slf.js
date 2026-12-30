@@ -14,7 +14,7 @@ const MAXP = 8, GRACE = +process.env.SL_GRACE || 1500, VOTE = +process.env.SL_VO
 const NOTIME = +process.env.SL_NOTIME || 600000;   // „Ohne Zeit“: Notbremse nach 10 Minuten, falls jemand nicht mehr reagiert
 const DRAW = +process.env.SL_DRAW || 3000;   // so lange dauert die Buchstaben-Auslosung (letzter Teil: Buchstabe steht fest)
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
+const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "sl");
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 // Vergleichsform: Groß/Klein, Umlaute, Artikel und Satzzeichen spielen keine Rolle.

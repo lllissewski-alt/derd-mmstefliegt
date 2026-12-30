@@ -10,7 +10,7 @@ const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim()
 const queue = [];            // wartende Spieler (Schnellsuche)
 const rqueue = [];           // wartende Spieler (Ranked), mit Wartezeit
 const recent = new Map();    // Spielerpaar -> Zeiten der letzten Ranked-Spiele (gegen Wertungs-Tausch)
-const codes = new Map(); LG.regCodes(LANG, (c) => codes.has(c));     // Raumcode -> wartender Spieler
+const codes = new Map(); LG.regCodes(LANG, (c) => codes.has(c), "du");     // Raumcode -> wartender Spieler
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (codes.has(c)); return c; };
 const BOTMS = +process.env.DUEL_BOT_MS || 8000;

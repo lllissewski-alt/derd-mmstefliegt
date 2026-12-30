@@ -11,7 +11,7 @@ const VALUES = [100, 200, 300, 400, 500];
 const minus = (v) => -Math.round(v / 2);   // falsch kostet nur die Hälfte
 const MS = +process.env.BOARD_MS || 20000, BUZZ = +process.env.BOARD_BUZZ || 8000, BA = +process.env.BOARD_BA || 12000, TX = +process.env.BOARD_TX || 6000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
+const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "bd");
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Bilderrätsel", "Kreativ gefragt"]);

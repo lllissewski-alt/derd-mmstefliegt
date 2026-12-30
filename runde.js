@@ -7,7 +7,7 @@ const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim()
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, RR = 9, START = +process.env.PK_START || 3000, TIME = +process.env.PK_TIME || 0, SLACK = 600, EIL = +process.env.PK_EIL || 5000;
 const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110, afrika: 900, asien: 1100, amerika: 1100 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
-const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
+const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "pk", (c) => ({ m: lobbies.get(c).mode }));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 const RAD = Math.PI / 180;
 const km = (a, b, c, d) => { const x = Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); };

@@ -1,6 +1,9 @@
 require("./schutz");
 const express=require("express"),http=require("http"),{Server}=require("socket.io");
 const app=express(),srv=http.createServer(app),io=new Server(srv);
+/* Startseite mit Link-Vorschau: WhatsApp und Co. brauchen dafür die volle Adresse */
+{const fs0=require("fs"),f0=__dirname+"/public/index.html";let html=null;app.get(["/","/index.html"],(q,res,next)=>{try{if(html===null)html=fs0.readFileSync(f0,"utf8");const h=String(q.headers.host||""),ok=/^[a-z0-9.-]+(:\d+)?$/i.test(h),pr=String(q.headers["x-forwarded-proto"]||q.protocol).split(",")[0]==="https"?"https":"http";
+res.set("cache-control","no-cache").type("html").send(html.split("__SEITE__").join(ok?pr+"://"+h:""))}catch(e){next()}})}
 app.use(express.static(__dirname+"/public"));
 require("./qimg").routes(app);
 require("./accounts")(app);
@@ -103,25 +106,32 @@ const x=Math.random(),dd=Q.img?[]:distractors(Q,4);
 if(x<.62&&dd.length)return pick(dd);
 if(x<.74){const same=BASE.filter(y=>y.cat===Q.cat&&y.type==="text"&&!y.img&&y.a[0]!==Q.a[0]&&(Q.a[0].split(" ").length===1)===(y.a[0].split(" ").length===1));if(same.length)return pick(same).a[0]}
 if(x<.9)return pick(en?["No idea","Hmm, not sure","Just a wild guess","Oof, that’s hard"]:["Keine Ahnung","Hmm, weiß nicht","Ich tippe mal drauf, bin aber unsicher","Puh, schwierig"]);return pick(DUMB)}
-const rooms=new Map();LG.regCodes(LANG,c=>rooms.has(c));
-function mk(pub){let c;do c=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");while(rooms.has(c));const r={code:c,pub,ps:[],on:false,dead:false,pool:[],seen:new Set(),pend:null,cur:null,timer:null,set:{hearts:3,t:15,per:2,fin:5,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:!pub},last:null,board:{},avoid:null,game:new Set(),ban:new Map(),reports:{},rnd:0,fin:false};rooms.set(c,r);return r}
-const emit=(r,e,d)=>io.to(r.code).emit(e,d),host=r=>r.ps.find(p=>!p.bot);
-const sync=r=>emit(r,"room",{code:r.code,pub:r.pub,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,nms:p.nms,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot,rd:!!p.rd}))});
-function join(sock,r,d){const bu=cleanPid(d.pid)&&r.ban.get(cleanPid(d.pid));if(bu&&bu>Date.now())return sock.emit("err","Du wurdest aus diesem Raum entfernt. Versuche es in "+Math.ceil((bu-Date.now())/1000)+" Sekunden wieder.");if(r.on||r.ps.length>=10)return sock.emit("err","Raum ist voll oder das Spiel läuft schon.");
+const rooms=new Map(),zcodes=new Map();LG.regCodes(LANG,c=>rooms.has(c)&&!rooms.get(c).pub,"rm",c=>{const r=rooms.get(c);return{on:r.on,z:r.on?r.wc:""}});LG.regCodes(LANG,c=>zcodes.has(c),"zu");
+/* Zuschauer: hören im Raum mit, sind aber keine Mitspieler. Eigener Code (r.wc), damit niemand darüber den Raumcode erfährt. */
+const ZMAX=150,zmal=(r,n)=>Array.from({length:n},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
+function unwatch(s){const r=s.wt;if(!r)return;s.wt=null;s.leave(r.code+"#z");r.zs.delete(s.id);if(r.aud)r.aud.delete(s.id);zsync(r)}
+function zsync(r){if(r.zT||r.dead)return;r.zT=setTimeout(()=>{r.zT=null;if(!r.dead)emit(r,"zn",r.zs.size)},400)}
+function roomEnd(r){rooms.delete(r.code);if(r.wc)zcodes.delete(r.wc);for(const id of r.zs){const t=io.sockets.sockets.get(id);if(t){t.wt=null;t.leave(r.code+"#z");t.emit("zu:ende")}}r.zs.clear()}
+function mk(pub){let c;do c=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");while(rooms.has(c));const r={code:c,pub,ps:[],on:false,dead:false,pool:[],seen:new Set(),pend:null,cur:null,timer:null,set:{hearts:3,t:15,per:2,fin:5,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:!pub},last:null,board:{},avoid:null,game:new Set(),ban:new Map(),reports:{},rnd:0,fin:false,wc:"",zs:new Set(),aud:null};if(!pub){do r.wc=zmal(r,6);while(zcodes.has(r.wc));zcodes.set(r.wc,r)}rooms.set(c,r);return r}
+const emit=(r,e,d)=>{io.to(r.code).emit(e,d);if(r.zs.size)io.to(r.code+"#z").emit(e,d)},host=r=>r.ps.find(p=>!p.bot);
+const sync=r=>{const d=roomData(r);io.to(r.code).emit("room",d);if(r.zs.size)io.to(r.code+"#z").emit("room",zData(r,d))};
+const zData=(r,d)=>({...d,code:"",z:1,again:false,ps:d.ps.map(p=>({...p,pic:""}))});   // ohne Raumcode und ohne große Bilder
+const roomData=r=>({code:r.code,pub:r.pub,wc:r.wc,zn:r.zs.size,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,nms:p.nms,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot,rd:!!p.rd}))});
+function join(sock,r,d){unwatch(sock);const bu=cleanPid(d.pid)&&r.ban.get(cleanPid(d.pid));if(bu&&bu>Date.now())return sock.emit("err","Du wurdest aus diesem Raum entfernt. Versuche es in "+Math.ceil((bu-Date.now())/1000)+" Sekunden wieder.");if(r.on||r.ps.length>=10)return sock.emit("err","Raum ist voll oder das Spiel läuft schon.");
 clearTimeout(r.grace);sock.join(r.code);sock.rm=r;const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";
 const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,nms:cos.nms,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});sync(r);
 if(r.pub){if(r.ps.length>=10)begin(r,4);else if(!r.timer){r.timer=setTimeout(()=>begin(r,4),20000);emit(r,"count",20)}}}
-function drop(sock){const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;
+function drop(sock){unwatch(sock);const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;
 if(!r.on)r.ps=r.ps.filter(x=>x!==p);else{p.bot=true;p.skill=.5;p.off=true}
 if(r.pend){r.pend.ids=r.pend.ids.filter(i=>i!==p.id);if(r.pend.ids.every(i=>i in r.pend.got))r.pend.done()}
-if(!host(r)){clearTimeout(r.grace);r.grace=setTimeout(()=>{if(!host(r)){r.dead=true;clearTimeout(r.timer);rooms.delete(r.code);if(r.pend)r.pend.done()}},120000);sync(r)}else sync(r)}
+if(!host(r)){clearTimeout(r.grace);r.grace=setTimeout(()=>{if(!host(r)){r.dead=true;clearTimeout(r.timer);roomEnd(r);if(r.pend)r.pend.done()}},120000);sync(r)}else sync(r)}
 function submit(sock,v){const r=sock.rm,w=r&&r.pend;if(!w||!w.ids.includes(sock.id)||sock.id in w.got)return;w.got[sock.id]=v;if(w.ids.every(i=>i in w.got))w.done()}
 const ask=(r,ids,ms)=>new Promise(res=>{const got={};let t,end=Date.now()+ms;const done=()=>{clearTimeout(t);r.pend=null;res(got)};t=setTimeout(done,ms);
 r.pend={ids,got,done,left:()=>Math.max(0,end-Date.now()),ext:x=>{clearTimeout(t);const l=Math.max(0,end-Date.now())+x;end=Date.now()+l;t=setTimeout(done,l)}}});
 function begin(r,min,d){if(r.on||r.dead||!host(r))return;clearTimeout(r.timer);r.timer=null;r.ps.forEach(x=>{x.rd=false});
 if(d){const c=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||a));r.set={hearts:c(d.hearts,1,5),t:[10,15,20].includes(+d.t)?+d.t:15,per:c(d.per,1,3),fin:+d.fin===10?10:5,cat:String(d.cat||"Mix").slice(0,20),jok:c(d.jok,0,3),diff:["leicht","mittel","schwer"].includes(d.diff)?d.diff:"mittel",topic:String(d.topic||"").replace(/[^\p{L}\p{N} &\-]/gu,"").trim().slice(0,40),pics:d.pics!==false}}
 if(r.set.pics===false)r.ps.forEach(p=>p.pic="");r.last={min,d};r.avoid=new Map();for(const p of r.ps)if(!p.bot&&p.hist)for(const [h,a] of p.hist)r.avoid.set(h,Math.min(a,r.avoid.get(h)||99));for(const p of r.ps)if(!p.bot){const so=io.sockets.sockets.get(p.id),l=so&&so.sq?[...so.sq]:[];l.forEach((h,i)=>{const age=1+Math.floor((l.length-1-i)/15);r.avoid.set(h,Math.min(age,r.avoid.get(h)||99))})}r.game=new Set();const want=Math.max(min,r.ps.length);while(r.ps.length<want){const n=pick(NAMES.filter(x=>!r.ps.some(p=>p.name===x)));const used=r.ps.map(p=>p.av);r.ps.push({id:"bot"+Math.random(),name:n,av:pick(AVT.PRESETS.map(x=>"p."+x.id).filter(a=>!used.includes(a))),color:pick(COL),crd:pick(UN.CARDS.map(x=>x[0]).filter(x=>x!=="none")),bnr:pick(UN.BANNERS.map(x=>x[0])),nms:pick(UN.NAMEFX.map(x=>x[0])),lvl:1+Math.floor(Math.random()*14),h:3,log:[],dots:[],jk:[],bot:true,skill:.45+Math.random()*.35})}
-r.ps.forEach(p=>{p.h=r.set.hearts;p.jk=p.bot?[]:JT.slice(0,r.set.jok);p.dots=[];p.log=[];p.hr=null});r.fin=false;r.rnd=0;r.on=true;sync(r);play(r).catch(e=>{if(e!=="x")console.error(e)})}
+r.ps.forEach(p=>{p.h=r.set.hearts;p.jk=p.bot?[]:JT.slice(0,r.set.jok);p.dots=[];p.log=[];p.hr=null;p.gz=[0,0]});r.outs=[];r.fin=false;r.rnd=0;r.on=true;sync(r);play(r).catch(e=>{if(e!=="x")console.error(e)})}
 async function play(r){
 const T=r.set.t*1000,nap=async ms=>{await sleep(ms);if(r.dead)throw"x"},alive=()=>r.ps.filter(p=>p.h>0),sayMs=t=>1500+t.length*110+(ttsOn()?2500:0);
 const hear=async(t,min)=>{const k=r.k=(r.k||0)+1;r.acks=new Set();const t0=Date.now();
@@ -134,7 +144,7 @@ emit(r,"go",{id:"all",ids:all,tb:1,ms:T});
 let g={};if(ids.length)g=await ask(r,ids,T+1500);else await nap(5000);if(r.dead)throw"x";emit(r,"stop");
 const v=parseFloat(Q.a[0]);
 const res=players.map(p=>{const a=p.bot?botAns(p,Q):(g[p.id]||"(keine Antwort)");const x=JD.closest(a,v);return{p,a,d:x===null?Infinity:Math.abs(x-v)/Math.abs(v)}});
-const worst=Math.max(...res.map(x=>x.d)),lost=pick(res.filter(x=>x.d===worst)).p;lost.h--;sync(r);
+const worst=Math.max(...res.map(x=>x.d)),lost=pick(res.filter(x=>x.d===worst)).p;lost.h--;if(lost.h<1)r.outs.push(lost);sync(r);
 emit(r,"tiebreak",{right:Q.a[0],res:res.map(x=>({name:x.p.name,a:x.a,d:isFinite(x.d)?Math.round(x.d*100):null})),out:lost.name,dead:lost.h<1});
 await hear("Die richtige Antwort lautet: "+Q.a[0]+". "+lost.name+(lost.h<1?" fliegt raus!":" verliert ein Herz."),2500)}
 async function doTurn(p,Q,label,forced){
@@ -142,31 +152,35 @@ r.cur={id:p.id,Q,forced:!!forced,fin:false};emit(r,"q",{id:p.id,h:Q.h,text:Q.q,i
 let a;if(p.bot){await nap(2500+Math.random()*(T-5500));a=botAns(p,Q)}else{const g=await ask(r,[p.id],T+1500);if(r.dead)throw"x";a=g[p.id]||"(keine Antwort)"}
 emit(r,"stop");
 if(a==="__pass__"&&!forced){p.dots.push("s");sync(r);emit(r,"verdict",{id:p.id,name:p.name,pass:1});await hear(p.name+" gibt die Frage weiter.",1200);const al=alive(),o=al[(al.indexOf(p)+1)%al.length];if(o&&o!==p)await doTurn(o,Q,"Weitergegeben von "+p.name,true);return}
-const ok=await judge(Q,a,!p.bot),gave=!p.bot&&a!=="(keine Antwort)";if(gave&&Q.h)brain.answer(Q.h,ok,true);p.log.push({q:Q.q,i:Q.img,a,ok,r:Q.a[0]});p.dots.push(ok?"g":"r");sync(r);
+const ok=await judge(Q,a,!p.bot),gave=!p.bot&&a!=="(keine Antwort)";if(gave&&Q.h)brain.answer(Q.h,ok,true);p.log.push({q:Q.q,i:Q.img,a,ok,r:Q.a[0]});p.dots.push(ok?"g":"r");if(p.gz)p.gz[ok?0:1]++;sync(r);
 emit(r,"verdict",{id:p.id,name:p.name,a,ok,right:zb(Q),...brain.extra(Q.h,true)});await hear(ok?"Genau, das stimmt!":"Leider falsch. Die richtige Antwort lautet: "+zb(Q),1200)}
 let round=0;
 while(alive().length>2){round++;r.rnd=round;const order=alive();order.forEach(p=>{p.log=[];p.dots=[]});sync(r);emit(r,"round",round);await hear("Runde "+round,800);
 for(let k=0;k<r.set.per;k++)for(const p of order){if(p.h<1)continue;await doTurn(p,await nextQ(r),"Runde "+round)}
 const cand=alive();
 if(cand.every(p=>p.log.every(l=>l.ok))){emit(r,"perfect");await hear("Alle haben alles richtig. Es gibt eine Schätzfrage für alle.",1500);await tiebreak(cand);continue}
-emit(r,"vote",{ps:cand.map(p=>({id:p.id})),ms:30000});
+emit(r,"vote",{ps:cand.map(p=>({id:p.id})),ms:30000});r.aud=new Map();const vt0=Date.now();
 const humans=cand.filter(p=>!p.bot).map(p=>p.id);const g=humans.length?await ask(r,humans,30000):{};if(r.dead)throw"x";
-const tally=Object.fromEntries(cand.map(p=>[p.id,0])),vl=[];
+// Zuschauer haben mindestens 12 Sekunden. Zusammen sind sie eine einzige Stimme.
+if(r.zs.size){const zEnd=vt0+12000;if(Date.now()<zEnd&&r.aud.size<r.zs.size)emit(r,"zwart");while(Date.now()<zEnd&&r.aud.size<r.zs.size)await nap(250)}
+const aud=r.aud;r.aud=null;const tally=Object.fromEntries(cand.map(p=>[p.id,0])),vl=[];
 for(const [id,v] of Object.entries(g))if(v!==id&&id in tally&&v in tally){tally[v]++;vl.push({from:(cand.find(x=>x.id===id)||{}).name,to:(cand.find(x=>x.id===v)||{}).name})}
 for(const b of cand.filter(p=>p.bot)){const w=cand.filter(x=>x!==b).map(x=>[x,x.log.filter(l=>!l.ok).length+Math.random()*1.2]).sort((x,y)=>y[1]-x[1])[0][0];tally[w.id]++;vl.push({from:b.name,to:w.name})}
+if(aud.size){const zt={};for(const v of aud.values())if(v in tally)zt[v]=(zt[v]||0)+1;const zm=Math.max(0,...Object.values(zt)),zw=Object.keys(zt).filter(k=>zt[k]===zm);if(zm&&zw.length===1){tally[zw[0]]++;vl.push({from:"👀 Publikum ("+aud.size+")",to:(cand.find(x=>x.id===zw[0])||{}).name})}}
 const mx=Math.max(...Object.values(tally));let tied=cand.filter(p=>tally[p.id]===mx);if(process.env.DEBUG_TIE)tied=cand.slice();const tl=cand.map(p=>({name:p.name,v:tally[p.id]}));
 if(tied.length>1){emit(r,"tie",{tally:tl,votes:vl,names:tied.map(p=>p.name)});await hear("Gleichstand bei den Stimmen. Es gibt eine Schätzfrage.",Math.max(1500,4500+vl.length*1300));await tiebreak(tied)}
-else{const out=tied[0];out.h--;sync(r);emit(r,"result",{tally:tl,votes:vl,out:out.name,dead:out.h<1});await hear(out.name+(out.h<1?" fliegt raus!":" verliert ein Herz."),Math.max(1800,4500+vl.length*1300))}}
+else{const out=tied[0];out.h--;if(out.h<1)r.outs.push(out);sync(r);emit(r,"result",{tally:tl,votes:vl,out:out.name,dead:out.h<1});await hear(out.name+(out.h<1?" fliegt raus!":" verliert ein Herz."),Math.max(1800,4500+vl.length*1300))}}
 const f=alive();r.fin=true;f.forEach(p=>p.dots=[]);sync(r);let sc=[0,0],n=0;emit(r,"final",f.map(p=>p.name));await hear("Das Finale. "+f[0].name+" gegen "+f[1].name,1500);
 if(f[0].h!==f[1].h){const b=f[0].h>f[1].h?f[0]:f[1];if(!b.bot)b.jk.push("time");sync(r);emit(r,"bonus",{name:b.name});await hear(b.name+" bekommt einen Zeit-Joker, weil er mehr Herzen hat.",1500)}
 while(n<r.set.fin||sc[0]===sc[1]){n++;r.rnd="f"+n;const Q=await nextQ(r);r.cur={id:"all",Q,fin:true};
 emit(r,"q",{id:"all",h:Q.h,text:Q.q,img:Q.img,label:n>r.set.fin?"Stechen":`Finale ${n} von ${r.set.fin}`});await hear(Q.q+" xxxxxxxxxxxx",400);emit(r,"go",{id:"all",ms:T});
 const hs=f.filter(p=>!p.bot).map(p=>p.id);let g={};if(hs.length)g=await ask(r,hs,T+1500);else await nap(5000);if(r.dead)throw"x";
 emit(r,"stop");const as=f.map(p=>p.bot?botAns(p,Q):(g[p.id]||"(keine Antwort)"));const res=await Promise.all(f.map((p,i)=>judge(Q,as[i],!p.bot)));
-res.forEach((x,i)=>{if(x)sc[i]++;if(!f[i].bot&&Q.h&&as[i]!=="(keine Antwort)")brain.answer(Q.h,x,true)});
+res.forEach((x,i)=>{if(x)sc[i]++;if(f[i].gz)f[i].gz[x?0:1]++;if(!f[i].bot&&Q.h&&as[i]!=="(keine Antwort)")brain.answer(Q.h,x,true)});
 emit(r,"fverdict",{right:zb(Q),...brain.extra(Q.h,true),res:f.map((p,i)=>({name:p.name,ok:res[i],a:as[i]})),sc});await hear("Die richtige Antwort lautet: "+zb(Q),2000)}
 const w=sc[0]>sc[1]?f[0]:f[1];r.ps.filter(p=>!p.bot).forEach(p=>{const k=p.pid||p.id;const b=r.board[k]||(r.board[k]={name:p.name,wins:0,fin:0,games:0});b.name=p.name;b.games++;if(f.includes(p))b.fin++;if(p===w)b.wins++;io.to(p.id).emit("played",[...r.game])});
-emit(r,"end",{id:w.id,name:w.name,av:w.av,sc});await hear(w.name+" gewinnt!",4000);await nap(3000);
+const rang=[w,...f.filter(p=>p!==w),...r.outs.filter(p=>!f.includes(p)).reverse()].map(p=>({id:p.id,name:p.name,bot:!!p.bot&&!p.off,ok:(p.gz||[0])[0],no:(p.gz||[0,0])[1]}));
+emit(r,"end",{id:w.id,name:w.name,av:w.av,sc,rang});await hear(w.name+" gewinnt!",4000);await nap(3000);
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}
 const FID=/^[A-Z0-9]{6,10}$/;
 io.on("connection",s=>{
@@ -175,7 +189,10 @@ s.on("create",d=>{drop(s);join(s,mk(false),d)});
 s.on("join",d=>{drop(s);const r=rooms.get(String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""));if(!r)return s.emit("err",LG.noCode(LANG,String(d.code||"").toUpperCase(),"Diesen Raum gibt es nicht."));join(s,r,d)});
 s.on("ready",v=>{const r=s.rm;if(!r||r.on)return;const p=r.ps.find(x=>x.id===s.id);if(p){p.rd=!!v;sync(r)}});
 s.on("start",d=>{const r=s.rm;if(r&&!r.pub&&host(r)?.id===s.id&&d){if(r.ps.some(x=>!x.bot&&x.id!==s.id&&!x.rd))return s.emit("err","Es sind noch nicht alle bereit.");begin(r,Math.min(10,Math.max(3,+d.fill||4)),d)}});
-s.on("answer",v=>{v=clean(v,200);submit(s,v==="__pass__"?"__pass":v)});s.on("vote",v=>submit(s,String(v)));
+s.on("answer",v=>{v=clean(v,200);submit(s,v==="__pass__"?"__pass":v)});s.on("vote",v=>{const r=s.wt;if(!r)return submit(s,String(v));if(r.aud&&r.ps.some(p=>p.id===v&&p.h>0))r.aud.set(s.id,v)});
+s.on("wo",c=>{const now=Date.now();s.wq=(s.wq||[]).filter(t=>now-t<20000);if(s.wq.length>=12)return s.emit("wo",{c,viel:1});s.wq.push(now);c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);s.emit("wo",{c,...(LG.finde(c)||{})})});
+s.on("zu",d=>{const r=zcodes.get(String(d&&d.c||"").toUpperCase());if(!r||r.dead)return s.emit("zu:ende",1);if(s.wt===r)return;if(r.zs.size>=ZMAX)return s.emit("zu:ende",2);drop(s);s.wt=r;r.zs.add(s.id);s.join(r.code+"#z");s.emit("room",zData(r,roomData(r)));zsync(r);
+if(r.on&&r.cur&&r.cur.Q&&!r.aud)s.emit("q",{id:r.cur.id,h:r.cur.Q.h,text:r.cur.Q.q,img:r.cur.Q.img,label:"Läuft gerade",resume:1});if(r.aud)s.emit("vote",{ps:r.ps.filter(p=>p.h>0).map(p=>({id:p.id})),ms:12000})});
 s.on("joker",t=>{const r=s.rm;if(!r||!r.on||!r.cur||!r.pend)return;const p=r.ps.find(x=>x.id===s.id);
 if(!p||!r.pend.ids.includes(s.id)||!p.jk.includes(t)||(!r.cur.fin&&r.cur.id!==s.id)||(t==="pass"&&(r.cur.fin||r.cur.forced)))return;
 if(t==="hint"&&p.hr===r.rnd)return s.emit("jokerDenied",{type:"hint",why:"Den Tipp-Joker kannst du nur einmal pro Runde nutzen."});
@@ -236,7 +253,7 @@ if("pic" in d){const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:ima
 sync(r)};
 s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.lp||0));clearTimeout(s.lpT);if(w>0)s.lpT=setTimeout(()=>applyProf(d),w);else applyProf(d)});
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
-s.on("react",e=>{const r=s.rm;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<400)return;s.lr=now;const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:""})});
+s.on("react",e=>{const r=s.rm||s.wt;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<(s.wt?2000:400))return;s.lr=now;if(s.wt){if(now-(r.lz||0)<250)return;r.lz=now}const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:"👀"})});
 s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
 if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}if(LANG==="de")require("./runde")(io);require("./modus")(io,{drop,slf:LANG!=="int",runde:LANG==="de"});brain.attach(io)}
 require("./contact")(app);require("./rank").admin(app);

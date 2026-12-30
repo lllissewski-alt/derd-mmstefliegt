@@ -16,7 +16,9 @@ function withLang(lang, fn) {
 }
 // Gibt es einen Lobby-Code in einer anderen Sprache? (für einen hilfreichen Hinweis)
 const codes = {};
-const regCodes = (lang, has) => { (codes[lang] = codes[lang] || []).push(has); };
+const regCodes = (lang, has, kind, info) => { has.kind = kind; has.info = info; (codes[lang] = codes[lang] || []).push(has); };
+// Einladungslink: In welcher Sprache und welchem Modus gibt es diesen Code? k: rm = Klassisch, bd = Quiz-Board, sl = Stadt-Land-Fluss, pk = Karten-Pin / Wer kennt wen, du = Duell, zu = Zuschauer
+const finde = (code) => { for (const l in codes) for (const f of codes[l]) if (f.kind && f(code)) return { l, k: f.kind, ...(f.info ? f.info(code) : {}) }; return null; };
 const elsewhere = (lang, code) => { for (const l in codes) if (l !== lang && codes[l].some((f) => f(code))) return l; return ""; };
 const NAME = { de: "Deutsch", en: "Englisch", int: "International" };
 // Fehlermeldung bei unbekanntem Code
@@ -45,4 +47,4 @@ function trans() {
   } catch (e) { console.error("Tierfotos (Englisch):", e.message); }
   return TR;
 }
-module.exports = { trans, ios, withLang, regCodes, noCode, langs };
+module.exports = { trans, ios, withLang, regCodes, finde, noCode, langs };
