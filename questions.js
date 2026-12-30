@@ -88,6 +88,12 @@ for (const f of files) {
   }
 }
 for (let i = BASE.length - 1; i >= 0; i--) if (/Regie/.test(BASE[i].q)) BASE.splice(i, 1);
+// Zu verkopfte Rätsel sind raus (Wunsch vom 30.12.2026): Buchstabensalat, Wort-Brücke, umständliche Sprichwörter, „Vergleich: … und …?“, fehlende Vornamen und die meisten kreativen Umschreibungen.
+const KOMISCH = /^(salat|bruecke|umstaendlich|vergleich|gleicher-name|zahlen-mix|kreativ-(werbung|gegenteil|stern|post|nachbar|stimme|anzeige|suche|chat|stelle|beruf|zeitung|erfindung|koerper|all|stoff))$/;
+for (let i = BASE.length - 1; i >= 0; i--) if (KOMISCH.test(BASE[i].f || "")) BASE.splice(i, 1);
+// Diese Rätsel bleiben, kommen aber nur noch ab und zu (Quiz-Board-Themen dazu kann man weiter auswählen).
+const RAETSEL = /^(i:)?(kreativ-|wer-(promi|kunst|geschichte|sport|figur|wissen)|(film|serie|spiel|buch)-schlecht|teekessel|verbindung|fortsetzen|luecke-|stadt-gesucht|land-gesucht|jahr-gesucht|was-(ding|essen|tier))/;
+const selten = (x) => RAETSEL.test(x.f || "");
 // Nur für Deutschland interessant: kommt nicht ins englische Spiel und nicht in den Modus International
 // „Billion“ heißt auf Deutsch etwas anderes als auf Englisch: solche Fragen nicht gemeinsam stellen
 const NOINT = /power of (9|12) called|^Which two digits/;
@@ -283,7 +289,7 @@ function pickQuestion(cat, seen, diff, avoid, recent) {
   const fam = {};
   for (const x of by[k]) (fam[famOf(x)] = fam[famOf(x)] || []).push(x);
   const fl = Object.values(fam);
-  const f = wPick(fl, (l) => Math.sqrt(l.length) * (/^(show-(slogan|logo)|sprichwort|plural|tierlaut|jungtier)$/.test(l[0].f || "") ? 0.35 : 1) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
+  const f = wPick(fl, (l) => Math.sqrt(l.length) * (selten(l[0]) ? 0.12 : /^~/.test(famOf(l[0])) ? 1.6 : 1) * (/^(show-(slogan|logo)|sprichwort|plural|tierlaut|jungtier)$/.test(l[0].f || "") ? 0.35 : 1) * (l.reduce((s, x) => s + LW(x, diff), 0) / l.length) * (rfam.has(famKey(l[0]).slice(0, 80)) ? 0.03 : 1));   // Fragenfamilie der letzten Fragen kaum noch wählen
   return wPick(f, (x) => LW(x, diff) * (x.show ? 4 : 1) * (aged ? (avoid.get(x.h) || 10) : 1));
 }
 
@@ -356,4 +362,4 @@ function distractors(Q, n) {
 
 require("./korrektur")(BASE, EN);   // Sprache glätten, Fehlerhaftes entfernen
 const groupOf = (g) => (g && GROUPS[g] ? [...GROUPS[g].values()] : []);
-module.exports = { TO, DYN, groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };
+module.exports = { selten, TO, DYN, groupOf, ansKeys, BANNED, fnv, famKey, BASE, buildStaticPool, gen, pickQuestion, pickEst, distractors, CATS };

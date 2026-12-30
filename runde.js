@@ -61,10 +61,15 @@ const planFuer = (elo) => { const [p, hart] = PLAN[RANK.info(elo).tier], n = { d
 module.exports = (io) => {
   const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
   const humans = (L) => L.ps.filter((p) => !p.bot);
-  const pub = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
-  const sync = (L) => to(L, "pk:lobby", { mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own, was: L.was, bek: L.bek, th: L.th });
+  const pub = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.team ? { t: p.t, best: p.best || 0 } : {}) }));
+  const sync = (L) => to(L, "pk:lobby", { mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own, was: L.was, bek: L.bek, th: L.th, team: !!L.team });
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(() => { try { fn(); } catch (e) { console.log("[RUNDE]", e.message); } }, ms); };
   const clearBots = (L) => { L.bt.forEach(clearTimeout); L.bt = []; };
+  // Team gegen Team (nur Karten-Pin): p.t = 0 rot, 1 blau. Pro Runde zählt der beste Pin im Team, L.ts sind die Punkte der Teams.
+  const TN = ["Team Rot", "Team Blau"], TMAX = 4, inT = (L, t) => L.ps.filter((p) => p.t === t), klein = (L) => (inT(L, 0).length <= inT(L, 1).length ? 0 : 1);
+  const teams = (L) => { for (const p of L.ps) p.t = undefined; for (const p of L.ps) p.t = klein(L); };
+  const neuBot = (L) => { const used = new Set(L.ps.map((p) => p.name)), b = BOTN.find((q) => !used.has(q[0])) || ["Bot" + (++L.bn || (L.bn = 1)), "p.cowboy"]; return { s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, name: b[0], av: b[1], score: 0, dran: 0, a: null, ok: false, bot: true, best: 0 }; };
+  const mate = (L, p) => { if (L.team && p.a) for (const q of L.ps) if (q !== p && q.t === p.t) q.s.emit("pk:mate", { id: p.s.id, la: p.a[0], lo: p.a[1], ok: p.ok }); };   // den Pin sieht nur das eigene Team
   const must = (L) => (L.mode === "wer" ? 2 : 1);
 
   function leave(s) {
@@ -75,6 +80,12 @@ module.exports = (io) => {
     const [was] = L.ps.splice(i, 1);
     if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
     if (L.phase === "lobby") return sync(L);
+    if (L.team && L.phase !== "end") {   // ein Bot übernimmt den Platz, damit das Team nicht zu klein wird
+      const b = Object.assign(neuBot(L), { t: was.t, score: was.score, best: was.best, a: was.a, ok: L.phase === "play" && !!was.a }); L.ps.push(b);
+      to(L, "pk:left", { name: was.name, bot: b.name, players: pub(L) });
+      if (L.phase === "play") { mate(L, b); if (!b.ok) { const o = L.cur; L.bt.push(setTimeout(() => botPin(L, b, o), 600 + Math.random() * 1500)); } check(L); }
+      return;
+    }
     to(L, "pk:left", { name: was.name, players: pub(L) });
     if (L.phase === "end") return;
     if (L.ps.length < must(L)) return finish(L, "Es sind zu wenige Spieler übrig.");
@@ -106,7 +117,7 @@ module.exports = (io) => {
     if (L.round >= L.rounds) return finish(L);
     L.round++; L.phase = "play"; L.about = null; L.cur = null;
     for (const p of L.ps) { p.a = null; p.ok = p.weiter = false; }
-    const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L) };
+    const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L), ...(L.team ? { team: true, ts: L.ts } : {}) };
     if (L.mode === "pin") {
       if (L.rang) L.reg = L.plan.regs[L.round - 1];
       const o = L.cur = zieh(L, auswahl(L), (x) => x.k, (x) => !L.nah.some((n) => km(n.la, n.lo, x.la, x.lo) < NAH[L.reg])); L.nah.push(o);
@@ -134,11 +145,13 @@ module.exports = (io) => {
     later(L, ms + SLACK, () => solve(L));
   }
   const tipp = (L, o) => { if (L.phase !== "play" || L.cur !== o || L.tippDa || !o.t) return; L.tippDa = true; to(L, "pk:tipp", { t: o.t }); };
-  const botPin = (L, b, o) => { if (L.phase !== "play" || L.cur !== o || b.ok) return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, o.la + r * Math.sin(w))), Math.max(-179, Math.min(179, o.lo + r * Math.cos(w)))]; b.ok = true; check(L); };
+  const botPin = (L, b, o) => { if (L.phase !== "play" || L.cur !== o || b.ok) return; const r = WEITE[L.reg] * (0.05 + Math.random() ** 2 * 1.5) / 111, w = Math.random() * 7; b.a = [Math.max(-56, Math.min(80, o.la + r * Math.sin(w))), Math.max(-179, Math.min(179, o.lo + r * Math.cos(w)))]; b.ok = true; mate(L, b); check(L); };
   // Karten-Pin: Sobald der erste echte Spieler festgelegt hat, bleiben den anderen noch 5 Sekunden (einen Tipp gibt es dann nicht mehr)
+  // Im Team startet das erst, wenn alle echten Spieler eines Teams fertig sind, sonst könnte man sich nicht absprechen.
   const eile = (L, p) => {
+    if (L.team && !inT(L, p.t).every((q) => q.ok || q.bot)) return;
     if (L.phase !== "play" || L.eil || L.ende - Date.now() <= EIL || L.ps.every((q) => q.ok)) return;
-    L.eil = true; const o = L.cur; clearBots(L); L.ende = Date.now() + EIL; to(L, "pk:eil", { ms: EIL, id: p.s.id, name: p.name }); later(L, EIL + SLACK, () => solve(L));
+    L.eil = true; const o = L.cur; clearBots(L); L.ende = Date.now() + EIL; to(L, "pk:eil", { ms: EIL, id: p.s.id, name: L.team ? TN[p.t] : p.name }); later(L, EIL + SLACK, () => solve(L));
     const allein = humans(L).every((q) => q.ok); for (const b of L.ps.filter((q) => q.bot && !q.ok)) L.bt.push(setTimeout(() => botPin(L, b, o), allein ? 300 + Math.random() * 900 : EIL * (0.2 + Math.random() * 0.6)));
   };
   const check = (L) => { if (L.phase !== "play") return; if (L.ps.every((p) => p.ok)) return solve(L); to(L, "pk:done", { ids: L.ps.filter((p) => p.ok).map((p) => p.s.id) }); };
@@ -157,6 +170,11 @@ module.exports = (io) => {
       for (const p of L.ps) if (p.a && out.win.includes(p.a)) gain.set(p, 100);
     }
     for (const p of L.ps) { p.score += gain.get(p); if (p.pts) p.pts.push(gain.get(p)); }
+    if (L.team) {
+      const g = [0, 1].map((t) => Math.max(0, ...inT(L, t).map((p) => gain.get(p)))); g.forEach((x, t) => { L.ts[t] += x; });
+      const best = L.ps.filter((p) => gain.get(p) > 0 && gain.get(p) === g[p.t]); for (const p of best) p.best = (p.best || 0) + 1;
+      out.team = { g, ts: L.ts, best: best.map((p) => p.s.id) };
+    }
     L.phase = "res"; out.gain = Object.fromEntries([...gain].map(([p, g]) => [p.s.id, g])); out.players = pub(L);
     to(L, "pk:res", out); later(L, RES, () => next(L));
   }
@@ -168,6 +186,7 @@ module.exports = (io) => {
       return;
     }
     const l = pub(L).sort((a, b) => b.score - a.score), top = l[0] ? l[0].score : 0;
+    if (L.team) { const w = L.ts[0] === L.ts[1] ? -1 : L.ts[0] > L.ts[1] ? 0 : 1; return to(L, "pk:end", { mode: L.mode, team: { ts: L.ts, w, n: L.round }, players: l, winners: l.filter((p) => w < 0 || p.t === w).map((p) => p.id), why: why || "" }); }
     to(L, "pk:end", { mode: L.mode, players: l, winners: l.filter((p) => p.score === top).map((p) => p.id), why: why || "" });
   }
 
@@ -178,17 +197,19 @@ module.exports = (io) => {
     const hostIn = (...ph) => { const x = me(); return x && x.L.ps[0].s === s && ph.includes(x.L.phase) ? x.L : null; };
     s.on("pk:create", guard((m) => {
       const mode = m.mode === "wer" ? "wer" : "pin"; leave(s);
-      const L = { mode, code: newCode(), ps: [who(m)], phase: "lobby", rounds: mode === "pin" ? 5 : 10, time: mode === "pin" ? 20 : 30, reg: "welt", art: "mix", own: [], was: "mix", bek: true, th: [], used: new Set(), bt: [], round: 0, timer: null };
-      lobbies.set(L.code, L); s.pk = L; sync(L);
+      const L = { mode, code: newCode(), ps: [who(m)], phase: "lobby", rounds: mode === "pin" ? 5 : 10, time: mode === "pin" ? 20 : 30, reg: "welt", art: "mix", own: [], was: "mix", bek: true, th: [], used: new Set(), bt: [], round: 0, timer: null, team: mode === "pin" && m.team === true };
+      if (L.team) teams(L); lobbies.set(L.code, L); s.pk = L; sync(L);
     }));
     s.on("pk:join", guard((m) => {
       const c = clean(m.code, 4).toUpperCase(), L = lobbies.get(c);
       if (!L) return s.emit("pk:err", LG.noCode(LANG, c, "Diese Lobby gibt es nicht (mehr)."));
       if (s.pk === L) return sync(L);
       if (L.phase !== "lobby") return s.emit("pk:err", "Das Spiel läuft schon. Warte, bis es zu Ende ist.");
-      if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
+      // im Team ersetzt ein echter Spieler immer einen Bot, am liebsten dort, wo die wenigsten echten Spieler sind
+      let platz; if (L.team) { const hs = [0, 1].map((t) => inT(L, t).filter((p) => !p.bot).length), bs = L.ps.filter((p) => p.bot).sort((a, b) => hs[a.t] - hs[b.t]); if (bs.length) { platz = bs[0].t; L.ps.splice(L.ps.indexOf(bs[0]), 1); } }
+      else if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
       if (L.ps.length >= MAXP) return s.emit("pk:err", "Die Lobby ist voll (höchstens 8 Spieler).");
-      leave(s); L.ps.splice(humans(L).length, 0, who(m)); s.pk = L; sync(L);
+      leave(s); const neu = who(m); if (L.team) neu.t = platz ?? klein(L); L.ps.splice(humans(L).length, 0, neu); s.pk = L; sync(L);
     }));
     s.on("pk:set", guard((m) => {
       const L = hostIn("lobby"); if (!L) return;
@@ -198,6 +219,7 @@ module.exports = (io) => {
       if (["mix", "ueber", "eher"].includes(m.art)) L.art = m.art;
       if (m.was === "mix" || WAS.includes(m.was)) L.was = m.was;
       if (typeof m.bek === "boolean") L.bek = m.bek;
+      if (typeof m.team === "boolean" && L.mode === "pin" && m.team !== !!L.team) { L.team = m.team; if (L.team) teams(L); else for (const p of L.ps) p.t = undefined; }
       if (Array.isArray(m.th)) { L.th = [...new Set(m.th)].filter((t) => TH.has(t)); if (L.th.length === TH.size) L.th = []; }
       sync(L);
     }));
@@ -212,21 +234,30 @@ module.exports = (io) => {
     s.on("pk:bots", guard((m) => {
       const L = hostIn("lobby"); if (!L) return;
       if (m.act === "clear") L.ps = humans(L);
-      else { const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length), used = new Set(L.ps.map((p) => p.name));
-        while (L.ps.length < Math.min(want, MAXP)) { const b = BOTN.find((q) => !used.has(q[0])) || ["Bot" + L.ps.length, "p.cowboy"]; used.add(b[0]); L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, name: b[0], av: b[1], score: 0, dran: 0, a: null, ok: false, bot: true }); } }
+      else { const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length);
+        while (L.ps.length < Math.min(want, MAXP)) { const b = neuBot(L); if (L.team) b.t = klein(L); L.ps.push(b); } }
       sync(L);
+    }));
+    // Team wechseln: jeder für sich selbst, der Gastgeber für alle; auslosen darf nur der Gastgeber
+    s.on("pk:team", guard((m) => {
+      const x = me(); if (!x || x.L.phase !== "lobby" || !x.L.team) return; const { L } = x, host = L.ps[0].s === s;
+      if (m.los) { if (!host) return; const l = misch(L.ps); for (const p of L.ps) p.t = undefined; for (const p of l) p.t = klein(L); return sync(L); }
+      const p = m.id == null ? x.p : L.ps.find((q) => q.s.id === m.id); if (!p || p !== x.p && !host || m.t !== 0 && m.t !== 1 || p.t === m.t) return;
+      if (inT(L, m.t).length >= TMAX) { const b = inT(L, m.t).find((q) => q.bot); if (!b) return s.emit("pk:err", TN[m.t] + " ist voll."); b.t = p.t; }   // volles Team: mit einem Bot tauschen
+      p.t = m.t; sync(L);
     }));
     s.on("pk:start", guard(() => {
       const L = hostIn("lobby"); if (!L) return;
       if (L.mode === "wer" && L.ps.length < (L.art === "eher" ? 3 : 2)) return s.emit("pk:err", L.art === "eher" ? "Dafür braucht ihr mindestens 3 Spieler." : "Dafür braucht ihr mindestens 2 Spieler.");
-      L.round = 0; L.nah = []; for (const p of L.ps) { p.score = 0; p.dran = 0; } next(L);
+      if (L.team) { L.ts = [0, 0]; const n = Math.max(2, inT(L, 0).length, inT(L, 1).length); for (const t of [0, 1]) while (inT(L, t).length < n) { const b = neuBot(L); b.t = t; L.ps.push(b); } }   // Bots füllen auf: gleich große Teams, mindestens 2 gegen 2
+      L.round = 0; L.nah = []; for (const p of L.ps) { p.score = 0; p.dran = 0; p.best = 0; } next(L);
     }));
     // Antwort: pin = [Breite, Länge], kann bis „fertig“ verschoben werden; wer = Nummer der Antwort oder Kennung des Mitspielers
     s.on("pk:ans", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "play" || x.p.ok) return; const { L, p } = x;
       if (L.mode === "pin") {
         if (Number.isFinite(m.la) && Number.isFinite(m.lo) && Math.abs(m.la) <= 90 && Math.abs(m.lo) <= 180) p.a = [m.la, m.lo];
-        if (!m.ok || !p.a) return;
+        p.ok = !!m.ok && !!p.a; mate(L, p); if (!p.ok) return;
       } else if (L.about) { if (!Number.isInteger(m.a) || !L.cur.o[m.a]) return; p.a = m.a; }
       else { if (!L.cur.ids.includes(m.a) || !L.ps.some((q) => q.s.id === m.a)) return; p.a = m.a; }
       p.ok = true; check(L); if (L.mode === "pin") eile(L, p);

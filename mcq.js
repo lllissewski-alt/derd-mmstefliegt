@@ -32,7 +32,7 @@ function one(lvls, used, lastCat, onlyCat) {
     const kinds = {}; for (const x of list) (kinds[kind(x)] = kinds[kind(x)] || []).push(x);
     const k = weighted(Object.keys(kinds), (z) => KW[z] * (z === lastKind && (z === "img" || z === "cmp") ? 0.15 : 1));   // Bild- und Vergleichsfragen selten direkt hintereinander
     const fams = {}; for (const x of kinds[k]) (fams[fam(x)] = fams[fam(x)] || []).push(x);
-    const f = weighted(Object.values(fams), (l) => Math.sqrt(l.length) * (trail.some((z) => z === k + "|" + fam(l[0])) ? 0.05 : 1));
+    const f = weighted(Object.values(fams), (l) => Math.sqrt(l.length) * (Q.selten(l[0]) ? 0.12 : fam(l[0])[0] === "~" ? 1.6 : 1) * (trail.some((z) => z === k + "|" + fam(l[0])) ? 0.05 : 1));
     const x = weighted(f, (z) => (z.show ? 3 : 1)), q = build(x); if (!q) continue;
     if (used) { for (const z of Q.ansKeys(x)) used.add(z); (used.trail = used.trail || []).push(k + "|" + fam(x)); if (used.trail.length > 6) used.trail.shift(); }
     return q;

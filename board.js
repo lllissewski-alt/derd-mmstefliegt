@@ -14,10 +14,13 @@ const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
+const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Bilderrätsel", "Kreativ gefragt"]);
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
 function makeBoard(sel, avoid, typed) {
   const have = themen.cats(typed), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
-  const all = [...mcq.shuffle(pre), ...mcq.shuffle(have.filter((c) => !pre.includes(c)))], used = new Set(), cols = []; used.avoid = avoid || [];
+  const rest = mcq.shuffle(have.filter((c) => !pre.includes(c))), rar = rest.filter((c) => RAR.has(c)), norm = rest.filter((c) => !RAR.has(c));   // Rätsel-Themen kommen zufällig nur selten, höchstens eins pro Board
+  if (rar.length && Math.random() < 0.15) norm.splice(Math.floor(Math.random() * NCAT), 0, rar.shift());
+  const all = [...pre.length ? mcq.shuffle(pre) : [], ...norm, ...rar], used = new Set(), cols = []; used.avoid = avoid || [];
   for (const cat of all) {
     if (cols.length >= NCAT) break;
     const qs = themen.column(cat, typed, used);
