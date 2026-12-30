@@ -182,6 +182,7 @@ module.exports = (io) => {
       const code = clean(m.code, 4).toUpperCase(), L = lobbies.get(code);
       if (!L) return s.emit("bd:err", LG.noCode(LANG, code, "Diese Lobby gibt es nicht (mehr)."));
       if (find(s) === L) return sync(L);
+      if (LG.sperre(L, s)) return s.emit("bd:err", LG.sperre(L, s));
       if (L.phase !== "lobby") return s.emit("bd:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();   // ein Bot macht Platz
       if (L.ps.length >= MAXP) return s.emit("bd:err", "Die Lobby ist voll (höchstens 6 Spieler).");
@@ -197,6 +198,7 @@ module.exports = (io) => {
       const have = themen.cats(L.typed); L.sel = [...new Set(Array.isArray(m.list) ? m.list : [])].filter((c) => have.includes(c)).slice(0, NCAT); sync(L);
     }));
     s.on("bd:mode", guard((m) => { const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return; L.typed = !!m.typed; const have = themen.cats(L.typed); L.sel = L.sel.filter((c) => have.includes(c)); sync(L); }));
+    s.on("bd:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync)));
     s.on("bd:bots", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
       if (m.act === "clear") L.ps = humans(L);

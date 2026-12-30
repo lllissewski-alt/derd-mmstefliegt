@@ -23,6 +23,13 @@ const elsewhere = (lang, code) => { for (const l in codes) if (l !== lang && cod
 const NAME = { de: "Deutsch", en: "Englisch", int: "International" };
 // Fehlermeldung bei unbekanntem Code
 const noCode = (lang, code, msg) => { const l = elsewhere(lang, code); return l === "int" ? "Dieser Code gehört zum Modus International. Wähle im Menü International aus." : l ? "Dieser Code gehört zu einem Spiel auf " + NAME[l] + ". Stelle oben im Menü die Sprache um." : msg; };
+// Der Gastgeber entfernt jemanden aus der Lobby (Quiz-Board, Stadt-Land-Fluss, Karten-Pin, Wer kennt wen). Der Entfernte kann 2 Minuten nicht zurück.
+const kick = (L, s, id, leave, sync) => {
+  if (!L || L.phase !== "lobby" || !L.ps[0] || L.ps[0].s !== s) return; const i = L.ps.findIndex((p) => p.s.id === id); if (i < 1) return;
+  const p = L.ps[i]; if (p.bot) { L.ps.splice(i, 1); return sync(L); }
+  (L.ban = L.ban || new Map()).set(p.s.fid || id, Date.now() + 120000); leave(p.s); p.s.emit("lob:kick");
+};
+const sperre = (L, s) => { const t = L.ban && L.ban.get(s.fid || s.id); return t > Date.now() ? "Du wurdest aus diesem Raum entfernt. Versuche es in " + Math.ceil((t - Date.now()) / 1000) + " Sekunden wieder." : ""; };
 const ios = [];   // Verbindungen aller Sprachen (für Einladungen an Freunde)
 // Englisch startet nur, wenn alle englischen Dateien im Ordner data liegen. Sonst läuft das deutsche Spiel ganz normal weiter.
 const have = () => { try { const l = fs.readdirSync(path.join(__dirname, "data")); return l.includes("en-aliases.js") && l.includes("en-slf-words.js") && l.filter((f) => /^en-\d\d-.+\.js$/.test(f)).length > 0; } catch (e) { return false; } };
@@ -47,4 +54,4 @@ function trans() {
   } catch (e) { console.error("Tierfotos (Englisch):", e.message); }
   return TR;
 }
-module.exports = { trans, ios, withLang, regCodes, finde, noCode, langs };
+module.exports = { trans, ios, withLang, regCodes, finde, kick, sperre, noCode, langs };

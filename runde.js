@@ -204,6 +204,7 @@ module.exports = (io) => {
       const c = clean(m.code, 4).toUpperCase(), L = lobbies.get(c);
       if (!L) return s.emit("pk:err", LG.noCode(LANG, c, "Diese Lobby gibt es nicht (mehr)."));
       if (s.pk === L) return sync(L);
+      if (LG.sperre(L, s)) return s.emit("pk:err", LG.sperre(L, s));
       if (L.phase !== "lobby") return s.emit("pk:err", "Das Spiel läuft schon. Warte, bis es zu Ende ist.");
       // im Team ersetzt ein echter Spieler immer einen Bot, am liebsten dort, wo die wenigsten echten Spieler sind
       let platz; if (L.team) { const hs = [0, 1].map((t) => inT(L, t).filter((p) => !p.bot).length), bs = L.ps.filter((p) => p.bot).sort((a, b) => hs[a.t] - hs[b.t]); if (bs.length) { platz = bs[0].t; L.ps.splice(L.ps.indexOf(bs[0]), 1); } }
@@ -231,6 +232,7 @@ module.exports = (io) => {
       if (L.own.includes(q)) return s.emit("pk:err", "Die Frage gibt es schon."); if (L.own.length >= 15) return s.emit("pk:err", "Höchstens 15 eigene Fragen.");
       L.own.push(q); if (L.art === "ueber") L.art = "mix"; sync(L);
     }));
+    s.on("pk:kick", guard((m) => LG.kick(s.pk, s, m.id, leave, sync)));
     s.on("pk:bots", guard((m) => {
       const L = hostIn("lobby"); if (!L) return;
       if (m.act === "clear") L.ps = humans(L);

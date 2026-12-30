@@ -149,6 +149,7 @@ module.exports = (io) => {
       const L = lobbies.get(clean(m.code, 4).toUpperCase());
       if (!L) return s.emit("sl:err", LG.noCode(LANG, clean(m.code, 4).toUpperCase(), "Diese Lobby gibt es nicht (mehr)."));
       if (find(s) === L) return sync(L);
+      if (LG.sperre(L, s)) return s.emit("sl:err", LG.sperre(L, s));
       if (L.phase !== "lobby") return s.emit("sl:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
       if (L.ps.length >= MAXP) return s.emit("sl:err", "Die Lobby ist voll (höchstens 8 Spieler).");
@@ -171,6 +172,7 @@ module.exports = (io) => {
       L.custom++; L.all.push(n); if (L.cats.length < 8) L.cats = L.all.filter((v) => L.cats.includes(v) || v === n);
       sync(L);
     }));
+    s.on("sl:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync)));
     s.on("sl:bots", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
       if (m.act === "clear") L.ps = humans(L);
