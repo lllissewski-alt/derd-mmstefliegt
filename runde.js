@@ -5,7 +5,7 @@
 const LG = require("./sprachen"), LANG = global.QLANG || "de", ORTE = require("./data/orte"), MEHR = require("./data/mehr"), RANK = require("./rank"), { THEMEN, UEBER, EHER } = require("./data/kennt"), RP = require("./rangpin"), { readToken } = require("./accounts");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n), FID = /^[A-Z0-9]{6,10}$/;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, RR = 9, START = +process.env.PK_START || 3000, TIME = +process.env.PK_TIME || 0, SLACK = 600, EIL = +process.env.PK_EIL || 5000;
-const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
+const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110, afrika: 900, asien: 1100, amerika: 1100 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c));
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
@@ -22,18 +22,26 @@ const zieh = (L, list, key, ok) => {
   const x = l[Math.floor(Math.random() * l.length)]; L.used.add(key(x)); return x;
 };
 const seen = (a) => new Map((Array.isArray(a) ? a : []).slice(-700).filter((x) => typeof x === "string" && x.length < 160).map((x, i) => [x, i + 1]));
-const NAH = { welt: 150, europa: 60, de: 15 };   // so weit müssen die Orte eines Spiels mindestens auseinanderliegen (nicht erst „Köln“, dann „Kölner Dom“)
+const NAH = { welt: 150, europa: 60, de: 15, afrika: 100, asien: 100, amerika: 100 };   // so weit müssen die Orte eines Spiels mindestens auseinanderliegen (nicht erst „Köln“, dann „Kölner Dom“)
 
+// Liegt der Punkt (x = Länge, y = Breite) im Umriss?
+const innen = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i] > y !== r[j] > y && x < (r[j + 1] - r[i + 1]) * (y - r[i]) / (r[j] - r[i]) + r[i + 1]) c = !c; return c; };
 // Alle Fragen für Karten-Pin in einer Form: a = Art (ort, verein, land, natur, fluss, wissen), q = Frage, n = Auflösung, h = schwer, t = Tipp für die letzten 5 Sekunden
 const POOL = {}, ART = { ort: "orte", verein: "verein", land: "land", natur: "natur", fluss: "natur", wissen: "wissen" }, WAS = ["orte", "land", "natur", "wissen", "verein"];
-for (const reg in WEITE) {
+// Kontinente nehmen ihre Fragen aus der Welt: alles, was in diesem Umriss (Breite, Länge, …) liegt
+const TEIL = {
+  afrika: [37.5, -7, 37.7, 11.3, 34.5, 12.5, 33, 22, 31.9, 32.3, 27.3, 35.2, 20, 39.5, 12.5, 43.4, 12.6, 52.5, -4, 52.5, -28, 52.5, -35.4, 28, -35.4, 17, -10, -5, 0, -18.5, 28, -18.5, 33, -9],
+  asien: [41.2, 28.9, 42.5, 40, 46, 47, 53.5, 60, 53.5, 142, 45.7, 146, 35, 141.5, 20, 132, 5, 130, -10.8, 125, -10.8, 95, -8, 72, 12.4, 53, 12.4, 43.6, 20, 38.8, 27.6, 34.4, 31.2, 32.6, 34, 31, 36, 27.2],
+  amerika: [61, -127, 61, -60, 48, -52, 20, -58, 5, -34.5, -8, -34.2, -35, -45, -55.9, -60, -55.9, -76, -20, -78, -3, -92, 18, -112, 34, -122, 48, -126.5]
+};
+for (const reg of ["welt", "europa", "de"]) {
   const P = (POOL[reg] = Object.fromEntries(WAS.map((w) => [w, []]))), hin = (k, n) => { const t = MEHR.tipp[k] && MEHR.tipp[k][n]; return t ? "liegt in: " + t : ""; };
   for (const [n, la, lo, h] of ORTE[reg]) P.orte.push({ a: "ort", q: n, n, la, lo, h, t: hin(reg, n), k: "o" + n });
   for (const [n, la, lo, h, st] of ORTE["v_" + reg]) P.verein.push({ a: "verein", q: n, n: n.includes(st) ? n : n + " (" + st + ")", la, lo, h, t: hin("v_" + reg, n), k: "v" + n });
   for (const x of MEHR[reg]) P[ART[x.a]].push({ ...x, n: x.n || x.q, k: "m" + x.a[0] + x.q });
 }
+for (const reg in TEIL) POOL[reg] = Object.fromEntries(WAS.map((w) => [w, POOL.welt[w].filter((x) => innen(x.lo, x.la, TEIL[reg]) && !/^Hier (leben die meisten Eisbären)/.test(x.q)).map((x) => ({ ...x, t: x.t2 || x.t }))]));
 // Entfernung zum Ziel: Länder und Bundesländer zählen als ganze Fläche, Flüsse als Linie, Gebirge und Meere mit Umkreis. Dazu der nächste Punkt für die Linie auf der Karte.
-const innen = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i] > y !== r[j] > y && x < (r[j + 1] - r[i + 1]) * (y - r[i]) / (r[j] - r[i]) + r[i + 1]) c = !c; return c; };
 const ziel = (o, la, lo) => {
   if (!o.p && !o.l) { const d = km(o.la, o.lo, la, lo); return { d: Math.max(0, d - (o.r || 0)), la: o.la, lo: o.lo }; }
   if (o.p && o.p.some((r) => innen(lo, la, r))) return { d: 0, la, lo };
@@ -42,6 +50,7 @@ const ziel = (o, la, lo) => {
     const j = i ? i - 2 : r.length - 2, u = (v) => { let q = v - lo; if (q > 180) q -= 360; else if (q < -180) q += 360; return q * c; }, ax = u(r[j + 1]), ay = r[j] - la, dx = u(r[i + 1]) - ax, dy = r[i] - r[j], n = dx * dx + dy * dy, t = n && Math.abs(dx) < 90 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / n)) : 0;
     const x = lo + (ax + t * dx) / c, y = la + ay + t * dy, d = km(la, lo, y, x); if (d < best.d) best = { d, la: y, lo: ((x + 540) % 360) - 180 };
   }
+  if (o.r) best.d = Math.max(0, best.d - o.r);   // kleine Zugabe, weil Gebirge und Meere keinen scharfen Rand haben
   return best;
 };
 // Ranked passt sich dem Rang an (Schnitt beider Spieler): Karten je Spiel und wie oft es schwere Fragen gibt. d = Deutschland, e = Europa, w = Welt
@@ -89,7 +98,7 @@ module.exports = (io) => {
   const auswahl = (L) => {
     let w = L.was, leicht = L.bek; if (L.rang) { w = L.arten[(L.round - 1) % L.arten.length]; leicht = Math.random() >= L.plan.hart; }
     else if (w === "mix") { const z = Math.random(); w = z < 0.34 ? "orte" : z < 0.53 ? "land" : z < 0.72 ? "natur" : z < 0.94 ? "wissen" : "verein"; }
-    const l = POOL[L.reg][w]; return leicht ? l.filter((o) => !o.h) : l;
+    const l = POOL[L.reg][w]; const k = leicht ? l.filter((o) => !o.h) : l; return k.length >= 12 ? k : l.length >= 12 ? l : POOL[L.reg].orte;   // kleine Auswahl (z. B. Vereine in Afrika): lieber mehr als dauernd dasselbe
   };
   const thema = (L, l) => (L.th.length ? l.filter((x) => L.th.includes(x.k)) : l);
   function next(L) {
