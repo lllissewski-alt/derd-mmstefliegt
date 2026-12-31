@@ -1,0 +1,139 @@
+/* Handy und Tablet. Diese Datei wird mit media="(pointer:coarse)" geladen, gilt also nur für Geräte,
+   die man mit dem Finger bedient. Am PC (Maus) wird keine einzige Zeile davon benutzt.
+   1) alle Finger-Geräte  2) Handy hochkant  3) Handy quer  4) Tablet */
+
+/* ---------- 1) Alle Finger-Geräte ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+button,a,summary,label,select{touch-action:manipulation}
+button,summary,.tile,.pc,.top h2{-webkit-user-select:none;user-select:none}
+select{font-size:16px}
+#dd,#ov .tlk,#pmo,.pbody,#fl{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Impressum-Zeile: auf der Startseite unten fest, sonst ganz am Ende der Seite, damit sie nichts verdeckt */
+#app:not(.home)~#legal{position:static;transform:none;width:max-content;margin:14px auto calc(12px + env(safe-area-inset-bottom));background:none;padding:6px 8px;font-size:12px;opacity:.75}
+#legal{bottom:calc(1px + env(safe-area-inset-bottom))}
+#app.home~#legal a{padding:4px 0}
+#app:has(#dd.open)~#legal{visibility:hidden}
+.repb{min-height:34px;padding:5px 12px;font-size:13px}
+.lnkb{min-height:42px;padding:9px 16px}
+#tt{top:calc(10px + env(safe-area-inset-top));width:max-content;padding:10px 16px;font-size:15px;line-height:1.3}
+.erfp{top:calc(10px + env(safe-area-inset-top))}
+#pm>.top{position:sticky;top:-12px;z-index:9;background:var(--bg);margin:-12px -12px 4px;padding:12px;border-radius:18px 18px 0 0}
+.soon{font-size:10px}
+#app .slin{font-size:18px!important}
+/* Stadt-Land-Fluss: Begriff links, Feld rechts. So passt alles ohne Scrollen und der Buchstabe bleibt sichtbar */
+.card:has(>.slin){display:grid;grid-template-columns:fit-content(34%) minmax(0,1fr);align-items:center;gap:8px 12px}
+.card:has(>.slin)>label{margin:0!important;overflow-wrap:anywhere;font-weight:700}
+.card:has(>.slin)>:not(label):not(.slin){grid-column:1/-1}
+.card:has(>.slin)>#slstop{margin-top:6px!important}
+.card:has(>#sltm){position:sticky;top:6px;z-index:6;display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 16px;background-color:color-mix(in srgb,var(--card) 96%,transparent)}
+.card:has(>#sltm)>div:first-child{font-size:52px!important}.card:has(>#sltm)>#sltm{font-size:26px!important;color:#facc15}
+
+/* ---------- 2) Handy hochkant ---------- */
+@media(max-width:559px),(max-width:700px) and (min-height:501px){
+#app:not(.home):not(.gm){--px:12px;padding-top:calc(10px + env(safe-area-inset-top))}
+.card{padding:14px;border-radius:18px}
+/* Startseite */
+.hmx{padding:274px 0 196px}.hmx .hero2,.hmx:has(.hsimp) .hero2{width:min(86vw,calc((100dvh - 480px)*1.6))}.hmx:has(.m10) .hero2{width:min(86vw,calc((100dvh - 534px)*1.6))}
+.hside{gap:6px;top:98px}.hside button{width:60px;padding:6px 2px}.hside span{font-size:23px}
+.hplay{bottom:26px;height:58px}.hmx:has(.hrej) .hrej,.intb{top:88px}
+/* Kopfzeile: Titel, Verlassen und Zahnrad auf einer Linie */
+#app .top h2{font-size:clamp(17px,5vw,22px)!important;margin:6px 0;line-height:1.2;min-width:0}
+#app .top>button,#app .top>span>button{white-space:nowrap;flex:none}
+#app.bq .top>button{min-height:42px;padding:6px 12px}
+.xgear{top:calc(10px + env(safe-area-inset-top));right:12px;width:42px;height:42px;font-size:21px;border-radius:12px}
+#app.bq:has(#xl)>#xl>.top{padding-right:50px;min-height:42px}#xl>.top h2{font-size:clamp(15px,4.35vw,20px)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.bq>#dd{top:calc(60px + env(safe-area-inset-top));right:8px;width:calc(100% - 16px)}#app.bq>#dd.open{max-height:calc(100% - 70px)}
+.lnkr button{min-height:44px}
+/* Spieler-Leiste in den Extra-Modi: klein, damit Platz für die Frage bleibt */
+.bq .bds{gap:5px;margin:4px 0}.bq .bdp{font-size:13px;padding:3px 9px 3px 5px;gap:5px;border-radius:10px}.bds .av,.bds .xav{width:24px!important;height:24px!important}
+/* Hauptspiel */
+#app.gm .top .row button{min-width:42px;min-height:42px;padding:4px 8px}
+#app.gm #mic{width:42px;min-width:42px;padding:4px 0 4px 11px;font-size:17px;white-space:nowrap;overflow:hidden;word-spacing:80px;text-align:left}
+#jk button{font-size:14px;padding:6px;white-space:nowrap;min-width:0}#jk button:disabled{white-space:normal;line-height:1.15}
+#vt:has(>.card){display:block}#act .card{margin:0;padding:10px 14px}#act{max-height:62dvh;overflow:visible}
+#vt .votes{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}#vt .vrow{font-size:14px;padding:6px 9px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vt .bad{margin:6px 0 0}
+#rx{position:absolute;bottom:100%;right:10px;margin-bottom:8px}#act #rxb{min-height:0;width:40px;height:40px;padding:0;font-size:20px;opacity:1}
+.bq .bdc{padding:clamp(8px,2.2dvh,18px) 0}.bq .bdh{min-height:46px}
+#app .slin{padding:10px 12px!important}.card:has(>.slin){gap:6px 10px}
+/* Profil */
+#pm>.top h2{margin:4px 0}.ptabs button{min-width:40%;padding:10px 6px}.pgrid{gap:0}
+}
+@media(max-width:559px) and (max-height:620px){
+/* Kleine Handys: Figur rechts neben die Seitenknöpfe, dann bleibt sie groß */
+.hmx{padding:206px 0 196px 72px}.hmx .hero2,.hmx:has(.hsimp) .hero2{width:min(calc(100vw - 96px),calc((100dvh - 414px)*1.6))}.hmx:has(.m10) .hero2{width:min(calc(100vw - 96px),calc((100dvh - 468px)*1.6))}
+.dqb,.bq .dqb{padding:12px 14px}.bq h2{font-size:19px}#app.gm .qmw{width:58px!important}.vdR{font-size:23px}.vdA{font-size:17px}
+.bq .bds{margin:2px 0}.card:has(>.slin)>#slstop{padding:9px 24px!important}.card:has(>#sltm)>div:first-child{font-size:42px!important}
+}
+@media(max-width:380px){#app.bq .top>button{padding:6px 9px;font-size:13px}#xl>.top h2{font-size:14.5px!important;letter-spacing:-.02em}}
+/* Beide Handy-Richtungen */
+@media(max-width:559px),(max-width:700px) and (min-height:501px),(min-width:560px) and (max-height:500px){
+#dd.open,#app.bq>#dd.open{box-shadow:0 0 0 200vmax rgba(8,4,20,.6)}
+#jk button{white-space:nowrap}
+#vt>.card>div:not(.votes):not(.exl){display:inline-block;margin:5px 4px 0 0;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.09);font-size:14px}
+}
+
+/* ---------- 3) Handy quer ---------- */
+@media(min-width:560px) and (max-height:500px){
+#app:not(.home){--px:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#app:not(.home):not(.gm){max-width:900px;padding-top:8px}
+.card{padding:10px 14px;margin:6px 0;border-radius:16px}.card p{margin:6px 0}
+#app .top h2{font-size:19px!important;margin:2px 0}#app .top button{min-height:38px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.xgear{top:8px;right:max(12px,env(safe-area-inset-right));width:38px;height:38px;font-size:19px;border-radius:12px}#app.bq:has(#xl)>#xl>.top{padding-right:48px}
+#dd,#app.bq>#dd{top:8px;right:max(8px,env(safe-area-inset-right));width:min(480px,calc(100% - 16px))}#dd.open,#app.bq>#dd.open{max-height:calc(100% - 16px)}#dd{z-index:40}
+#ov{padding:8px}#ov .card,.tlk{max-width:640px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto}
+#ov .card:has(>.fmo){display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}#ov .card:has(>.fmo)>:not(.fmo){grid-column:1/-1;margin:0}.fmo{margin:0;padding:7px 10px}
+#ov .card>img{max-height:52dvh;width:auto}
+/* Startseite: die Figur hat quer keinen Platz, dafür Titel und Knöpfe groß und frei */
+.hmx,.hmx:has(.m10){padding:0}.hmx .hero2{display:none}
+.hdr{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}.hside{left:max(10px,env(safe-area-inset-left));top:78px;gap:6px}.hside button{width:60px;padding:5px 2px}.hside span{font-size:22px}.pchip{padding:5px 40px 5px 6px}.pav{width:44px;height:44px}
+.hlogo{top:88px;left:50%;right:auto;flex-direction:row;align-items:center;gap:.28em;font-size:clamp(30px,6vw,46px);transform:translateX(-50%) rotate(-2deg)}
+.hmx:has(.m10) .hlogo{top:80px;font-size:clamp(28px,5.4vw,40px)}.hmx:has(.hjoin) .hlogo{display:none}
+.hsimp{bottom:24px;gap:10px;width:min(520px,calc(100vw - 170px))}.hbig{height:66px}
+.hmodes.m10{left:calc(84px + env(safe-area-inset-left));right:calc(154px + env(safe-area-inset-right));bottom:20px;width:auto;transform:none;gap:5px;padding:6px}.m10 .hm{width:calc((100% - 20px)/5);min-width:0;padding:4px 0}.m10 .hm span{font-size:20px}.m10 .hm small{font-size:10px}
+.hplay{left:auto;right:max(12px,env(safe-area-inset-right));bottom:22px;width:130px;min-width:130px;height:70px}.hwen{right:max(12px,env(safe-area-inset-right));bottom:106px}#hb:has(.m10) .hjoin{bottom:160px}
+.hmsg,.hmx:has(.hsimp) .hmsg,.hmx:has(.m10) .hmsg{bottom:auto;top:138px}
+/* Fragen: vier Antworten in zwei Spalten, damit alles auf einen Blick passt */
+#dqo,#xmo:has(>.dqb+.dqb){grid-template-columns:1fr 1fr!important}.dqb,.bq .dqb{padding:11px 14px;font-size:16px}.bq h3{font-size:19px}
+.bq .bds{margin:2px 0;gap:5px}.bq .bdp{font-size:13px;padding:3px 9px 3px 5px;gap:5px;border-radius:10px}.bds .av,.bds .xav{width:22px!important;height:22px!important}
+#bdbz{padding:10px!important;font-size:21px!important;margin-top:8px!important}
+/* Quiz-Board: ganzes Brett sichtbar */
+.bq .bqgrid{gap:5px;margin:4px 0 0}.bq .bdh{min-height:32px;font-size:12px;padding:3px 4px;border-radius:9px}.bq .bdc{font-size:18px;padding:0;height:calc((100dvh - 222px)/5);min-height:26px;border-radius:9px}
+/* Stadt-Land-Fluss: zwei Felder nebeneinander */
+.card:has(>.slin){grid-template-columns:fit-content(18%) minmax(0,1fr) fit-content(18%) minmax(0,1fr);gap:6px 10px}#app .slin{padding:8px 12px!important}.card:has(>#sltm){padding:4px 16px}.card:has(>#sltm)>div:first-child{font-size:36px!important}.card:has(>#sltm)>#sltm{font-size:22px!important}#app .card>#slstop{grid-column:span 2;padding:8px 26px!important;margin:0 auto!important}
+/* Karten-Pin: Karte links in voller Höhe, alles andere rechts daneben */
+#app .pkbox,#app .pkbox.tm{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);grid-template-rows:repeat(8,max-content) 1fr;gap:0 10px}#app .pkbox>*{grid-column:2;margin-left:0;margin-right:0}#app .pkbox>#pkmap,#app .pkbox.tm>#pkmap,#app .pkbox>#pkmap.pk-welt,#app .pkbox.tm>#pkmap.pk-welt{grid-column:1;grid-row:1/span 9;height:calc(100dvh - 64px);min-height:200px;margin:4px 0}.pkbox .pkq{padding:8px 12px}.pkbox .pkq h2{font-size:17px!important}.pkbox #pkok{padding:11px;font-size:16px;margin:4px 0}.pkbox .pkts{grid-template-columns:1fr}.pkbox .pkr{padding:7px 10px;margin:3px 0}
+/* Hauptspiel: Spieler links, Frage und Antwort rechts */
+#app.gm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:6px 10px;min-height:100dvh;padding-top:6px;padding-bottom:8px;align-items:start}
+#app.gm>.top{grid-column:1/-1;margin:0}#app.gm .top .row button{min-height:36px;padding:3px 11px;font-size:15px;white-space:nowrap}#app.gm .top .lvt{display:none}
+#app.gm>.stage{grid-column:2;grid-row:2;margin:0;padding:8px 12px;gap:10px}#app.gm .stage .q{font-size:18px}#app.gm .qmw{width:70px!important;height:38px!important;border-radius:19px!important;align-self:flex-start}.qmw .wv{gap:3px;padding:0 8px}.qmw .wv i{width:4px}
+#app.gm>#hd{grid-column:1;grid-row:2/4;position:sticky;top:6px;height:calc(100dvh - 58px);margin:0;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}#app.gm>#hd:has(>.tile:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr))}#app.gm>#hd:not(:has(>.tile:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
+#hd .tile{min-height:0;border-width:2px}#hd .tile .ti{display:none}#hd .tile .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - 12px)!important}#hd .tile .hp{top:5px;bottom:auto;right:5px;left:auto;font-size:10px;padding:2px 4px}#hd .tile>.emb{display:none!important}
+#app.gm>#act{grid-column:2;grid-row:3;position:relative;margin:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}#act input{padding:10px 12px!important;font-size:17px!important}#act button{min-height:42px;padding:6px 10px;font-size:14px}#act .card{margin:0}
+#vt:has(>.card){display:block}#vt .votes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}#vt .vrow{font-size:13px;padding:5px 8px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rx,#act #rx{position:fixed;top:5px;bottom:auto;right:auto;left:calc(max(12px,env(safe-area-inset-left)) + 138px);flex-direction:column-reverse;align-items:flex-start}#rx .emr{flex-direction:row}#act #rxb{width:36px;height:36px;min-height:0;padding:0;font-size:19px}
+.vdR{font-size:24px}.vdA{font-size:16px}
+/* Profil */
+#pmo{padding:8px}#pm>.top{margin-bottom:0;padding:6px 12px}#pm>.top h2{font-size:19px;margin:0}#pm>.top button{min-height:36px;padding:5px 14px}#pm{max-width:none}.pgrid,#pm .pgrid{grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:10px}.ptabs button{min-width:0;padding:8px 4px;font-size:13px}.pbody{max-height:none}
+}
+
+@media(min-width:560px) and (max-width:700px) and (max-height:500px){#app.gm #mic{width:40px;min-width:40px;padding:3px 0 3px 11px!important;white-space:nowrap;overflow:hidden;word-spacing:80px;text-align:left}}
+
+/* ---------- 4) Tablet ---------- */
+@media(min-width:701px) and (min-height:501px){
+#app:not(.home):not(.gm):not(.bq){max-width:700px}
+.hmx .hero2,.hmx:has(.hsimp) .hero2{width:min(74vw,720px,calc((100dvh - 310px)*1.6))}.hmx:has(.m10) .hero2{width:min(74vw,720px,calc((100dvh - 330px)*1.6))}
+.hside button{width:72px}.hside small,.hs2 small{font-size:12px}
+.dqb{padding:18px;font-size:18px}
+.bq .bdc{padding:clamp(12px,2.3dvh,26px) 0}.bq .bdh{min-height:56px}
+.ptabs button{min-width:0;padding:12px 6px;font-size:15px}
+#app.gm .top .row button{white-space:nowrap;min-height:46px}
+#vt .votes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#vt .vrow{font-size:17px;margin:0}
+#ov .tlk{max-width:480px}
+.xgear{top:16px}#xl>.top h2{margin:0}#xl>.top{min-height:50px}
+#act{position:relative}#rx{position:absolute;bottom:100%;right:0;margin-bottom:10px}
+}
+@media(min-width:701px) and (max-width:1000px) and (min-height:501px){
+#app.gm>#hd{grid-template-columns:repeat(3,minmax(0,1fr))}#app.gm>#hd:not(:has(>.tile:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}#app.gm>#hd:has(>.tile:nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
+.ptabs button{min-width:40%}
+}
