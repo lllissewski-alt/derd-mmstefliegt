@@ -7,12 +7,16 @@
   const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const rad = (id, a, b) => `<radialGradient id="${id}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`;
   const slide = (dx, dy, dur, begin) => `<animateTransform attributeName="transform" type="translate" from="0 0" to="${dx} ${dy}" dur="${dur}s" begin="${begin || 0}s" repeatCount="indefinite"/>`;
+  // Hin und her: läuft weich bis zum Ende, dreht sich um und kommt zurück (kein Sprung). dreh = false: ohne Umdrehen (Krabbe)
+  const hin = (dx, dy, dur, dreh) => { const k = 'dur="' + dur + 's" repeatCount="indefinite" keyTimes="0;.46;.5;.96;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"', v = dx < 0 ? -1 : 1; return `<animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dy};${dx} ${dy};0 0;0 0" ${k}/>` + (dreh === false ? "" : `<animateTransform attributeName="transform" type="scale" additive="sum" values="${v} 1;${v} 1;${-v} 1;${-v} 1;${v} 1" ${k}/>`); };
+  // Fahrt durchs ganze Bild: Anfang und Ende liegen außerhalb
+  const fahrt = (x0, y0, x1, y1, dur, begin) => `<animateTransform attributeName="transform" type="translate" from="${x0} ${y0}" to="${x1} ${y1}" dur="${dur}s" begin="${begin || 0}s" repeatCount="indefinite"/>`;
   const sway = (deg, cx, cy, dur, begin) => `<animateTransform attributeName="transform" type="rotate" values="${-deg} ${cx} ${cy};${deg} ${cx} ${cy};${-deg} ${cx} ${cy}" dur="${dur}s" begin="${begin || 0}s" repeatCount="indefinite"/>`;
   const blink = (a, b, dur, begin) => `<animate attributeName="opacity" values="${a};${b};${a}" dur="${dur}s" begin="${begin || 0}s" repeatCount="indefinite"/>`;
   const ink = (extra) => `stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" ${extra || ""}`;
   // Vogel mit Flügelschlag; fliegt von links nach rechts durchs Bild
   const bird = (x, y, s, dur, begin, col) => `<g transform="translate(${x} ${y}) scale(${s})"><g>${slide(Math.round(300 / s), -8, dur, begin)}<path fill="none" stroke="${col || INK}" stroke-width="${(1.9 / s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur=".62s" begin="${begin}s" repeatCount="indefinite" values="M0 0Q4 -6 8 0Q12 -6 16 0;M0 -3Q4 3 8 0Q12 3 16 -3;M0 0Q4 -6 8 0Q12 -6 16 0"/></path></g></g>`;
-  const cloud = (x, y, s, dur, begin, op) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${op || .85}"><g>${slide(300, 0, dur, begin)}<path d="M0 8 Q0 0 8 1 Q10 -6 19 -3 Q26 -8 31 0 Q38 0 37 8Z" fill="#fff"/></g></g>`;
+  const cloud = (x, y, s, dur, begin, op) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${op || .85}"><g>${fahrt(((-4 - x) / s - 38).toFixed(1), 0, ((244 - x) / s).toFixed(1), 0, dur, begin || (-dur * (.3 + (y % 7) * .06)).toFixed(1))}<path d="M0 8 Q0 0 8 1 Q10 -6 19 -3 Q26 -8 31 0 Q38 0 37 8Z" fill="#fff"/></g></g>`;
   const cactus = (x, y, s, h) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 V${-h}" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M0 -${h * .42} H-13 V-${h * .72} M0 -${h * .6} H13 V-${h * .86}" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M0 0 V${-h}" stroke="#2fae63" stroke-width="11" stroke-linecap="round"/><path d="M0 -${h * .42} H-13 V-${h * .72} M0 -${h * .6} H13 V-${h * .86}" stroke="#2fae63" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-2 -${h * .2} V-${h * .9}" stroke="#7ee3a0" stroke-width="2" stroke-linecap="round" opacity=".7"/><circle cx="0" cy="${-h - 5}" r="3.6" fill="#f472b6" ${ink('stroke-width="1.6"')}/></g>`;
   const S = {};
 
@@ -58,14 +62,15 @@ ${bird(-30, 22, .8, 18, -4)}
 <path d="M0 136 Q60 118 120 132 T240 128 V150H0Z" fill="#6b7280" ${ink()}/><circle cx="48" cy="140" r="4" fill="#4b5563"/><circle cx="170" cy="138" r="5.5" fill="#4b5563"/><circle cx="196" cy="144" r="3" fill="#4b5563"/>`.replace("url(#sp-t)", "#fff"));
 
   // ---------- Piratenbucht ----------
+  const wl = (y) => `M-60 ${y} Q-48 ${y - 6} -36 ${y}` + Array.from({ length: 15 }, (_, i) => ` T${-12 + i * 24} ${y}`).join("") + " V150H-60Z";
   S.pirate = wrap(grad("pi-s", "#7dd3fc", "#fef3c7") + grad("pi-w", "#0ea5e9", "#0369a1"),
     `<rect width="240" height="150" fill="url(#pi-s)"/><circle cx="196" cy="34" r="13" fill="#fde047" ${ink()}/>
 ${cloud(-40, 18, 1, 70, 0)}${cloud(-40, 34, .7, 90, -40, .7)}${bird(-30, 36, .8, 15, 0, "#475569")}${bird(-30, 26, .6, 19, -8, "#475569")}
 <rect y="92" width="240" height="60" fill="url(#pi-w)"/>
 <g transform="translate(120 92)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="3.2s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" additive="sum" type="rotate" values="-2.5 0 8;2.5 0 8;-2.5 0 8" dur="3.2s" repeatCount="indefinite"/>
 <path d="M-26 0 H30 L22 14 H-18Z" fill="#92400e" ${ink()}/><path d="M2 0 V-52" stroke="${INK}" stroke-width="3"/><path d="M4 -48 Q28 -34 4 -12Z" fill="#fef3c7" ${ink()}/><path d="M0 -44 Q-22 -32 0 -12Z" fill="#fffbeb" ${ink()}/><path d="M2 -52 L16 -48 L2 -44Z" fill="#111827"><animate attributeName="d" values="M2 -52 L16 -48 L2 -44Z;M2 -52 L15 -50 L2 -44Z;M2 -52 L16 -48 L2 -44Z" dur="1s" repeatCount="indefinite"/></path></g></g></g>
-<g><path d="M-30 104 Q-18 98 -6 104 T18 104 T42 104 T66 104 T90 104 T114 104 T138 104 T162 104 T186 104 T210 104 T234 104 T258 104 V150H-30Z" fill="#38bdf8" ${ink('stroke-width="1.8"')} opacity=".9"><animateTransform attributeName="transform" type="translate" from="0 0" to="-24 0" dur="2.6s" repeatCount="indefinite"/></path></g>
-<g><path d="M-30 122 Q-18 116 -6 122 T18 122 T42 122 T66 122 T90 122 T114 122 T138 122 T162 122 T186 122 T210 122 T234 122 T258 122 V150H-30Z" fill="#0284c7" ${ink('stroke-width="1.8"')}><animateTransform attributeName="transform" type="translate" from="-24 0" to="0 0" dur="3.4s" repeatCount="indefinite"/></path></g>`);
+<g><path d="${wl(104)}" fill="#38bdf8" ${ink('stroke-width="1.8"')} opacity=".9"><animateTransform attributeName="transform" type="translate" from="0 0" to="-48 0" dur="5.2s" repeatCount="indefinite"/></path></g>
+<g><path d="${wl(122)}" fill="#0284c7" ${ink('stroke-width="1.8"')}><animateTransform attributeName="transform" type="translate" from="-48 0" to="0 0" dur="6.8s" repeatCount="indefinite"/></path></g>`);
 
   // ---------- Ritterburg ----------
   const flag = (x, y, c) => `<path d="M${x} ${y} V${y - 16}" stroke="${INK}" stroke-width="2"/><path fill="${c}" ${ink('stroke-width="1.6"')}><animate attributeName="d" dur="1.2s" repeatCount="indefinite" values="M${x} ${y - 16} L${x + 12} ${y - 13} L${x} ${y - 9}Z;M${x} ${y - 16} L${x + 12} ${y - 11} L${x} ${y - 9}Z;M${x} ${y - 16} L${x + 12} ${y - 13} L${x} ${y - 9}Z"/></path>`;
@@ -118,7 +123,7 @@ ${Array.from({ length: 14 }, (_, i) => `<circle cx="${(R3() * 240).toFixed(0)}" 
 
   // ---------- Unterwasser ----------
   const R4 = rng(3);
-  const bubbles = Array.from({ length: 12 }, () => `<circle cx="${(R4() * 240).toFixed(0)}" cy="150" r="${(1.2 + R4() * 2.4).toFixed(1)}" fill="none" stroke="#e0f2fe" stroke-width="1.2"><animateTransform attributeName="transform" type="translate" values="0 0;${(R4() * 10 - 5).toFixed(0)} -160" dur="${(5 + R4() * 5).toFixed(1)}s" begin="-${(R4() * 8).toFixed(1)}s" repeatCount="indefinite"/></circle>`).join("");
+  const bubbles = Array.from({ length: 12 }, () => `<circle cx="${(R4() * 240).toFixed(0)}" cy="155" r="${(1.2 + R4() * 2.4).toFixed(1)}" fill="none" stroke="#e0f2fe" stroke-width="1.2"><animateTransform attributeName="transform" type="translate" values="0 0;${(R4() * 10 - 5).toFixed(0)} -166" dur="${(5 + R4() * 5).toFixed(1)}s" begin="-${(R4() * 8).toFixed(1)}s" repeatCount="indefinite"/></circle>`).join("");
   const fish = (y, s, dur, begin, c1, c2, dir) => `<g transform="translate(${dir > 0 ? -30 : 270} ${y}) scale(${dir * s} ${s})"><g>${slide(dir * Math.round(300 / s), 0, dur, begin)}<path d="M0 0 Q8 -8 18 0 Q8 8 0 0Z" fill="${c1}" ${ink('stroke-width="1.6"')}/><path d="M18 0 L26 -6 L26 6Z" fill="${c2}" ${ink('stroke-width="1.4"')}><animateTransform attributeName="transform" type="rotate" values="-12 18 0;12 18 0;-12 18 0" dur=".5s" repeatCount="indefinite"/></path><circle cx="5" cy="-1.5" r="1.3" fill="${INK}"/></g></g>`;
   const weed = (x, h, begin) => `<g transform="translate(${x} 150)"><g>${sway(5, 0, 0, 3.4, begin)}<path d="M0 0 Q-6 ${-h * .4} 0 ${-h * .6} T0 ${-h}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M0 0 Q-6 ${-h * .4} 0 ${-h * .6} T0 ${-h}" stroke="#22c55e" stroke-width="3.6" fill="none" stroke-linecap="round"/></g></g>`;
   S.unterwasser = wrap(grad("un-s", "#38bdf8", "#1e3a8a"),
@@ -130,10 +135,10 @@ ${bubbles}${fish(40, 1, 12, 0, "#f97316", "#fb923c", 1)}${fish(70, .8, 16, -6, "
 ${weed(24, 42, 0)}${weed(34, 30, -1.2)}${weed(206, 46, -.6)}${weed(218, 30, -2)}
 <path d="M150 150 Q160 124 170 136 Q176 120 184 150Z" fill="#fb7185" ${ink('stroke-width="1.8"')}/><path d="M78 148 Q86 138 96 148Z" fill="#fde68a" ${ink('stroke-width="1.6"')}/>`);
   const R7 = rng(77);
-  const rain = (n, col, dur) => Array.from({ length: n }, () => `<g transform="translate(${(R7() * 260).toFixed(0)} ${(R7() * 20 - 20).toFixed(0)})"><g>${slide(-14, 160, dur + R7() * .4, -R7() * dur)}<path d="M0 0 L-2 8" stroke="${col}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></g>`).join("");
+  const rain = (n, col, dur) => Array.from({ length: n }, () => `<g transform="translate(${(R7() * 260).toFixed(0)} ${(R7() * 20 - 32).toFixed(0)})"><g>${slide(-16, 184, dur + R7() * .4, -R7() * dur)}<path d="M0 0 L-2 8" stroke="${col}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g></g>`).join("");
   const fall = (n, col, dur) => Array.from({ length: n }, () => `<g transform="translate(${(R7() * 240).toFixed(0)} -8)"><g>${slide((R7() * 40 - 10).toFixed(0), 165, dur + R7() * 4, -R7() * dur)}<ellipse rx="2.6" ry="1.5" fill="${col}"/></g></g>`).join("");
   const palm2 = (x, y, s, begin) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q6 -22 2 -44" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 0 Q6 -22 2 -44" stroke="#b45309" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate(2 -44)"><g>${sway(4, 0, 0, 3.2, begin)}<path d="M0 0 Q-20 -14 -34 4 Q-18 -4 0 0Z M0 0 Q20 -14 34 4 Q18 -4 0 0Z M0 0 Q-8 -24 -22 -22 Q-6 -16 0 0Z M0 0 Q8 -24 22 -22 Q6 -16 0 0Z" fill="#22c55e" ${ink('stroke-width="1.6"')}/><circle cx="-3" cy="3" r="3.2" fill="#78350f"/><circle cx="4" cy="3" r="3.2" fill="#78350f"/></g></g></g>`;
-  const cloudy = (x, y, s, dur, begin, col) => `<g transform="translate(${x} ${y}) scale(${s})"><g>${slide(300, 0, dur, begin)}<path d="M0 12 Q-2 2 9 3 Q12 -6 22 -2 Q30 -9 36 1 Q46 1 44 12Z" fill="${col}"/></g></g>`;
+  const cloudy = (x, y, s, dur, begin, col) => `<g transform="translate(${x} ${y}) scale(${s})"><g>${fahrt(((-4 - x) / s - 46).toFixed(1), 0, ((244 - x) / s).toFixed(1), 0, dur, begin || (-dur * (.3 + (y % 7) * .06)).toFixed(1))}<path d="M0 12 Q-2 2 9 3 Q12 -6 22 -2 Q30 -9 36 1 Q46 1 44 12Z" fill="${col}"/></g></g>`;
 
   S.strand = wrap(grad("sb-s", "#38bdf8", "#fde68a"),
     `<rect width="240" height="150" fill="url(#sb-s)"/>
@@ -143,7 +148,7 @@ ${cloud(-40, 22, 1, 55, 0, .9)}${bird(-30, 36, .8, 16, -4)}${bird(-30, 52, .6, 2
 <g transform="translate(150 86)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="2.6s" repeatCount="indefinite"/><path d="M-12 0 H12 L8 6 H-8Z" fill="#ef4444" ${ink('stroke-width="1.6"')}/><path d="M0 0 V-20 L12 -4 H0Z" fill="#fff" ${ink('stroke-width="1.6"')}/></g></g>
 <path d="M0 120 Q60 108 120 120 T240 116 V150H0Z" fill="#fcd34d" ${ink()}/>
 ${palm2(36, 132, 1, 0)}${palm2(214, 136, .8, -1.6)}
-<g transform="translate(40 0)"><g>${slide(150, 0, 14, 0)}${TIERE.crab(0, 141, .9, 1, 0)}</g></g>`);
+<g transform="translate(40 0)"><g>${hin(150, 0, 26, false)}${TIERE.crab(0, 141, .9, 1, 0)}</g></g>`);
 
   S.japan = wrap(grad("jp-s", "#fbcfe8", "#fde68a") + rad("jp-m", "#fff", "#fff"),
     `<rect width="240" height="150" fill="url(#jp-s)"/>
@@ -170,7 +175,7 @@ ${Array.from({ length: 18 }, () => `<circle cx="${(R7() * 240).toFixed(0)}" cy="
 ${cloudy(-60, 18, 1.2, 50, 0, "#4c1d3a")}${cloudy(-60, 40, .9, 70, -30, "#6b2142")}
 <path d="M40 112 L100 52 L112 60 L128 60 L140 52 L200 112Z" fill="#44403c" ${ink()}/><path d="M100 52 L112 60 L128 60 L140 52 L128 48 Q120 42 112 48Z" fill="#ef4444" ${ink('stroke-width="1.6"')}/>
 <path d="M114 60 Q112 80 108 100 M126 60 Q130 82 134 104" stroke="#fb923c" stroke-width="3.2" fill="none" stroke-linecap="round">${blink(.6, 1, 1.4)}</path>
-${Array.from({ length: 10 }, () => `<circle cx="${(112 + R7() * 16).toFixed(0)}" cy="52" r="1.8" fill="#fde047"><animateTransform attributeName="transform" type="translate" values="0 0;${(R7() * 60 - 30).toFixed(0)} ${(-30 - R7() * 30).toFixed(0)};${(R7() * 80 - 40).toFixed(0)} 40" dur="${(2 + R7() * 2).toFixed(1)}s" begin="${(-R7() * 4).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="3s" begin="${(-R7() * 3).toFixed(1)}s" repeatCount="indefinite"/></circle>`).join("")}
+${Array.from({ length: 10 }, (_, i) => `<circle cx="${(112 + R7() * 16).toFixed(0)}" cy="52" r="1.8" fill="#fde047"><animateTransform attributeName="transform" type="translate" values="0 0;${(R7() * 60 - 30).toFixed(0)} ${(-30 - R7() * 30).toFixed(0)};${(R7() * 80 - 40).toFixed(0)} 40" dur="${2 + (i % 5) * .5}s" begin="${-i * .37}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="${2 + (i % 5) * .5}s" begin="${-i * .37}s" repeatCount="indefinite"/></circle>`).join("")}
 <rect y="108" width="240" height="42" fill="#0c4a6e"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-24 0;0 0" dur="4s" repeatCount="indefinite"/><path d="M-30 118 Q-20 112 -10 118 T10 118 T30 118 T50 118 T70 118 T90 118 T110 118 T130 118 T150 118 T170 118 T190 118 T210 118 T230 118 T250 118" stroke="#38bdf8" stroke-width="2" fill="none" opacity=".7"/></g>
 <path d="M20 120 Q60 100 120 114 T220 112 V126 Q160 132 100 128 T20 126Z" fill="#a16207" ${ink()}/>`);
 
@@ -203,7 +208,7 @@ ${TIERE.cow(50, 134, 1.1, 1, 0)}${TIERE.sheep(138, 140, .9, 1, -1)}`);
     `<rect width="240" height="150" fill="url(#we-s)"/>
 <circle cx="200" cy="26" r="12" fill="#fde047" ${ink()}/>${cloud(-40, 22, 1, 60, 0, .9)}${fly(60, 20, 0, "#f472b6")}${fly(80, 26, -9, "#fb923c")}
 <path d="M0 100 Q60 84 120 100 T240 94 V150H0Z" fill="#86efac" ${ink()}/>
-<g transform="translate(60 112)"><g transform="translate(26 -50)"><rect x="-4" y="-14" width="8" height="30" fill="#a16207" ${ink('stroke-width="1.6"')}/><circle cx="0" cy="-20" r="5" fill="#e2e8f0" opacity=".8"><animate attributeName="cy" values="-18;-40" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="3s" repeatCount="indefinite"/></circle></g><rect x="-34" y="-34" width="68" height="40" fill="#fbbf24" ${ink()}/><path d="M-40 -34 L0 -62 L40 -34Z" fill="#b45309" ${ink()}/><rect x="-8" y="-20" width="18" height="26" fill="#92400e" ${ink('stroke-width="1.6"')}/><rect x="-28" y="-26" width="14" height="14" fill="#bae6fd" ${ink('stroke-width="1.6"')}/><rect x="16" y="-26" width="14" height="14" fill="#bae6fd" ${ink('stroke-width="1.6"')}/></g>
+<g transform="translate(60 112)"><g transform="translate(26 -50)"><rect x="-4" y="-14" width="8" height="30" fill="#a16207" ${ink('stroke-width="1.6"')}/><circle cx="0" cy="-20" r="5" fill="#e2e8f0" opacity=".8"><animate attributeName="cy" values="-18;-40" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.8;0" dur="3s" repeatCount="indefinite"/></circle></g><rect x="-34" y="-34" width="68" height="40" fill="#fbbf24" ${ink()}/><path d="M-40 -34 L0 -62 L40 -34Z" fill="#b45309" ${ink()}/><rect x="-8" y="-20" width="18" height="26" fill="#92400e" ${ink('stroke-width="1.6"')}/><rect x="-28" y="-26" width="14" height="14" fill="#bae6fd" ${ink('stroke-width="1.6"')}/><rect x="16" y="-26" width="14" height="14" fill="#bae6fd" ${ink('stroke-width="1.6"')}/></g>
 <g transform="translate(150 106)"><g>${sway(10, 0, 0, 2.4, 0)}<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/><circle r="12" fill="#94a3b8" ${ink()}/><circle r="5" fill="#475569"/><path d="M0 -12 V-16 M0 12 V16 M-12 0 H-16 M12 0 H16" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/></g></g></g>
 <path d="M0 124 Q60 112 120 124 T240 120 V150H0Z" fill="#4ade80" ${ink()}/>
 ${flower(120, 140, "#f472b6", 22, 0)}${flower(134, 142, "#fbbf24", 28, -1)}${flower(206, 140, "#ef4444", 24, -2)}${flower(222, 144, "#38bdf8", 18, -.6)}`);
@@ -234,7 +239,7 @@ ${flower(20, 142, "#f472b6", 20, 0)}${flower(80, 140, "#fff", 24, -1)}${flower(1
 <g transform="translate(-20 10)"><g>${slide(280, 60, 7, 0)}<path d="M0 0 L-26 -10" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><circle r="2" fill="#fff"/><animate attributeName="opacity" values="0;1;1;0" dur="7s" repeatCount="indefinite"/></g></g>
 <rect x="76" y="62" width="9" height="40" fill="#475569" ${ink('stroke-width="1.6"')}/><rect x="74" y="60" width="13" height="4" fill="#64748b" ${ink('stroke-width="1.4"')}/><rect x="150" y="50" width="9" height="42" fill="#475569" ${ink('stroke-width="1.6"')}/><rect x="148" y="48" width="13" height="4" fill="#64748b" ${ink('stroke-width="1.4"')}/>
 <path d="M0 104 L30 84 L60 104 V150H0Z" fill="#1e293b" ${ink()}/><path d="M50 110 L90 80 L130 110 V150H50Z" fill="#334155" ${ink()}/><path d="M120 100 L160 72 L200 100 V150H120Z" fill="#1e293b" ${ink()}/><path d="M190 108 L220 88 L250 108 V150H190Z" fill="#334155" ${ink()}/>
-<circle cx="80" cy="54" r="5" fill="#e2e8f0" opacity=".6"><animate attributeName="cy" values="58;34" dur="3.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3.4s" repeatCount="indefinite"/></circle>
+<circle cx="80" cy="54" r="5" fill="#e2e8f0" opacity=".6"><animate attributeName="cy" values="58;34" dur="3.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.6;0" dur="3.4s" repeatCount="indefinite"/></circle>
 ${[[70, 96], [100, 100], [138, 92], [170, 90], [30, 112], [210, 114]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="8" height="9" fill="#fde047">${blink(1, .3, 3 + i * .7, -i)}</rect>`).join("")}
 ${TIERE.cat(97, 84, .8, 1, 0)}`);
 
