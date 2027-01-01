@@ -2,10 +2,10 @@ require("./schutz");
 const express=require("express"),http=require("http"),{Server}=require("socket.io");
 const app=express(),srv=http.createServer(app),io=new Server(srv);
 /* Startseite mit Link-Vorschau: WhatsApp und Co. brauchen dafür die volle Adresse */
-{const fs0=require("fs"),f0=__dirname+"/public/index.html";let html=null;app.get(["/","/index.html"],(q,res,next)=>{try{if(html===null)html=fs0.readFileSync(f0,"utf8");const h=String(q.headers.host||""),ok=/^[a-z0-9.-]+(:\d+)?$/i.test(h),pr=String(q.headers["x-forwarded-proto"]||q.protocol).split(",")[0]==="https"?"https":"http";
+{const fs0=require("fs"),f0=__dirname+"/public/index.html";let html=null;app.get(["/","/index.html"],(q,res,next)=>{try{if(html===null)html=require("./schnell").seite(fs0.readFileSync(f0,"utf8"));const h=String(q.headers.host||""),ok=/^[a-z0-9.-]+(:\d+)?$/i.test(h),pr=String(q.headers["x-forwarded-proto"]||q.protocol).split(",")[0]==="https"?"https":"http";
 res.set("cache-control","no-cache").type("html").send(html.split("__SEITE__").join(ok?pr+"://"+h:""))}catch(e){next()}})}
-app.get("/tv",(q,res)=>res.set("cache-control","no-cache").sendFile(__dirname+"/public/tv.html"));
-app.use(express.static(__dirname+"/public"));
+let tvh=null;app.get("/tv",(q,res)=>{if(tvh===null)tvh=require("./schnell").seite(require("fs").readFileSync(__dirname+"/public/tv.html","utf8"));res.set("cache-control","no-cache").type("html").send(tvh)});
+app.use(express.static(__dirname+"/public",{setHeaders:require("./schnell").kopf}));
 require("./qimg").routes(app);
 require("./accounts")(app);
 const KEY0=process.env.ANTHROPIC_API_KEY,MODEL=process.env.CLAUDE_MODEL||"claude-haiku-5-5",TTS=process.env.OPENAI_API_KEY;
@@ -122,7 +122,7 @@ const zData=(r,d)=>({...d,code:"",z:1,again:false,ps:d.ps.map(p=>({...p,pic:""})
 const roomData=r=>({ls:r.on||r.pub?undefined:r.lset,code:r.code,pub:r.pub,wc:r.wc,zn:r.zs.size,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,nms:p.nms,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot,rd:!!p.rd}))});
 function join(sock,r,d){unwatch(sock);const bu=cleanPid(d.pid)&&r.ban.get(cleanPid(d.pid));if(bu&&bu>Date.now())return sock.emit("err","Du wurdest aus diesem Raum entfernt. Versuche es in "+Math.ceil((bu-Date.now())/1000)+" Sekunden wieder.");if(r.on||r.ps.length>=10)return sock.emit("err","Raum ist voll oder das Spiel läuft schon.");
 clearTimeout(r.grace);sock.join(r.code);sock.rm=r;const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";
-const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,nms:cos.nms,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});
+const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:require("./buehne").einmalig(clean(d.name,14)||"Spieler",r.ps.map(x=>x.name)),av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,nms:cos.nms,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});
 if(r.T){const p=r.ps[r.ps.length-1];r.T.mit(sock,p);if(r.chefk&&r.chefk===p.key){r.chefk="";r.ps.unshift(r.ps.pop())}}sync(r);
 if(r.pub){if(r.ps.length>=10)begin(r,4);else if(!r.timer){r.timer=setTimeout(()=>begin(r,4),20000);emit(r,"count",20)}}}
 function drop(sock,weg){unwatch(sock);const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;if(r.T&&weg&&host(r)===p&&!r.on)r.chefk=p.key;
@@ -259,7 +259,7 @@ s.on("kick",id=>hostKick(s,id));s.on("host:kick",id=>hostKick(s,id));
 const applyProf=d=>{const r=s.rm;if(!r||!d||typeof d!=="object")return;s.lp=Date.now();const p=r.ps.find(x=>x.id===s.id);if(!p||p.bot)return;
 if(d.st)p.st=UN.normStats(d.st);const st=p.st||UN.normStats({});
 const cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||p.av},st);
-p.name=clean(d.name,14)||p.name;p.motto=clean(d.motto,30);p.av=cos.av;p.ttl=cos.ttl;p.bnr=cos.bnr;p.anm=cos.anm;p.frm=cos.frm;p.crd=cos.crd;p.nms=cos.nms;p.lvl=Math.min(99,UN.lvl(st));
+p.name=require("./buehne").einmalig(clean(d.name,14)||p.name,r.ps.filter(x=>x!==p).map(x=>x.name));p.motto=clean(d.motto,30);p.av=cos.av;p.ttl=cos.ttl;p.bnr=cos.bnr;p.anm=cos.anm;p.frm=cos.frm;p.crd=cos.crd;p.nms=cos.nms;p.lvl=Math.min(99,UN.lvl(st));
 if(/^#[0-9a-f]{6}$/i.test(d.color))p.color=d.color;
 if("pic" in d){const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";p.pic=r.set.pics===false?"":pic}
 sync(r)};

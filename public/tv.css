@@ -61,3 +61,4 @@ body:not(.stumm) #ton{display:none}body.stumm #tv{padding-bottom:5.4rem}#ton,#ne
 .dw.vier .dk{width:22rem;margin:.4rem}
 .sprecher #buehne .wer.oben .uhr{left:0;right:auto;top:-.3rem;width:5rem;height:5rem;font-size:2.3rem;border-width:.35rem;z-index:3}.dk small{line-height:1.2!important}
 .dw.sechs .dk{margin:.35rem .5rem}.dw.sechs .bi{height:7.4rem}.dw.sechs .fg{width:7.4rem;height:7.4rem;margin-left:-3.7rem}
+.dk b.lg{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:1.45rem!important;line-height:1.15;overflow-wrap:anywhere}.dw.viel .dk b.lg{font-size:1.1rem!important}.dw.sechs .bi{height:6.6rem}.dw.sechs .fg{width:6.8rem;height:6.8rem;margin-left:-3.4rem}.bz .le{width:24rem}.bz .le .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.8rem}

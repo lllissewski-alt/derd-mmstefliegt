@@ -137,3 +137,5 @@ select{font-size:16px}
 #app.gm>#hd{grid-template-columns:repeat(3,minmax(0,1fr))}#app.gm>#hd:not(:has(>.tile:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}#app.gm>#hd:has(>.tile:nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
 .ptabs button{min-width:40%}
 }
+/* Namen auf den Karten in der Lobby: mehr Platz, sauber gekürzt */
+.pc .pnp{left:5px;right:5px;bottom:5px;padding:4px 7px;min-height:36px;border-radius:12px}.pc .pnp.bnx{padding-right:26px}.pc .pn{display:flex;gap:3px;font-size:13px;padding:2px 3px;margin:-2px -3px}.pc .pnp .nmt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}.pc .pnp small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

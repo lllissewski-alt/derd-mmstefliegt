@@ -10,6 +10,9 @@ const NEU = new Set(["pk:round", "pk:res", "pk:end", "bd:start", "bd:board", "bd
 const LOBBY = { "pk:lobby": (d) => d.phase === "lobby", "bd:lobby": (d) => d.phase === "lobby", "sl:lobby": (d) => d.phase === "lobby", room: (d) => !d.on }, FLUECHTIG = new Set(["react", "ackreq", "zn", "zwart", "pics", "tv:id", "tv:wer", "count"]);
 const obj = (d) => d && typeof d === "object" && !Array.isArray(d);
 
+// Zwei Leute mit dem gleichen Namen: Der Zweite heißt „Ben 2“, sonst weiß am Bildschirm keiner, wer gemeint ist
+const einmalig = (name, andere) => { const da = new Set(andere.map((x) => String(x).toLowerCase())); let n = name, i = 2; while (da.has(n.toLowerCase())) { const z = " " + i++; n = Array.from(name).slice(0, 14 - z.length).join("").trim() + z; } return n; };
+
 class Buehne {
   constructor() { this.code = code(); this.key = geheim(); this.tvs = new Set(); this.lob = null; this.log = []; this.stand = null; this.warten = new Set(); B.set(this.code, this); }
   alle(ev, d) { for (const t of this.tvs) t.emit(ev, d); }
@@ -26,6 +29,7 @@ class Buehne {
   // Spieler gehört zur Gruppe: Schlüssel (damit er zurückkommen kann) und Farbe
   mit(s, p) {
     s.tvr = this; if (!s.tvkey) s.tvkey = geheim(); this.warten.delete(s); if (this.neu === s) this.neu = null; if (!p) return this.an(s); p.key = s.tvkey;
+    if (this.lob) p.name = einmalig(p.name, M[this.lob.k].ps(this.lob.L).filter((q) => q !== p).map((q) => q.name));
     if (p.c == null) this.farbe(p); this.an(s);
   }
   farbe(p) { const l = this.lob ? M[this.lob.k].ps(this.lob.L) : []; let c = 0; while (l.some((q) => q !== p && q.c === c)) c++; p.c = c; }
@@ -99,4 +103,4 @@ function attach(io) {
     s.on("disconnect", () => { if (s.tvr) s.tvr.warten.delete(s); const t = s.tvl; if (!t) return; s.tvl = null; t.tvs.delete(s); if (t.tvs.size) return; t.sagen(); setTimeout(() => t.weg(), Math.min(WEG, 60000)).unref(); });
   });
 }
-module.exports = { M, attach, pause, heim, niemand, _test: { B } };
+module.exports = { einmalig, M, attach, pause, heim, niemand, _test: { B } };
