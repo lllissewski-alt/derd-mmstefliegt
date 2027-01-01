@@ -4,6 +4,7 @@ const app=express(),srv=http.createServer(app),io=new Server(srv);
 /* Startseite mit Link-Vorschau: WhatsApp und Co. brauchen dafür die volle Adresse */
 {const fs0=require("fs"),f0=__dirname+"/public/index.html";let html=null;app.get(["/","/index.html"],(q,res,next)=>{try{if(html===null)html=fs0.readFileSync(f0,"utf8");const h=String(q.headers.host||""),ok=/^[a-z0-9.-]+(:\d+)?$/i.test(h),pr=String(q.headers["x-forwarded-proto"]||q.protocol).split(",")[0]==="https"?"https":"http";
 res.set("cache-control","no-cache").type("html").send(html.split("__SEITE__").join(ok?pr+"://"+h:""))}catch(e){next()}})}
+app.get("/tv",(q,res)=>res.set("cache-control","no-cache").sendFile(__dirname+"/public/tv.html"));
 app.use(express.static(__dirname+"/public"));
 require("./qimg").routes(app);
 require("./accounts")(app);
