@@ -203,6 +203,9 @@ for (const x of BASE) {
   else if (/^Was bedeutet das Fremdwort/.test(x.q)) x.lvl = Math.max(x.lvl, 2);
 }
 
+// Spezialwissen, das fast niemand weiß: kommt nur noch auf „Schwer“ und auch da selten (siehe niveau.js)
+{ const { nische, verraten } = require("./niveau"); for (let i = BASE.length - 1; i >= 0; i--) { const x = BASE[i]; if (verraten.has(x.h)) { BASE.splice(i, 1); continue; } if (nische(x)) { x.nische = true; x.lvl = 3; } } }
+
 // Index: Gruppe -> eindeutige Antworten (für Tipps und Bot-Antworten)
 const lc = (s) => String(s).toLowerCase().trim();
 const GROUPS = {};
@@ -256,8 +259,8 @@ const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.
 // "avoid" = Fragen, die Mitspieler in den letzten 10 Spielen schon hatten (Hash -> wie viele Spiele her).
-const LWT = { leicht: { 1: 6, 2: 0.4, 3: 0 }, mittel: { 1: 3, 2: 2, 3: 0.03 }, schwer: { 1: 0.05, 2: 1.2, 3: 5 } };
-const LW = (x, d) => (LWT[d] || LWT.mittel)[x.lvl || 2];
+const LWT = { leicht: { 1: 6, 2: 0.25, 3: 0 }, mittel: { 1: 3, 2: 1.8, 3: 0 }, schwer: { 1: 0.2, 2: 2, 3: 4 } };
+const LW = (x, d) => (x.nische ? (d === "schwer" ? 0.25 : 0) : (LWT[d] || LWT.mittel)[x.lvl || 2]);
 const CATS = [...new Set(BASE.map((x) => x.cat))];
 // Antwort-Schlüssel: Zwei Fragen mit derselben Antwort (nur anders formuliert) sollen in einem Spiel nicht beide vorkommen.
 const AK = new WeakMap();

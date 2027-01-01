@@ -20,7 +20,8 @@ const KW = { show: 0.72, text: 0.1, img: 0.14, cmp: 0.04 };   // fast nur Fragen
 function one(lvls, used, lastCat, onlyCat) {
   const av = (used && used.avoid) || [], trail = (used && used.trail) || [];
   const isOld = (x) => av.some((s) => s.has(x.h));
-  const all = getPool().filter((x) => lvls.includes(x.lvl) && !Q.BANNED.has(x.h) && !(used && (used.has(x.h) || Q.ansKeys(x).some((k) => used.has(k)))));
+  const hart = lvls.length === 1 && lvls[0] === 3 && Math.random() < 0.2;   // Spezialwissen nur bei „Schwer“ und auch da selten
+  const all = getPool().filter((x) => lvls.includes(x.lvl) && (hart || !x.nische) && !Q.BANNED.has(x.h) && !(used && (used.has(x.h) || Q.ansKeys(x).some((k) => used.has(k)))));
   if (!all.length) return null;
   const byCat = {}; for (const x of all) (byCat[x.cat] = byCat[x.cat] || []).push(x);
   let cs = onlyCat ? (byCat[onlyCat] ? [onlyCat] : []) : shuffle(Object.keys(byCat).filter((c) => c !== lastCat));

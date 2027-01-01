@@ -15,7 +15,7 @@ const info = (elo) => {
   return { name: NAMES[t], ico: ICONS[t], div: d, pts: Math.max(0, elo) % 100, tier: t, label: NAMES[t] + " " + d };
 };
 // Fragenstufen je nach Rang (Durchschnitt beider Spieler): [Stufen für die meisten Fragen, Stufen für jede dritte]
-const diffFor = (elo) => elo < 300 ? [[1], [1, 2]] : elo < 600 ? [[1, 2], [2]] : elo < 900 ? [[2], [2, 3]] : elo < 1200 ? [[2, 3], [3]] : [[3], [3]];
+const diffFor = (elo) => elo < 300 ? [[1], [1, 2]] : elo < 600 ? [[1, 2], [2]] : elo < 900 ? [[1, 2], [2, 3]] : elo < 1200 ? [[2], [2, 3]] : [[2, 3], [3]];
 
 const fresh = (u, fid, name, av) => ({ u, fid, name, av, elo: null, g: 0, w: 0, l: 0, d: 0, streak: 0, best: 0, pw: 0, pok: 0, pn: 0, t: Date.now() });
 const get = (u) => db.data.p[u] || null;

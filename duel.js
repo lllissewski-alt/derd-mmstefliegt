@@ -4,7 +4,7 @@ const LG = require("./sprachen"), LANG = global.QLANG || "de";
 const mcq = require("./mcq");
 const rank = require("./rank");
 const brain = require("./brain");
-const readToken = require("./accounts").readToken;
+const readToken = require("./accounts").readToken, PL = require("./platz"), HALT = Math.min(PL.HALT, 60000);
 const N = +process.env.DUEL_ROUNDS || 8, MS = +process.env.DUEL_MS || 12000, REVEAL = +process.env.DUEL_REVEAL || 2200;
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const queue = [];            // wartende Spieler (Schnellsuche)
@@ -17,16 +17,27 @@ const BOTMS = +process.env.DUEL_BOT_MS || 8000;
 const BOTS = [["Robo", "p.cowboy"], ["Pixel", "p.cowboy"], ["Quizbot", "p.cowboy"]];
 
 module.exports = (io) => {
-  const DIFFS = { leicht: [[1, 2], [2]], mittel: [[2], [2, 3]], schwer: [[3], [3]] };
+  const DIFFS = { leicht: [[1], [1, 2]], mittel: [[1, 2], [2]], schwer: [[2, 3], [3]] };
   const pl = (s) => ({ s, fid: s.dfid, name: s.dname, av: s.dav, bot: false, diff: s.ddiff || "mittel" });
   const unq = (s) => { const i = queue.findIndex((p) => p.s === s); if (i >= 0) queue.splice(i, 1); const j = rqueue.findIndex((p) => p.s === s); if (j >= 0) rqueue.splice(j, 1); for (const [c, p] of codes) if (p.s === s) codes.delete(c); };
-  const send = (p, ev, d) => { if (!p.bot) p.s.emit(ev, d); };
+  // Jeder merkt sich sein letztes Bild (p.zu), damit er nach einer Unterbrechung weiterspielen kann
+  const send = (p, ev, d) => { if (p.bot) return; const z = p.zu || (p.zu = []); if (ev === "du:match" || ev === "du:end") z.length = 0; else if (ev === "du:q") z.length = Math.min(z.length, 1); z.push({ ev, d, t: Date.now() }); if (ev === "du:end") p.sah = !p.weg; p.s.emit(ev, d); };
+  const wartet = (p) => { for (const [c, q] of codes) if (q === p) return c; return ""; };
+  const fort = (p) => { clearTimeout(p.wt); p.fort = true; const c = wartet(p), m = p.m; if (c) codes.delete(c); if (p.s.dm === m) p.s.dm = null; if (m && !m.over) end(m, "Dein Gegner hat das Spiel verlassen.", m.a === p ? 0 : 1); };
+  const weg = (p, ms) => { p.weg = true; clearTimeout(p.wt); p.wt = setTimeout(() => { try { fort(p); } catch (e) { console.log("[DUELL]", e.message); } }, ms); p.wt.unref(); };
+  const platz = (p) => PL.geben(p.s, p, { k: "du", lang: LANG, code: wartet(p), da: () => !p.fort && !!(p.m || wartet(p)), raus: () => fort(p), hin: (s) => zurueck(p, s) });
+  function zurueck(p, s) {
+    const alt = p.s, m = p.m; if (alt !== s) { if (s.dm && s.dm !== m) s.emit("wd:weg", {}); if (alt.dm === m) alt.dm = null; PL.ersetzt(alt, s); s.pic = alt.pic; s.ddiff = alt.ddiff; s.dfid = p.fid; s.dname = p.name; s.dav = p.av; p.s = s; }
+    clearTimeout(p.wt); p.weg = false; s.dm = m || null; s.emit("wd:da", { k: "du" }); platz(p); if (!m) return s.emit("du:wait", { code: wartet(p) });
+    const o = m.a === p ? m.b : m.a, side = m.a === p ? 0 : 1; if (p.priv && o.priv && o.s && o.s.pic) s.emit("pics", { opp: o.s.pic });
+    for (const { ev, d, t } of p.zu || []) s.emit(ev, { ...d, ...(d.ms ? { ms: Math.max(400, d.ms - (Date.now() - t)) } : {}), ...(ev === "du:q" && m.ans[side] ? { mein: m.ans[side].k } : {}), ...(ev === "du:end" && p.sah ? { schon: true } : {}), spaet: true });
+  }
 
   function startMatch(a, b, ranked) {
     const rk = ranked ? rank.diffFor(Math.round((rank.eloOf(a.rec) + rank.eloOf(b.rec)) / 2)) : null;
     const m = { a, b, ranked: !!ranked, diff: ranked ? "ranked" : a.diff || "mittel", qs: mcq.many(N, ...(rk || DIFFS[a.diff || "mittel"]), [a.s, b.s].filter(Boolean).map(brain.seenOf)), i: -1, score: [0, 0], ok: [0, 0], ans: [null, null], timer: null, over: false, again: [false, false] };
     if (m.qs.length < 3) { m.qs = mcq.many(N, [1, 2]); m.diff = ranked ? "ranked" : "leicht"; if (m.qs.length < 3) return; }
-    a.s && (a.s.dm = m); b.s && (b.s.dm = m);
+    for (const p of [a, b]) { p.m = m; if (p.s) { p.s.dm = m; if (!p.weg) platz(p); } }
     const rv = (p) => (ranked ? rank.view(p.rec) : undefined);
     send(a, "du:match", { opp: { name: b.name, av: b.av, bot: b.bot, rk: rv(b) }, n: m.qs.length, diff: m.diff, ranked: !!ranked });
     send(b, "du:match", { opp: { name: a.name, av: a.av, bot: a.bot, rk: rv(a) }, n: m.qs.length, diff: m.diff, ranked: !!ranked });
@@ -101,8 +112,7 @@ module.exports = (io) => {
   io.on("connection", (s) => {
     const who = (d) => { s.dfid = clean(d && d.fid, 10); s.dname = clean(d && d.name, 14) || "Spieler"; s.dav = clean(d && d.av, 40) || "p.cowboy"; s.ddiff = DIFFS[d && d.diff] ? d.diff : "mittel"; return /^[A-Z0-9]{6,10}$/.test(s.dfid); };
     const leave = () => {
-      unq(s); const m = s.dm; s.dm = null;
-      if (m && !m.over) end(m, "Dein Gegner hat das Spiel verlassen.", m.a.s === s ? 0 : 1);
+      unq(s); const m = s.dm; s.dm = null; if (m) fort(m.a.s === s ? m.a : m.b);
     };
     s.on("du:find", (d) => {
       if (!who(d)) return; leave();
@@ -131,10 +141,10 @@ module.exports = (io) => {
       rqueue.push({ ...pl(s), u, rec, ranked: true, t0: Date.now() });
       s.emit("du:wait", { ranked: true, me: rank.view(rec) }); tryRanked();
     });
-    s.on("du:create", (d) => { if (!who(d)) return; leave(); const c = newCode(); codes.set(c, pl(s)); s.emit("du:wait", { code: c }); });
+    s.on("du:create", (d) => { if (!who(d)) return; leave(); const c = newCode(), p = pl(s); codes.set(c, p); platz(p); s.emit("du:wait", { code: c }); });
     s.on("du:join", (d) => {
       if (!who(d)) return; const c = clean(d && d.code, 4).toUpperCase(), o = codes.get(c);
-      if (!o || !o.s.connected || o.s === s) return s.emit("du:err", LG.noCode(LANG, c, "Diesen Raumcode gibt es nicht (mehr)."));
+      if (!o || !o.s.connected && !o.weg || o.s === s) return s.emit("du:err", LG.noCode(LANG, c, "Diesen Raumcode gibt es nicht (mehr)."));
       leave(); codes.delete(c); startMatch(o, pl(s));
     });
     s.on("du:bot", (d) => {
@@ -145,6 +155,9 @@ module.exports = (io) => {
     s.on("du:ans", (d) => { const m = s.dm; if (!m || !d) return; take(m, m.a.s === s ? 0 : 1, +d.i, Math.floor(+d.k)); });
     s.on("du:again", () => { const m = s.dm; if (m) rematch(m, m.a.s === s ? 0 : 1); });
     s.on("du:leave", leave);
-    s.on("disconnect", leave);
+    s.on("disconnect", () => {   // Platz eine Minute freihalten, auch beim Warten auf einen Freund (Link verschicken)
+      const m = s.dm, w = [...codes.values()].find((p) => p.s === s), p = m ? (m.a.s === s ? m.a : m.b) : w; if (!p) return leave();
+      s.dm = null; if (w) weg(w, PL.HALT); else { unq(s); weg(p, HALT); }   // wer einen Link verschickt, hat länger Zeit
+    });
   });
 };

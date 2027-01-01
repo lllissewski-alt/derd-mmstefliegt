@@ -1,31 +1,20 @@
 // Großer Bildschirm (Fernseher): Eine „Bühne“ hat einen festen Code (QR-Code). Sie zeigt immer das Spiel, in dem die Gruppe gerade ist.
 // Der Code bleibt gleich, auch wenn der Modus wechselt. Die Handys sind nur die Fernbedienung und dürfen kurz weg sein (Bildschirm aus, Seite neu geladen).
 const LG = require("./sprachen"), crypto = require("crypto");
-const WEG = +process.env.TV_WEG || 120000, ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", KEY = /^[a-f0-9]{18}$/;
+const PL = require("./platz"), WEG = PL.HALT, ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", KEY = /^[a-f0-9]{18}$/;
 const B = new Map(), W = new Map(), M = {};   // Code -> Bühne, Wunsch (Übertragen vom Handy) -> Bühne, Modus -> Anschluss
 LG.regCodes("de", (c) => B.has(c), "tv");
 const geheim = () => crypto.randomBytes(9).toString("hex"), code = () => { let c; do c = Array.from({ length: 4 }, () => ABC[Math.floor(Math.random() * ABC.length)]).join(""); while (LG.finde(c)); return c; };
-// Ereignisse, mit denen ein neues Bild anfängt: Was davor kam, braucht ein später dazugekommener Bildschirm nicht mehr
-const NEU = new Set(["pk:round", "pk:res", "pk:end", "bd:start", "bd:board", "bd:dd", "bd:q", "bd:end", "sl:draw", "sl:round", "sl:vote", "sl:res", "sl:end", "round", "q", "vote", "result", "tie", "tiebreak", "perfect", "final", "end"]);
-const LOBBY = { "pk:lobby": (d) => d.phase === "lobby", "bd:lobby": (d) => d.phase === "lobby", "sl:lobby": (d) => d.phase === "lobby", room: (d) => !d.on }, FLUECHTIG = new Set(["react", "ackreq", "zn", "zwart", "pics", "tv:id", "tv:wer", "count"]);
 const obj = (d) => d && typeof d === "object" && !Array.isArray(d);
 
 // Zwei Leute mit dem gleichen Namen: Der Zweite heißt „Ben 2“, sonst weiß am Bildschirm keiner, wer gemeint ist
 const einmalig = (name, andere) => { const da = new Set(andere.map((x) => String(x).toLowerCase())); let n = name, i = 2; while (da.has(n.toLowerCase())) { const z = " " + i++; n = Array.from(name).slice(0, 14 - z.length).join("").trim() + z; } return n; };
 
-class Buehne {
-  constructor() { this.code = code(); this.key = geheim(); this.tvs = new Set(); this.lob = null; this.log = []; this.stand = null; this.warten = new Set(); B.set(this.code, this); }
+class Buehne extends PL.Merk {
+  constructor() { super(); this.code = code(); this.key = geheim(); this.tvs = new Set(); this.lob = null; this.warten = new Set(); B.set(this.code, this); }
   alle(ev, d) { for (const t of this.tvs) t.emit(ev, d); }
   // Alles, was die Spieler sehen, geht auch an den Bildschirm und wird für Nachzügler gemerkt
-  send(ev, d) {
-    this.alle(ev, d); if (FLUECHTIG.has(ev)) return;
-    if (LOBBY[ev]) { this.stand = { ev, d }; if (LOBBY[ev](d)) { this.log = []; setImmediate(() => this.einlass()); } return; }
-    if (NEU.has(ev)) this.log = []; this.log.push({ ev, d, t: Date.now() }); if (this.log.length > 60) this.log.splice(1, 1);
-  }
-  zeig(s, raum = true) {   // aktuellen Stand nachreichen
-    if (raum && this.stand) s.emit(this.stand.ev, this.stand.d);
-    for (const { ev, d, t } of this.log) s.emit(ev, obj(d) ? { ...d, ...(d.ms ? { ms: Math.max(400, d.ms - (Date.now() - t)) } : {}), spaet: true } : d);
-  }
+  send(ev, d) { this.alle(ev, d); if (this.merke(ev, d)) setImmediate(() => this.einlass()); }
   // Spieler gehört zur Gruppe: Schlüssel (damit er zurückkommen kann) und Farbe
   mit(s, p) {
     s.tvr = this; if (!s.tvkey) s.tvkey = geheim(); this.warten.delete(s); if (this.neu === s) this.neu = null; if (!p) return this.an(s); p.key = s.tvkey;
@@ -56,22 +45,26 @@ class Buehne {
   }
   einlass() { if (!this.warten.size || this.lob && !this.offen()) return; const l = [...this.warten]; this.warten.clear(); for (const s of l) if (s.connected && s.tvr === this) this.rein(s); }
   // Neue Verbindung, gleicher Spieler: Kennung überall austauschen
-  tausch(alt, neu, players) { const um = (o) => JSON.parse(JSON.stringify(o).split(alt).join(neu)); this.log = this.log.map((x) => ({ ...x, d: x.d === undefined ? x.d : um(x.d) })); if (this.stand) this.stand.d = um(this.stand.d); const m = { alt, neu, players }; this.alle("tv:id", m); for (const p of this.leute()) { const s = M[this.lob.k].sock(p); if (s && s.id !== neu) s.emit("tv:id", m); } }
+  tausch(alt, neu, players) { this.um(alt, neu); const m = { alt, neu, players }; this.alle("tv:id", m); for (const p of this.leute()) { const s = M[this.lob.k].sock(p); if (s && s.id !== neu) s.emit("tv:id", m); } }
 }
 
 // Für Quiz-Board, Stadt-Land-Fluss, Karten-Pin und Wer kennt wen: Platz freihalten und zurückgeben
-const pause = (L, p, raus) => {
+const pause = (L, p, raus, ms) => {
   p.weg = true; const da = L.ps.filter((q) => !q.bot && !q.weg);
   if (L.ps[0] === p && da.length) { p.chef = true; L.ps = [da[0], p, ...L.ps.filter((q) => q !== p && q !== da[0])]; }   // jemand anderes steuert so lange
-  clearTimeout(p.wt); p.wt = setTimeout(() => { try { raus(L, p); } catch (e) { console.log("[BÜHNE]", e.message); } }, WEG);
+  clearTimeout(p.wt); p.wt = setTimeout(() => { try { raus(L, p); } catch (e) { console.log("[BÜHNE]", e.message); } }, ms || WEG); p.wt.unref();
 };
 // Sind nur noch weggelegte Handys übrig, ist die Lobby zu Ende
 const niemand = (L) => { if (L.ps.some((q) => !q.bot && !q.weg)) return; for (const q of L.ps) clearTimeout(q.wt); L.ps = L.ps.filter((q) => q.bot); };
 const heim = (L, p, s, feld, pub) => {
-  const alt = p.s.id; if (p.s[feld] === L) p.s[feld] = null; clearTimeout(p.wt); s.pic = p.s.pic; p.s = s; p.weg = false; s[feld] = L;
+  const was = p.s, alt = was.id; if (was[feld] === L) was[feld] = null; PL.ersetzt(was, s); clearTimeout(p.wt); s.pic = was.pic; p.s = s; p.weg = false; s[feld] = L;
   if (p.chef || L.ps[0].weg) { p.chef = false; L.ps = [p, ...L.ps.filter((q) => q !== p)]; }
-  L.T.mit(s, p); L.T.tausch(alt, s.id, pub(L));
+  if (L.T) { L.T.mit(s, p); L.T.tausch(alt, s.id, pub(L)); }
+  else { L.G.um(alt, s.id); const m = { alt, neu: s.id, players: pub(L) }; for (const q of L.ps) if (q !== p && !q.bot && !q.weg) q.s.emit("tv:id", m); }
+  const b = {}; for (const q of L.ps) if (!q.bot && q.s.pic && q !== p) b[q.s.id] = q.s.pic; if (Object.keys(b).length) s.emit("pics", b);
 };
+const merker = (L) => L.T || L.G;   // am Fernseher merkt sich die Bühne den Stand, sonst die Lobby selbst
+const wdda = (s, k, m) => s.emit("wd:da", { k, m: m || "" });
 
 function attach(io) {
   const wo = (s) => { for (const k in M) { const L = M[k].of(s); if (L) return { k, L }; } return null; };
@@ -103,4 +96,4 @@ function attach(io) {
     s.on("disconnect", () => { if (s.tvr) s.tvr.warten.delete(s); const t = s.tvl; if (!t) return; s.tvl = null; t.tvs.delete(s); if (t.tvs.size) return; t.sagen(); setTimeout(() => t.weg(), Math.min(WEG, 60000)).unref(); });
   });
 }
-module.exports = { einmalig, M, attach, pause, heim, niemand, _test: { B } };
+module.exports = { einmalig, M, attach, pause, heim, niemand, merker, wdda, _test: { B } };

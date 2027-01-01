@@ -1,28 +1,31 @@
 // Quiz-Board: 5 Themen mit je 5 Feldern (100 bis 500 Punkte). Wer ein Feld wählt, darf zuerst antworten.
 // Richtig = Feldwert. Falsch = der halbe Feldwert wird abgezogen, dann können die anderen buzzern:
-// Wer zuerst buzzert, darf antworten (richtig = Punkte, falsch = Minus, die anderen dürfen buzzern).
+// Wer zuerst buzzert, darf antworten (richtig = halber Feldwert, falsch = halber Feldwert weg, die anderen dürfen buzzern).
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // Team gegen Team (L.team): p.t = 0 rot, 1 blau, L.ts = Punkte der Teams. Die Teams wählen abwechselnd, im Team geht es reihum.
 // Einer antwortet, das Team schickt ihm Tipps. Liegt er falsch, darf das andere Team buzzern.
 // 2 bis 6 Spieler (Teams und Fernseher: 8) in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
 const LG = require("./sprachen"), LANG = global.QLANG || "de";
-const BU = require("./buehne"), mcq = require("./mcq"), themen = require("./themen"), brain = require("./brain"), judge = require("./judge");
+const BU = require("./buehne"), PL = require("./platz"), mcq = require("./mcq"), themen = require("./themen"), brain = require("./brain"), judge = require("./judge");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
 const VALUES = [100, 200, 300, 400, 500];
-const minus = (v) => -Math.round(v / 2);   // falsch kostet nur die Hälfte
+const halb = (v) => Math.round(v / 2), minus = (v) => -halb(v);   // falsch kostet nur die Hälfte
 const MS = +process.env.BOARD_MS || 20000, BUZZ = +process.env.BOARD_BUZZ || 8000, BA = +process.env.BOARD_BA || 12000, TX = +process.env.BOARD_TX || 6000, REVEAL = +process.env.BOARD_REVEAL || 3200, MAXP = 6, NCAT = 5;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "bd");
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
 const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Bilderrätsel", "Kreativ gefragt"]);
+// Schulfächer und Listen: höchstens eins pro Board, wenn die Themen ausgelost werden. Selbst aussuchen geht immer.
+const FACH = new Set(["Chemie & Physik", "Jahreszahlen", "Kunst & Klassik", "Sprachen & Währungen", "Hauptstädte", "Flaggen & Umrisse", "Politik & Herrscher", "Antike & Mittelalter", "Neuere Geschichte", "Erfinder & Entdecker", "Fremdsprachen", "Abkürzungen & Kennzeichen", "Wörter & Grammatik", "Götter, Sagen & Bibel", "Berge, Flüsse & Meere"]);
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
 function makeBoard(sel, avoid, typed) {
   const have = themen.cats(typed), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
-  const rest = mcq.shuffle(have.filter((c) => !pre.includes(c))), rar = rest.filter((c) => RAR.has(c)), norm = rest.filter((c) => !RAR.has(c));   // Rätsel-Themen kommen zufällig nur selten, höchstens eins pro Board
+  const rest = mcq.shuffle(have.filter((c) => !pre.includes(c))), rar = rest.filter((c) => RAR.has(c)), leicht = rest.filter((c) => !RAR.has(c)); const fach = leicht.filter((c) => FACH.has(c)), norm = leicht.filter((c) => !FACH.has(c));   // Rätsel-Themen kommen zufällig nur selten, höchstens eins pro Board
+  if (fach.length && Math.random() < 0.75) norm.splice(Math.floor(Math.random() * NCAT), 0, fach.shift());
   if (rar.length && Math.random() < 0.15) norm.splice(Math.floor(Math.random() * NCAT), 0, rar.shift());
-  const all = [...pre.length ? mcq.shuffle(pre) : [], ...norm, ...rar], used = new Set(), cols = []; used.avoid = avoid || [];
+  const all = [...pre.length ? mcq.shuffle(pre) : [], ...norm, ...fach, ...rar], used = new Set(), cols = []; used.avoid = avoid || [];
   for (const cat of all) {
     if (cols.length >= NCAT) break;
     const qs = themen.column(cat, typed, used);
@@ -31,7 +34,7 @@ function makeBoard(sel, avoid, typed) {
   return cols.length === NCAT ? cols : null;
 }
 const pubBoard = (L) => L.cols.map((c) => ({ cat: c.cat, done: c.cells.map((x) => x.done) }));
-const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.T ? { c: p.c, weg: !!p.weg } : {}), ...(L.team ? { t: p.t } : {}) }));
+const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.T ? { c: p.c, weg: !!p.weg } : p.weg ? { weg: true } : {}), ...(L.team ? { t: p.t } : {}) }));
 const TN = ["Team Rot", "Team Blau"], TMAX = 4, inT = (L, t) => L.ps.filter((p) => p.t === t), klein = (L) => (inT(L, 0).length <= inT(L, 1).length ? 0 : 1);
 const tx = (L) => (L.team ? { team: true, ts: L.ts } : {});
 const maxP = (L) => (L.T || L.team ? 8 : MAXP);   // am Fernseher dürfen es acht sein
@@ -41,7 +44,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 module.exports = (io) => {
   const find = (s) => s.bl;
-  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); if (L.T) L.T.send(ev, d); };
+  const to = (L, ev, d) => { for (const p of L.ps) { p.s.emit(ev, d); if (ev === "bd:end") p.sah = !p.weg; } BU.merker(L).send(ev, d); };
   const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), cats: themen.cats(L.typed), sel: L.sel, typed: L.typed, max: maxP(L), team: !!L.team });
   const humans = (L) => L.ps.filter((p) => !p.bot);
   const clearBots = (L) => { for (const t of L.bt || []) clearTimeout(t); L.bt = []; };
@@ -64,7 +67,7 @@ module.exports = (io) => {
     const p = L.ps.find((q) => q.s === s); if (p) raus(L, p);
   }
   function raus(L, was) {
-    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt); if (L.T) BU.niemand(L);
+    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt); BU.niemand(L);
     if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); if (L.T) L.T.leer(L); return; }
     if (L.phase === "lobby") return sync(L);
     if (L.team && L.phase !== "end" && !inT(L, was.t).length) botRein(L, was.t);   // ein leeres Team bekommt einen Bot
@@ -157,7 +160,7 @@ module.exports = (io) => {
     } else { k = Math.floor(+k); if (!(k >= 0 && k < 4) || u.dead.includes(k)) return; ok = k === u.cell.q.ans; }
     clearTimeout(L.timer); clearBots(L);
     if (!p.bot && !u.dead.length) brain.answer(u.cell.q.h, ok, L.typed);
-    const d = ok ? u.value : minus(u.value);
+    const d = ok ? (L.phase === "ba" ? halb(u.value) : u.value) : minus(u.value);   // wer erst nach dem Buzzern dran ist, bekommt nur die halben Punkte
     punkte(L, p, d); vorbei(L, p);
     if (ok) return reveal(L, p);
     u.dead.push(k);
@@ -209,8 +212,8 @@ module.exports = (io) => {
     const guard = (fn) => (m) => { try { fn(m || {}); } catch (e) { console.log("[BOARD]", e.message); } };
     s.on("bd:create", guard((m) => {
       leave(s);
-      const L = { code: newCode(), ps: [], phase: "lobby", cols: [], timer: null, sel: [], bt: [], typed: m.typed !== false }; lobbies.set(L.code, L);
-      L.team = m.team === true; const ich = who(m); if (L.team) ich.t = 0; L.ps.push(ich); s.bl = L; L.sel = []; sync(L);
+      const L = { G: new PL.Merk(), code: newCode(), ps: [], phase: "lobby", cols: [], timer: null, sel: [], bt: [], typed: m.typed !== false }; lobbies.set(L.code, L);
+      L.team = m.team === true; const ich = who(m); if (L.team) ich.t = 0; L.ps.push(ich); s.bl = L; L.sel = []; platz(L, ich); sync(L);
     }));
     s.on("bd:join", guard((m) => {
       const code = clean(m.code, 4).toUpperCase(), L = lobbies.get(code);
@@ -220,7 +223,7 @@ module.exports = (io) => {
       if (L.phase !== "lobby") return s.emit("bd:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= maxP(L) && L.ps[L.ps.length - 1].bot) L.ps.pop(); else if (L.team && L.ps.some((p) => p.bot)) { const t = klein(L); if (inT(L, t).length >= TMAX) L.ps.splice(L.ps.findIndex((p) => p.bot), 1); }   // ein Bot macht Platz
       if (L.ps.length >= maxP(L)) return s.emit("bd:err", "Die Lobby ist voll (höchstens " + maxP(L) + " Spieler).");
-      leave(s); const neu = who(m); if (L.team) neu.t = klein(L); L.ps.splice(humans(L).length, 0, neu); s.bl = L; if (L.T) L.T.mit(s, neu); sync(L);
+      leave(s); const neu = who(m); if (L.team) neu.t = klein(L); L.ps.splice(humans(L).length, 0, neu); s.bl = L; if (L.T) L.T.mit(s, neu); platz(L, neu); sync(L);
     }));
     s.on("bd:start", guard(() => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
@@ -271,9 +274,11 @@ module.exports = (io) => {
       for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.pk) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code, lang: LANG });
     }));
     s.on("bd:leave", () => leave(s));
-    s.on("disconnect", () => { const L = find(s), p = L && L.T && L.ps.find((x) => x.s === s); if (!p) return leave(s); s.bl = null; BU.pause(L, p, raus); if (L.phase === "lobby") return sync(L); to(L, "tv:wer", { players: pubPlayers(L) }); if (L.phase === "pick" && L.chooser === p) wegWahl(L); });
+    s.on("disconnect", () => { const L = find(s), p = L && L.ps.find((x) => x.s === s); if (!p) return leave(s); s.bl = null; BU.pause(L, p, raus); if (L.phase === "lobby") return sync(L); to(L, "tv:wer", { players: pubPlayers(L) }); if (L.phase === "pick" && L.chooser === p) wegWahl(L); });
   });
-  if (LANG === "de") BU.M.bd = { of: (s) => s.bl, ps: (L) => L.ps, leute: humans, sock: (p) => (p.weg ? null : p.s), lobby: (L) => L.phase === "lobby", chef: (L) => L.ps[0].s, sync, raus, leave,
-    zurueck(L, p, s) { BU.heim(L, p, s, "bl", pubPlayers); if (L.phase === "lobby") return sync(L); s.emit("bd:lobby", lobbyState(L)); L.T.zeig(s, false); to(L, "tv:wer", { players: pubPlayers(L) }); } };
+  // Handy kurz weg oder Seite neu geladen: zurück auf denselben Platz (siehe platz.js, am Fernseher siehe buehne.js)
+  function zurueck(L, p, s) { if (p.s !== s) BU.heim(L, p, s, "bl", pubPlayers); if (L.phase === "lobby") return sync(L); s.emit("bd:lobby", lobbyState(L)); BU.merker(L).zeig(s, false, p.sah); to(L, "tv:wer", { players: pubPlayers(L) }); }
+  const platz = (L, p) => PL.geben(p.s, p, { k: "bd", lang: LANG, code: L.code, da: () => lobbies.get(L.code) === L && L.ps.includes(p), raus: () => { if (p.s.bl === L) p.s.bl = null; raus(L, p); }, hin: (s) => { if (find(s) && find(s) !== L) leave(s); BU.wdda(s, "bd"); zurueck(L, p, s); platz(L, p); } });
+  if (LANG === "de") BU.M.bd = { of: (s) => s.bl, ps: (L) => L.ps, leute: humans, sock: (p) => (p.weg ? null : p.s), lobby: (L) => L.phase === "lobby", chef: (L) => L.ps[0].s, sync, raus, leave, zurueck };
 };
 module.exports._test = { makeBoard, VALUES };

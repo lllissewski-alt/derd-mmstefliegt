@@ -1,7 +1,7 @@
 // Tägliche Challenge: 10 Fragen pro Tag, für alle gleich, einmal pro Spieler, mit Tages-Rangliste.
 // Die richtigen Antworten bleiben auf dem Server. Die Rangliste liegt in einer Datei (bei Render nach Neustart weg).
 const fs = require("fs"), path = require("path");
-const Q = require("./questions"), brain = require("./brain");
+const Q = require("./questions"), brain = require("./brain"), PL = require("./platz"), LANG = global.QLANG || "de";
 const SUF = global.QLANG && global.QLANG !== "de" ? global.QLANG + "__" : "";   // andere Sprache = eigene Ablage
 const FILE = (process.env.DAILY_FILE || path.join(__dirname, "daily.json")) + SUF;
 const N = 10, MS = 15000, REVEAL = +process.env.DAILY_REVEAL || 2300;
@@ -43,7 +43,7 @@ function dayData(day) {
   const old = db.day === day ? db : null;
   if (old) return old;
   const r = rng(seedOf("df-daily|" + day));
-  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && !Q.selten(x) && x.type === "text" && x.lvl <= 2 && !/^https?:/.test(x.img || "") && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel|^Complete the|^Riddle/.test(x.q));
+  const pool = Q.BASE.filter((x) => !Q.BANNED.has(x.h) && !Q.selten(x) && !x.nische && x.type === "text" && x.lvl <= 2 && !/^https?:/.test(x.img || "") && (x.qs || x.q).length < 110 && (x.d || x.g) && !/Ergänze|Rätsel|^Complete the|^Riddle/.test(x.q));
   const cats = shuffle([...new Set(pool.map((x) => x.cat))], r);
   const qs = [];
   for (let i = 0; i < N; i++) {
@@ -67,33 +67,39 @@ function dayData(day) {
 const rankOf = (d, fid) => d.board.findIndex((b) => b.fid === fid) + 1;
 const pub = (d) => d.board.slice(0, 20).map((b, i) => ({ r: i + 1, name: b.name, av: b.av, pic: b.pic ? 1 : 0, score: b.score, ok: b.ok }));
 
+const finish = (run, why) => {
+  if (!run || run.done) return; run.done = true; clearTimeout(run.timer); clearTimeout(run.wt); const s = run.s;
+  const d = dayData(run.day); if (d.day !== run.day) return;
+  d.board.push({ fid: run.fid, name: run.name, av: run.av, score: run.score, ok: run.ok, t: Date.now() });
+  d.board.sort((a, b) => b.score - a.score || a.t - b.t); save();
+  s.emit("dq:end", { score: run.score, ok: run.ok, n: N, rank: rankOf(d, run.fid), total: d.board.length, board: pub(d), why: why || "" });
+};
+const ask = (run) => {
+  if (!run || run.done) return; if (run.weg) { run.warte = true; return; } const s = run.s;   // Pause, bis er wieder da ist
+  const d = dayData(run.day), q = d.qs[run.i];
+  if (!q) return finish(run);
+  run.t0 = Date.now(); run.open = true;
+  if (q.h) brain.mark(s, q.h);
+  run.erg = null; s.emit("dq:q", run.bild = { i: run.i, h: q.h, n: d.qs.length, text: q.q, img: q.img || "", cat: q.cat, opts: q.opts, ms: MS, score: run.score });
+  clearTimeout(run.timer); run.timer = setTimeout(() => settle(run, -1), MS + 1200);
+};
+const settle = (run, k) => {
+  if (!run || run.done || !run.open) return; const s = run.s; run.open = false; clearTimeout(run.timer);
+  const d = dayData(run.day), q = d.qs[run.i], el = Date.now() - run.t0;
+  const ok = k >= 0 && el <= MS + 1200 && q.opts[k] === q.ans;
+  let gain = 0; if (ok) { gain = 100 + Math.round(50 * Math.max(0, MS - el) / MS); run.score += gain; run.ok++; }
+  if (q.h && k >= 0) brain.answer(q.h, ok);
+  s.emit("dq:res", run.erg = { ok, ans: q.ans, pick: k, gain, score: run.score, i: run.i, ...(q.h ? brain.extra(q.h) : {}) });
+  run.i++; run.timer = setTimeout(() => (run.i >= d.qs.length ? finish(run) : ask(run)), REVEAL * (q.h && brain.extra(q.h).info ? 1.8 : 1));
+};
+// Der Lauf gehört zum Spieler, nicht zur Verbindung (siehe platz.js)
+const platz = (run) => PL.geben(run.s, run, { k: "dq", lang: LANG, da: () => !run.done, raus: () => finish(run, "abgebrochen"), hin: (s) => {
+  if (s !== run.s) { run.s.dq = null; PL.ersetzt(run.s, s); run.s = s; s.dq = run; } clearTimeout(run.wt); run.weg = false; s.emit("wd:da", { k: "dq" }); platz(run);
+  if (run.warte) { run.warte = false; return ask(run); } s.emit("dq:q", { ...run.bild, ms: Math.max(400, MS - (Date.now() - run.t0)), spaet: true }); if (run.erg) s.emit("dq:res", run.erg);
+} });
+
 module.exports = (io) => {
   io.on("connection", (s) => {
-    const finish = (why) => {
-      const run = s.dq; if (!run || run.done) return; run.done = true; clearTimeout(run.timer);
-      const d = dayData(run.day); if (d.day !== run.day) return;
-      d.board.push({ fid: run.fid, name: run.name, av: run.av, score: run.score, ok: run.ok, t: Date.now() });
-      d.board.sort((a, b) => b.score - a.score || a.t - b.t); save();
-      s.emit("dq:end", { score: run.score, ok: run.ok, n: N, rank: rankOf(d, run.fid), total: d.board.length, board: pub(d), why: why || "" });
-    };
-    const ask = () => {
-      const run = s.dq; if (!run || run.done) return;
-      const d = dayData(run.day), q = d.qs[run.i];
-      if (!q) return finish();
-      run.t0 = Date.now(); run.open = true;
-      if (q.h) brain.mark(s, q.h);
-      s.emit("dq:q", { i: run.i, h: q.h, n: d.qs.length, text: q.q, img: q.img || "", cat: q.cat, opts: q.opts, ms: MS, score: run.score });
-      clearTimeout(run.timer); run.timer = setTimeout(() => settle(-1), MS + 1200);
-    };
-    const settle = (k) => {
-      const run = s.dq; if (!run || run.done || !run.open) return; run.open = false; clearTimeout(run.timer);
-      const d = dayData(run.day), q = d.qs[run.i], el = Date.now() - run.t0;
-      const ok = k >= 0 && el <= MS + 1200 && q.opts[k] === q.ans;
-      let gain = 0; if (ok) { gain = 100 + Math.round(50 * Math.max(0, MS - el) / MS); run.score += gain; run.ok++; }
-      if (q.h && k >= 0) brain.answer(q.h, ok);
-      s.emit("dq:res", { ok, ans: q.ans, pick: k, gain, score: run.score, i: run.i, ...(q.h ? brain.extra(q.h) : {}) });
-      run.i++; run.timer = setTimeout(() => (run.i >= d.qs.length ? finish() : ask()), REVEAL * (q.h && brain.extra(q.h).info ? 1.8 : 1));
-    };
     s.on("dq:status", async (m) => {
       await ready;
       const fid = clean(m && m.fid, 10), d = dayData(today());
@@ -106,10 +112,10 @@ module.exports = (io) => {
       const d = dayData(today());
       if (d.played[fid] || (s.dq && !s.dq.done)) return s.emit("dq:status", { day: d.day, played: true, mine: (() => { const b = d.board.find((x) => x.fid === fid); return b ? { score: b.score, ok: b.ok, rank: rankOf(d, fid) } : null; })(), total: d.board.length, board: pub(d), n: d.qs.length });
       d.played[fid] = 1; save();
-      s.dq = { fid, day: d.day, name: clean(m.name, 14) || "Spieler", av: clean(m.av, 40) || "p.cowboy", i: 0, score: 0, ok: 0, done: false };
-      ask();
+      s.dq = { s, fid, day: d.day, name: clean(m.name, 14) || "Spieler", av: clean(m.av, 40) || "p.cowboy", i: 0, score: 0, ok: 0, done: false }; platz(s.dq);
+      ask(s.dq);
     });
-    s.on("dq:ans", (m) => { const run = s.dq; if (!run || run.done || !run.open || !m || m.i !== run.i) return; const k = Number.isInteger(m.k) ? m.k : -1; settle(k >= 0 && k < 4 ? k : -1); });
-    s.on("disconnect", () => { const run = s.dq; if (run && !run.done) finish("abgebrochen"); });
+    s.on("dq:ans", (m) => { const run = s.dq; if (!run || run.done || !run.open || !m || m.i !== run.i) return; const k = Number.isInteger(m.k) ? m.k : -1; settle(run, k >= 0 && k < 4 ? k : -1); });
+    s.on("disconnect", () => { const run = s.dq; if (!run || run.done) return; run.weg = true; run.wt = setTimeout(() => finish(run, "abgebrochen"), PL.HALT); run.wt.unref(); });
   });
 };

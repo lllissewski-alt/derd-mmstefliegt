@@ -8,12 +8,12 @@ function nameErst(cb){if(S.name&&S.name.trim()&&S.name!=="Spieler")return cb();c
 const verbunden=f=>sock.connected?f():sock.once("connect",()=>setTimeout(f,50));
 let linkJ=0;
 function beitritt(k,c,m){if(k==="zu")return verbunden(()=>sock.emit("zu",{c}));nameErst(()=>verbunden(()=>{linkJ=Date.now();
-k==="bd"?bdAccept(c):k==="du"?(duelUI(),sock.emit("du:join",{...duMe(),code:c})):k==="sl"?slAccept(c):k==="pk"?pkAccept(c,m):go(k==="rj"?"rejoin":"join",{...S,code:c})}))}
+k==="bd"?bdAccept(c):k==="du"?(duelUI(),sock.emit("du:join",{...duMe(),code:c})):k==="sl"?slAccept(c):k==="pk"?pkAccept(c,m):k==="rj"?wdHin():go("join",{...S,code:c})}))}
 // Einen Code überall suchen: egal welcher Modus, egal welche Sprache
 let suchC="",suchT=0;
 function codeSuche(c){suchC=c;clearTimeout(suchT);suchT=setTimeout(()=>{if(suchC)toast("Der Server wacht gerade auf. Das dauert höchstens eine Minute …")},4000);verbunden(()=>sock.emit("wo",c))}
 sock.on("wo",d=>{if(!suchC||d.c!==suchC)return;suchC="";clearTimeout(suchT);if(d.viel)return toast("Zu viele Versuche. Bitte warte kurz.");if(!d.k)return toast(d.c.length>4?"Hier gibt es gerade nichts zum Zuschauen.":"Diese Lobby gibt es nicht mehr. Frag nach einem neuen Link.");
-const lr=lastRoom();if(d.k==="rm"&&lr&&lr.code===d.c)d.k="rj";else if(d.k==="rm"&&d.on){karte(`<b>Das Spiel läuft schon.</b><p class="mu">Du kannst zuschauen und mit abstimmen, wer der Dümmste ist.</p><div class="row"><button onclick="zuUI()">Abbrechen</button><button class="p" onclick="zuUI();hin('zu','${d.z}','${d.l}')">👀 Zuschauen</button></div>`);return}
+const lr=lastRoom();if(lr&&lr.code===d.c&&(lr.k||"rm")===d.k&&(d.k!=="rm"||lr.ns===d.l))return wdPruef(ok=>ok?hin("rj",d.c,lr.ns):hin(d.k,d.c,d.l,d.m));if(d.k==="rm"&&d.on){karte(`<b>Das Spiel läuft schon.</b><p class="mu">Du kannst zuschauen und mit abstimmen, wer der Dümmste ist.</p><div class="row"><button onclick="zuUI()">Abbrechen</button><button class="p" onclick="zuUI();hin('zu','${d.z}','${d.l}')">👀 Zuschauen</button></div>`);return}
 hin(d.k,d.c,d.l,d.m)});
 function hin(k,c,l,m){if(l&&l!==NS)return setLang(l,{k,c,m});beitritt(k,c,m)}
 for(const e of ["bd:err","sl:err","pk:err","du:err"])sock.on(e,m=>{if(Date.now()-linkJ>6000||xmLob())return;linkJ=0;xm=null;dqOn=false;menu();toast(m)});

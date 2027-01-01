@@ -36,7 +36,7 @@ select{font-size:16px}
 /* Startseite */
 .hmx{padding:274px 0 196px}.hmx .hero2,.hmx:has(.hsimp) .hero2{width:min(86vw,calc((100dvh - 480px)*1.6))}.hmx:has(.m10) .hero2{width:min(86vw,calc((100dvh - 534px)*1.6))}
 .hside{gap:6px;top:98px}.hside button{width:60px;padding:6px 2px}.hside span{font-size:23px}
-.hplay{bottom:26px;height:58px}.hmx:has(.hrej) .hrej,.intb{top:88px}
+.hplay{bottom:26px;height:58px}.hrej{top:100px;left:78px;right:10px;max-width:calc(100vw - 92px);padding:12px 14px}.intb{top:88px}
 /* Kopfzeile: Titel, Verlassen und Zahnrad auf einer Linie */
 #app .top h2{font-size:clamp(17px,5vw,22px)!important;margin:6px 0;line-height:1.2;min-width:0}
 #app .top>button,#app .top>span>button{white-space:nowrap;flex:none}

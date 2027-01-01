@@ -23,7 +23,7 @@
 .hero2 .em svg,.pc .pfg svg{transform-origin:50% 100%;animation:atmen 3.4s ease-in-out infinite}.pc:nth-child(2n) .pfg svg{animation-delay:-1.3s}.pc:nth-child(3n) .pfg svg{animation-delay:-2.2s}@keyframes atmen{50%{transform:scale(1.018,.985)}}
 .hlogo{position:absolute;top:30px;left:50%;transform:translateX(-50%) rotate(-2deg);display:flex;gap:.28em;white-space:nowrap;font-size:clamp(26px,3vw,40px);line-height:1;pointer-events:none;z-index:3}
 .hlogo b{font-weight:900;letter-spacing:-.02em;color:#fff;-webkit-text-stroke:.16em #1a1523;paint-order:stroke fill;filter:drop-shadow(0 .09em 0 #1a1523)}.hlogo b+b{color:#fde047}.hlogo i{display:inline-block;font-style:normal;font-size:.95em;margin-left:.22em;-webkit-text-stroke:0;animation:flieg 4s ease-in-out infinite}@keyframes flieg{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(.24em,-.24em) rotate(-20deg)}}
-.hmx:has(.hrej) .hlogo,.hmx:has(.intb) .hlogo{display:none}
+.hmx:has(.hrej:not([hidden])) .hlogo,.hmx:has(.intb) .hlogo{display:none}
 .hside button,.hset,.hm,.hs2 button,.flame{transition:transform .16s,box-shadow .16s,border-color .16s,background-color .16s}
 .hside button,.hs2 button{background:linear-gradient(165deg,color-mix(in srgb,var(--card) 82%,#a78bfa 18%),var(--card));border-color:rgba(255,255,255,.16)}
 .hs2 button{box-shadow:0 6px 16px rgba(0,0,0,.3)}.hs2 button:nth-child(1){--k:#fbbf24}.hs2 button:nth-child(2){--k:#f87171}.hs2 button:nth-child(3){--k:#38bdf8}.hs2 button:nth-child(4){--k:#a78bfa}.hs2 button{border-bottom:3px solid var(--k,var(--bd))}

@@ -44,12 +44,12 @@ sock.on("pk:round",d=>{if(d.n===1)erfHit=0});
 sock.on("pk:res",d=>{const id=sock.id;
 if(d.mode==="pin"){const p=d.pins.find(x=>x.id===id),o={};if(!p||p.km==null)return;if(p.km===0){erfHit++;o.ph=1}if(p.km<=50)o.pn=1;if(p.km>10000)o.pf=1;if(d.team&&d.team.best.includes(id))o.tb=1;if(d.reg&&!ST["pr_"+d.reg])o["pr_"+d.reg]=1;erfUp(o);erfMax("pm",erfHit);return}
 if(d.art!=="ueber"||d.right==null)return;if(d.about===id){const l=d.picks.filter(p=>p.id!==id);if(l.length&&l.every(p=>p.a===d.right))erfUp({ko:1})}else if(d.picks.some(p=>p.id===id&&p.a===d.right))erfUp({kr:1})});
-sock.on("pk:end",e=>{const id=sock.id;if(e.rang)return erfUp({pg:1,rg:1,...(e.win?{pw:1,rw:1}:{})});if(e.why)return;const me=e.players.find(p=>p.id===id),won=e.players.length>1&&e.winners.length<e.players.length&&e.winners.includes(id);
+sock.on("pk:end",e=>{if(e.schon)return;const id=sock.id;if(e.rang)return erfUp({pg:1,rg:1,...(e.win?{pw:1,rw:1}:{})});if(e.why)return;const me=e.players.find(p=>p.id===id),won=e.players.length>1&&e.winners.length<e.players.length&&e.winners.includes(id);
 if(e.mode==="wer")return erfUp({kg:1,...(won?{kw:1}:{})});const o={pg:1};if(won)o.pw=1;if(e.team){o.tg=1;if(won){o.tw=1;if(me&&!me.best&&e.team.n>=3)o.tr=1}}erfUp(o)});
-sock.on("bd:res",r=>{if(r.winner===sock.id&&r.r===4)erfUp({b5:1})});
-sock.on("bd:end",()=>erfUp({bdg:1}));
+sock.on("bd:res",r=>{if(!r.spaet&&r.winner===sock.id&&r.r===4)erfUp({b5:1})});
+sock.on("bd:end",e=>{if(!e.schon)erfUp({bdg:1})});
 sock.on("sl:res",d=>{const m=d.gain.find(x=>x.id===sock.id);if(m)erfMax("sm",m.g)});
-sock.on("sl:end",e=>erfUp({sg:1,...(e.players.length>1&&e.winners.length<e.players.length&&e.winners.includes(sock.id)?{sw:1}:{})}));
-sock.on("du:end",()=>erfUp({dug:1}));sock.on("sv:end",()=>erfUp({svg:1}));sock.on("dq:end",e=>{if(e.ok>=0){erfUp({dqg:1});erfMax("dqm",e.ok)}});
+sock.on("sl:end",e=>e.schon||erfUp({sg:1,...(e.players.length>1&&e.winners.length<e.players.length&&e.winners.includes(sock.id)?{sw:1}:{})}));
+sock.on("du:end",e=>{if(!e.schon)erfUp({dug:1})});sock.on("sv:end",()=>erfUp({svg:1}));sock.on("dq:end",e=>{if(e.ok>=0){erfUp({dqg:1});erfMax("dqm",e.ok)}});
 sock.on("end",()=>{if(room&&room.ps.some(p=>p.id===sock.id))erfUp({rgq:1})});
 erfCheck();
