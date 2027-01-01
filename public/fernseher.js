@@ -70,10 +70,10 @@ if(d.spaet)zeig();else tvT=setTimeout(zeig,TVT[d.mode]);scrollTo(0,0)});
 sock.on("pk:end",e=>{if(pkOn()&&window.TVAN&&!e.rang&&!e.spaet)tvEnde()});
 
 /* ---------- Quiz-Board ---------- */
-{const d0=bdDraw;bdDraw=function(){d0();if(!tvK||!bdQ||xm!=="board")return;const c=$("#app .card"),h=c&&c.querySelector("h3");if(!h)return;const q=bdQ,me=sock.id,dran=(q.st==="own"||q.st==="ba")&&q.who===me||q.st==="buzz"&&q.ids.includes(me);h.classList.add("tvf");if(h.nextElementSibling)h.nextElementSibling.classList.add("tvf");h.insertAdjacentHTML("beforebegin",tvHint);if(window.TVAN){if(dran&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}if(!dran){const o=$("#xmo");if(o)o.classList.add("tvf")}}}}
+{const d0=bdDraw;bdDraw=function(){d0();if(!tvK||!bdQ||xm!=="board")return;const c=$("#app .card"),h=c&&c.querySelector("h3");if(!h)return;const q=bdQ,me=sock.id,dran=(q.st==="own"||q.st==="ba")&&q.who===me||q.st==="buzz"&&q.ids.includes(me),hilf=bdMate();h.classList.add("tvf");if(h.nextElementSibling)h.nextElementSibling.classList.add("tvf");h.insertAdjacentHTML("beforebegin",tvHint);if(window.TVAN){if(dran&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}if(!dran&&!hilf){const o=$("#xmo");if(o)o.classList.add("tvf")}}}}
 const bdWart=(i,t,u)=>{if(xm==="board"&&window.TVAN)app.innerHTML=tvKopf()+tvWart(i,t,u)};
 sock.on("bd:start",()=>bdWart("🧩","Los geht’s!","Die Themen stehen auf dem Bildschirm."));
-sock.on("bd:board",d=>{if(d.chooser!==sock.id)bdWart("⏳",escT(bdName(d.chooser))+" wählt ein Feld","Gleich kommt die Frage.")});
+sock.on("bd:board",d=>{if(d.chooser!==sock.id)bdWart("⏳",escT(bdNm(d.chooser))+" wählt ein Feld","Gleich kommt die Frage.")});
 sock.on("bd:dd",d=>{if(d.chooser!==sock.id)bdWart("🎲","Doppel-Feld!",escT(bdName(d.chooser))+" setzt Punkte.")});
 sock.on("bd:end",e=>{if(xm==="board"&&window.TVAN&&!e.spaet)tvEnde()});
 
