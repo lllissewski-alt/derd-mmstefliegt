@@ -4,7 +4,7 @@ const T = {
 Es klingelt unerwartet an der Tür. Was jetzt?|Aufmachen|Durch den Spion schauen|Ganz leise sein|Bruder oder Mitbewohner schicken
 Was liegt neben dem Bett?|Buch|Leere Gläser|Nur das Handy|Ein ganzer Kleiderschrank
 Wie wird aufgeräumt?|Jeden Tag ein bisschen|Einmal im Monat alles|Alles in den Schrank stopfen|Wenn die Eltern kommen
-Rolltreppe oder Treppe?|Immer Treppe|Rolltreppe stehen|Rolltreppe laufen|Aufzug
+Was passiert mit alten Ladekabeln?|Ordentlich sortiert|Große Kiste mit Knoten|Weggeworfen|Die braucht man bestimmt noch
 Wer würde am ehesten eine To-do-Liste schreiben und sie dann verlieren?
 Wer würde am ehesten zurückwinken, obwohl jemand anderes gemeint war?
 Wer würde am ehesten „Ich bin gleich da“ schreiben und noch unter der Dusche stehen?
@@ -35,12 +35,12 @@ Wie sieht der Schreibtisch aus?|Ordentlich|Kreatives Chaos|Man sieht ihn nicht m
 Wann wird das Bett gemacht?|Jeden Morgen|Wenn Besuch kommt|Fast nie|Das machen andere
 Was ist auf dem Handy am meisten offen?|WhatsApp|TikTok oder Instagram|YouTube|Spiele
 Wie viele ungelesene Nachrichten?|Keine einzige|Ein paar|Über 50|Über 500
-Womit wird der Tag begonnen?|Kaffee|Dusche|Handy|Jammern
+Wo landet die leere Milchpackung?|Im richtigen Müll|Zurück im Kühlschrank|Auf der Arbeitsplatte|Im nächstbesten Eimer
 Wie wird eingekauft?|Mit Liste|Nach Gefühl|Hungrig und zu viel|Online
 Welche Hausarbeit ist am schlimmsten?|Abwaschen|Staubsaugen|Wäsche|Bad putzen
 Wie viele Stunden Schlaf unter der Woche?|Unter 5|5 bis 6|7 bis 8|Mehr als 8
 Wo ist gerade der Schlüssel?|Immer am selben Platz|In irgendeiner Jacke|Keine Ahnung|Bei jemand anderem
-Es klingelt unerwartet an der Tür. Was passiert?|Aufmachen|Leise sein und warten|Aus dem Fenster schauen|Jemand anderen schicken
+Das Licht im Flur ist noch an. Was passiert?|Sofort aufstehen und ausmachen|Jemand anderen rufen|So tun, als wäre nichts|Brennt bis morgen
 Unbekannte Nummer ruft an. Und jetzt?|Rangehen|Wegdrücken|Klingeln lassen und Nummer suchen|Zurückrufen
 Was ist das Letzte vor dem Einschlafen?|Handy|Buch|Fernseher|Zahnbürste
 Wer würde am ehesten mit einem Tier reden, als wäre es ein Mensch?
@@ -60,7 +60,7 @@ Wer würde am ehesten im Schlaf reden?
 Wer würde am ehesten im Supermarkt mit einer Sache rein und mit dreißig wieder rausgehen?
 Wer würde am ehesten einem Betrüger am Telefon seine Zeit stehlen?
 Wer würde am ehesten als Letzte oder Letzter merken, dass alle über ihn reden?
-Wer würde am ehesten die beste Ausrede fürs Zuspätkommen haben?
+Wer würde am ehesten den letzten Keks nehmen und die leere Packung zurückstellen?
 Wer würde am ehesten einen Streit zwischen zwei anderen schlichten?
 Wer würde am ehesten einen Preis fürs Nichtstun gewinnen?
 Wer würde am ehesten allen beim Umzug helfen?
@@ -96,7 +96,7 @@ Wie wird Musik gehört?|Kopfhörer, den ganzen Tag|Laut über die Box|Nur im Aut
 Welches Jahrzehnt hat die beste Musik?|80er|90er|2000er|Heute
 Bestes Konzert?|Großes Stadion|Kleiner Club|Festival|Lieber zu Hause hören
 Was passiert beim Lieblingslied?|Laut mitsingen|Tanzen|Dirigieren|Still genießen
-Welches Instrument wäre es?|Gitarre|Klavier|Schlagzeug|Triangel
+Konzert: Wo steht man?|Ganz vorne|In der Mitte|Hinten an der Bar|Auf der Couch im Livestream
 Wie lang ist die Lieblings-Playlist?|Unter 50 Lieder|50 bis 200|Über 200|Ich lasse den Zufall machen
 Peinliches Lied auf der Playlist. Was ist es am ehesten?|Kinderlied|Schlager|Boyband|Mallorca-Hit
 Welche Rolle in einer Band?|Gesang|Gitarre|Schlagzeug|Management
@@ -110,19 +110,19 @@ Wer hört die Musik am lautesten?
 Wer kann am besten singen?
 Wer singt am schiefsten, aber mit voller Überzeugung?
 Wer kennt bei Liedern immer den ganzen Text?
-Wer singt den falschen Text und merkt es nicht?
+Wer trommelt ständig auf dem Tisch herum?
 Wer hat die beste Playlist für eine Party?
 Wer würde am ehesten heimlich Schlager hören?
 Wer würde am ehesten ein eigenes Lied aufnehmen?
 Wer würde am ehesten auf einem Konzert in der ersten Reihe stehen?
-Wer würde am ehesten ein Lied eine Woche lang in Dauerschleife hören?
+Wer würde am ehesten mitten auf der Straße lossingen?
 Wer hat das beste Rhythmusgefühl?`],
   style: ["👕 Style", `Wie lange dauert es im Bad?|5 Minuten|15 Minuten|Eine halbe Stunde|Alle anderen warten schon
 Was wird im Winter angezogen?|Dicke Jacke|Drei Pullover|Trotzdem kurze Hose|Wird schon warm
 Wer würde am ehesten fünf Jahre lang denselben Hoodie tragen?
 Wer würde am ehesten drei Stunden shoppen und nur Socken kaufen?
 Wie sieht das Zimmer gerade aus?|Blitzsauber|Geht so|Stuhl voller Klamotten|Katastrophe
-Wie lange im Bad?|5 Minuten|15 Minuten|30 Minuten|Bis jemand klopft
+Was hängt ungetragen im Schrank?|Ein Anzug oder Kleid|Ein Fehlkauf mit Preisschild|Ein Geschenk von Oma|Alles wird getragen
 Wie viele Paar Schuhe?|1 bis 3|4 bis 8|9 bis 15|Ich zähle nicht mehr
 Welcher Style passt am besten?|Sportlich|Schick|Streetwear|Hauptsache bequem
 Welche Schuhe werden am meisten getragen?|Sneaker|Stiefel|Schicke Schuhe|Hausschuhe
@@ -143,7 +143,7 @@ Wer hat die coolsten Schuhe?
 Wer braucht am längsten im Bad?
 Wer riecht immer am besten?
 Wer könnte als Model arbeiten?
-Wer trägt am liebsten jeden Tag dasselbe?
+Wer würde am ehesten sein T-Shirt den ganzen Tag verkehrt herum tragen?
 Wer hat das schönste Lächeln?
 Wer gibt am meisten Geld für Klamotten aus?
 Wer würde am ehesten mit zwei verschiedenen Socken rausgehen?
@@ -183,7 +183,7 @@ Wer würde am ehesten sich beim Kochen fast vergiften?
 Wer kann am besten kochen?
 Wer würde am ehesten Wasser anbrennen lassen?
 Wer isst am schnellsten?
-Wer klaut anderen am häufigsten Pommes vom Teller?
+Wer würde am ehesten ein Rezept komplett ignorieren und trotzdem stolz sein?
 Wer isst die verrücktesten Kombinationen?
 Wer bestellt immer am meisten?
 Wer würde am ehesten um Mitternacht noch kochen?
@@ -195,13 +195,13 @@ Wo trifft man die Person auf der Party?|Tanzfläche|Küche|Balkon|Beim Hund
 Silvester am liebsten?|Große Party|Kleine Runde|Raclette und Bett|Irgendwo in der Sonne
 Wer würde am ehesten von der Party verschwinden, ohne Tschüss zu sagen?
 Wer würde am ehesten dieselbe Geschichte zum zehnten Mal erzählen?
-Wer würde am ehesten für die ganze Gruppe alles planen?
+Wer würde am ehesten mit dem DJ diskutieren?
 Wer würde am ehesten sich in der Schlange vor dem Klo mit Fremden anfreunden?
 Perfekter Samstagabend?|Feiern gehen|Zocken|Film auf der Couch|Früh schlafen
 Was passiert auf der Tanzfläche?|Als Erste Person drauf|Erst nach zwei Getränken|Nur mitwippen|Niemals
 Was ist das Schlimmste auf einer Party?|Schlechte Musik|Kein Essen|Zu viele Fremde|Dass sie endet
-Silvester am liebsten …|Große Party|Kleine Runde|Allein auf der Couch|Um 22 Uhr im Bett
-Wann geht es nach Hause?|Um Mitternacht|Wenn die Musik ausgeht|Wenn die Sonne aufgeht|Ich war gar nicht da
+Was wird auf der Party als Erstes gesucht?|Das Essen|Bekannte Gesichter|Ein Platz auf dem Sofa|Der Hund oder die Katze
+Flaschendrehen. Was jetzt?|Sofort dabei|Nur zuschauen|Plötzlich auf dem Klo|Nur Wahrheit, nie Pflicht
 Welche Rolle auf einer Party?|Stimmungskanone|Tiefe Gespräche in der Küche|DJ|Passt auf alle auf
 Wie groß ist der engste Freundeskreis?|1 bis 2|3 bis 5|6 bis 10|Alle sind Freunde
 Bester Abend mit Freunden?|Spieleabend|Bar oder Club|Grillen|Zocken
@@ -232,20 +232,20 @@ Verloren im Spiel. Und jetzt?|Noch eine Runde|Controller fliegt|Der Lag war schu
 Wer würde am ehesten bei jedem Film nach zehn Minuten einschlafen?
 Wer würde am ehesten aus Versehen das Ende verraten?
 Welcher Film am Abend?|Horror|Komödie|Action|Romantik
-Welche Rolle in einem Raubüberfall-Film?|Das Gehirn|Fluchtfahrer|Hacker|Wird als Erste Person erwischt
+Wie wird bei Mario Kart gefahren?|Sauber und schnell|Nur mit fiesen Items|Ständig im Abgrund|Falsch herum
 Was passiert bei Gesellschaftsspielen?|Muss gewinnen|Spaß zählt|Schummelt|Fragt dreimal nach den Regeln
 Welche Serie wird immer wieder geschaut?|Comedy|Krimi|Anime|Reality-TV
 Womit wird am liebsten gezockt?|Konsole|PC|Handy|Gar nicht
 Welche Spiele am liebsten?|Shooter|Fußball und Sport|Aufbau und Minecraft|Rollenspiele
-Was passiert beim Verlieren?|Sofort Revanche|Controller fliegt|Lachen|Es lag am Lag
-Horrorfilm um Mitternacht?|Sehr gerne|Nur mit anderen|Mit Kissen vor dem Gesicht|Auf keinen Fall
+Welcher Platz im Kino?|Ganz hinten|Mitte, Mitte|Außen am Gang|Egal, Hauptsache Popcorn
+Intro einer Serie: Was passiert?|Immer überspringen|Immer mitsingen|Beim ersten Mal anschauen|Zeit, Snacks zu holen
 Film oder Buch?|Film|Buch|Beides|Ich warte auf die Zusammenfassung
 Welche Filmfigur?|Der Held|Der Bösewicht|Der lustige Freund|Der, der zuerst stirbt
 Wer wählt den Film aus?|Ich|Die anderen|Abstimmung|Suche dauert länger als der Film
 Was wird bei YouTube oder Twitch geschaut?|Gaming|Comedy|Wissen|Musik
 Wie viele Folgen am Stück?|Eine|2 bis 3|Eine ganze Staffel|Bis zum Morgen
 Welches Universum?|Marvel|Star Wars|Harry Potter|Herr der Ringe
-Wer würde am ehesten im Kino einschlafen?
+Wer würde am ehesten bei einem Film nach der Hälfte fragen, worum es geht?
 Wer würde am ehesten im Dschungelcamp landen?
 Wer würde am ehesten in einer Quizshow gewinnen?
 Wer würde am ehesten beim Horrorfilm laut schreien?
@@ -255,7 +255,7 @@ Wer würde am ehesten eine Serie an einem Tag komplett schauen?
 Wer redet bei jedem Film dazwischen?
 Wer ist der beste Zocker?
 Wer ist der schlechteste Verlierer?
-Wer spoilert am häufigsten?
+Wer würde am ehesten mit dem Fernseher schimpfen?
 Wer weint am ehesten bei einem Film?
 Wer kann die meisten Filmzitate?
 Wer würde am ehesten Streamer werden?
@@ -269,7 +269,7 @@ Wer würde am ehesten nicht merken, dass gerade geflirtet wird?
 Wer würde am ehesten nach dem ersten Date schon die Hochzeit planen?
 Was ist beim ersten Date wichtig?|Humor|Aussehen|Gutes Gespräch|Gutes Essen
 Bestes erstes Date?|Essen gehen|Kino|Spaziergang|Etwas Verrücktes
-Wer schreibt zuerst?|Ich|Die andere Person|Nach drei Tagen Warten|Keiner, deshalb klappt es nie
+Ein Kompliment bekommen. Was jetzt?|Danke sagen|Eins zurückgeben|Rot werden|Glaub ich nicht
 Was ist am wichtigsten?|Humor|Treue|Aussehen|Gleiche Interessen
 Wie romantisch auf einer Skala?|Kerzen und Rosen|Ein bisschen|Kaum|Döner teilen zählt
 Wie lange dauert es bis zum Verlieben?|Fünf Minuten|Ein paar Wochen|Monate|Passiert nicht
@@ -286,7 +286,7 @@ Wer hört am wenigsten auf Beziehungstipps?
 Wer würde am ehesten in Las Vegas heiraten?
 Wer würde am ehesten beim ersten Date sein Portemonnaie vergessen?
 Wer würde am ehesten seinen Schwarm aus Versehen anrufen?
-Wer würde am ehesten merken, dass jemand flirtet, aber erst eine Woche später?`],
+Wer würde am ehesten einen Liebesbrief mit der Hand schreiben?`],
   reisen: ["✈️ Reisen", `Wie wird der Koffer gepackt?|Mit Liste, Tage vorher|Am Abend davor|Eine Stunde vor Abfahrt|Ohne Unterhosen
 Fensterplatz oder Gang?|Fenster|Gang|Egal, Hauptsache schlafen|Freiwillig in der Mitte
 Wer würde am ehesten sich trotz Handy-Navi verlaufen?
@@ -295,20 +295,20 @@ Lieblingsplatz im Urlaub?|Strand|Berge|Großstadt|Am liebsten zu Hause
 Welche Achterbahn?|Die höchste|Eine kleine|Nur zuschauen|Ich halte die Taschen
 Wo wäre das Traumhaus?|Am Meer|In der Großstadt|Im Wald|Auf dem Dorf
 Verirrt in einer fremden Stadt. Und jetzt?|Karte am Handy|Leute fragen|Einfach weiterlaufen|Freunde anrufen
-Im Flugzeug: welcher Platz?|Fenster|Gang|Egal|Ich fliege nicht
+Was wird im Urlaub als Souvenir gekauft?|Magnet|T-Shirt|Essen|Gar nichts
 Wie fährt man in den Urlaub?|Alles durchgeplant|Grob geplant|Spontan los|Die anderen planen
 Wohin zuerst im Freizeitpark?|Größte Achterbahn|Wasserbahn|Essensstand|Geisterbahn
 Traumziel?|USA|Japan|Griechenland|Malediven
 Wie wird übernachtet?|Hotel|Ferienwohnung|Zelt|Bei Freunden
-Wie voll ist der Koffer?|Nur das Nötigste|Genau richtig|Geht kaum zu|Drei Koffer
+Urlaub vorbei. Wann wird ausgepackt?|Noch am selben Tag|Am nächsten Wochenende|Nach zwei Wochen|Wird direkt für den nächsten Urlaub stehen gelassen
 Wann wird gepackt?|Eine Woche vorher|Am Abend davor|Eine Stunde vorher|Das machen andere
 Bestes Verkehrsmittel?|Auto|Bahn|Flugzeug|Fahrrad
 Wann am Flughafen?|Vier Stunden vorher|Zwei Stunden vorher|Genau pünktlich|Letzter Aufruf
 Was passiert am Strand?|Schwimmen|Schlafen|Volleyball|Meckern über den Sand
-Welche Reise wäre am besten?|Roadtrip|Kreuzfahrt|Städtereise|Wandern
+Erster Tag am Urlaubsort. Was zuerst?|Pool oder Meer|Essen suchen|Stadt erkunden|Erst mal schlafen
 Im Ausland: Wie wird geredet?|Landessprache versuchen|Englisch|Mit Händen und Füßen|Lauter auf Deutsch
-Wer würde am ehesten sich im eigenen Viertel verlaufen?
-Wer würde am ehesten im Ausland leben?
+Wer würde am ehesten am Flughafen seinen Koffer verwechseln?
+Wer würde am ehesten am Strand im Sand eingebuddelt werden?
 Wer würde am ehesten alles stehen lassen und um die Welt reisen?
 Wer würde am ehesten mit dem Navi in einen See fahren?
 Wer würde am ehesten seinen Flug verpassen?
@@ -324,14 +324,14 @@ Wer ist der beste Reisepartner?`],
 Abgabe ist morgen. Was jetzt?|Schon seit Wochen fertig|Nachtschicht|Um Verlängerung bitten|Welche Abgabe?
 Lieblingsfach?|Sport|Kunst oder Musik|Mathe oder Naturwissenschaften|Pause
 Wer würde am ehesten ein richtig strenger Lehrer werden?
-Wer würde am ehesten mit der besten Ausrede davonkommen?
+Wer würde am ehesten im Unterricht beim Essen erwischt werden?
 Welcher Schultyp?|Streber|Klassenclown|Schlafend in der letzten Reihe|Immer zu spät
 Wann beginnt das Lernen für eine Prüfung?|Wochen vorher|Ein paar Tage vorher|Am Abend davor|Welche Prüfung?
-Lieblingsfach in der Schule?|Sport|Mathe|Sprachen|Pause
+Ausrede für vergessene Hausaufgaben?|Der Hund war es|Liegt zu Hause auf dem Tisch|Ehrlich zugeben|Nie nötig gewesen
 Was wäre der Traumberuf?|Streamer|Chef der eigenen Firma|Etwas mit Reisen|Beruf? Lieber Lotto
 Wie war oder ist man in der Schule?|Fleißig|Mit wenig Aufwand gut|Gerade so geschafft|Meistens krank
 Wo saß man in der Klasse?|Ganz vorne|In der Mitte|Ganz hinten|Vor der Tür
-Wie laufen Gruppenarbeiten?|Ich mache alles|Alle helfen mit|Ich lese vor|Ich mache das Deckblatt
+E-Mail vom Chef am Freitagabend?|Sofort antworten|Am Montag lesen|Gelesen, aber ignoriert|E-Mails sind dann aus
 Womit Geld verdienen?|Kreativ|Handwerk|Büro|Internet
 Bester Arbeitsplatz?|Büro|Zu Hause|Draußen|Am Strand
 Was tun bei Stress?|Durchziehen|Pause machen|Aufschieben|Panik
@@ -347,7 +347,7 @@ Wer ist am schlausten?
 Wer weiß immer alles besser?
 Wer schiebt am meisten auf?
 Wer würde am ehesten Millionär werden?
-Wer würde am ehesten Lehrer oder Lehrerin werden?
+Wer würde am ehesten einen ganzen Arbeitstag mit Kaffeeholen füllen?
 Wer würde am ehesten im Meeting einschlafen?
 Wer würde am ehesten am ersten Tag zu spät zur Arbeit kommen?
 Wer würde am ehesten bei einer Präsentation einen Lachanfall bekommen?`],
@@ -358,7 +358,7 @@ Wie oft wird Sport gemacht?|Fast jeden Tag|Ein- bis zweimal pro Woche|Nur mit sc
 Welcher Sport macht am meisten Spaß?|Fußball|Fitness|Schwimmen|Sport schauen
 Fitnessstudio?|Mehrmals pro Woche|Ab und zu|Zahle nur den Beitrag|Nie
 Welche Position beim Fußball?|Sturm|Abwehr|Tor|Bank
-Treppe oder Aufzug?|Treppe|Aufzug|Kommt auf das Stockwerk an|Rolltreppe
+Ball fliegt ins Gesicht. Was passiert?|Weiterspielen|Dramatisch umfallen|Auswechseln lassen|War eh nur Zuschauer
 Welcher Verein?|Bayern|Dortmund|Ein anderer|Fußball ist mir egal
 Wie weit geht Joggen?|Über 10 Kilometer|5 Kilometer|Bis zur Ecke|Nur zum Bus
 Olympia: welche Disziplin?|Sprint|Turnen|Bogenschießen|Couchsitzen
@@ -379,10 +379,10 @@ Wer würde am ehesten bei einer Zeitreise aus Versehen die Welt verändern?
 Wer würde am ehesten als Superheld den Umhang in der Tür einklemmen?
 Welche Superkraft?|Fliegen|Unsichtbar sein|Gedanken lesen|Zeit anhalten
 Eine Million gewonnen. Was zuerst?|Reisen|Sparen und anlegen|Auto kaufen|Mit Freunden feiern
-Zombie-Angriff! Was ist der Plan?|Kämpfen|Verstecken|Weglaufen|Als Erste Person gebissen werden
+Ein Flaschengeist erfüllt nur einen Quatsch-Wunsch. Welcher?|Mit Tieren reden|Nie wieder Hausarbeit|Immer grüne Ampeln|Unendlich Pizza
 Einsame Insel. Was kommt mit?|Messer|Beste Freunde|Musik|Kiste voller Snacks
 Zeitreise: wohin?|In die Zukunft|Ins Mittelalter|Zu den Dinosauriern|Zehn Jahre zurück
-Welches Tier wäre man?|Löwe|Faultier|Affe|Katze
+Körpertausch für einen Tag. Mit wem?|Mit einem Star|Mit der besten Freundin oder dem besten Freund|Mit dem Chef|Mit der eigenen Katze
 Einen Tag unsichtbar. Was passiert?|Freunde erschrecken|Leute belauschen|Gratis ins Kino|Endlich Ruhe
 Ein Dino als Haustier. Welcher?|T-Rex|Flugsaurier|Langhals|Kleiner Raptor
 Drei Wünsche frei. Der erste?|Geld|Gesundheit|Fliegen können|Mehr Wünsche
@@ -402,7 +402,7 @@ Wer würde am ehesten Präsident oder Präsidentin werden?
 Wer würde am ehesten zum Mond fliegen?
 Wer würde am ehesten in einer Verfolgungsjagd stolpern?
 Wer würde auf einer einsamen Insel am längsten überleben?
-Wer würde auf einer einsamen Insel zuerst durchdrehen?
+Wer würde am ehesten eine geheime Doppelidentität haben?
 Wer wäre der beste Superheld?
 Wer wäre der beste Bösewicht?
 Wer wäre der schlechteste Geheimagent?

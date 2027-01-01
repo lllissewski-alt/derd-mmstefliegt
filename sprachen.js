@@ -24,9 +24,10 @@ const NAME = { de: "Deutsch", en: "Englisch", int: "International" };
 // Fehlermeldung bei unbekanntem Code
 const noCode = (lang, code, msg) => { const l = elsewhere(lang, code); return l === "int" ? "Dieser Code gehört zum Modus International. Wähle im Menü International aus." : l ? "Dieser Code gehört zu einem Spiel auf " + NAME[l] + ". Stelle oben im Menü die Sprache um." : msg; };
 // Der Gastgeber entfernt jemanden aus der Lobby (Quiz-Board, Stadt-Land-Fluss, Karten-Pin, Wer kennt wen). Der Entfernte kann 2 Minuten nicht zurück.
-const kick = (L, s, id, leave, sync) => {
+const kick = (L, s, id, leave, sync, raus) => {
   if (!L || L.phase !== "lobby" || !L.ps[0] || L.ps[0].s !== s) return; const i = L.ps.findIndex((p) => p.s.id === id); if (i < 1) return;
   const p = L.ps[i]; if (p.bot) { L.ps.splice(i, 1); return sync(L); }
+  if (p.weg && raus) return raus(L, p);
   (L.ban = L.ban || new Map()).set(p.s.fid || id, Date.now() + 120000); leave(p.s); p.s.emit("lob:kick");
 };
 const sperre = (L, s) => { const t = L.ban && L.ban.get(s.fid || s.id); return t > Date.now() ? "Du wurdest aus diesem Raum entfernt. Versuche es in " + Math.ceil((t - Date.now()) / 1000) + " Sekunden wieder." : ""; };

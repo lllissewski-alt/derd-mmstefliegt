@@ -3,7 +3,7 @@
 // Danach prüfen die Spieler die Antworten gemeinsam (Antwort anzweifeln). Punkte: einzigartig 20, gleiche Antwort 10, ungültig/leer 0.
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
-const LG = require("./sprachen"), LANG = global.QLANG || "de";
+const BU = require("./buehne"), LG = require("./sprachen"), LANG = global.QLANG || "de";
 const EN = LANG === "en", words = require(EN ? "./data/en-slf-words" : "./data/slf-words");
 const CATS = EN ? ["City", "Country", "River", "Animal", "Name", "Job", "Plant", "Food", "Object", "Sport", "Brand", "Movie or Show", "Body part", "Mountain", "Drink", "Clothing", "Instrument", "Vehicle", "Colour", "Fruit or Vegetable", "Game", "Island"] : ["Stadt", "Land", "Fluss", "Tier", "Name", "Beruf", "Pflanze", "Essen", "Gegenstand", "Sportart", "Marke", "Film oder Serie", "Körperteil", "Berg oder Gebirge", "Getränk", "Kleidung", "Instrument", "Fahrzeug", "Farbe", "Obst oder Gemüse", "Spiel oder Game", "Insel"];
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
@@ -24,8 +24,8 @@ const okShape = (s, letter) => { const t = String(s || "").trim(); if (t.length 
 
 module.exports = (io) => {
   const find = (s) => s.sl;
-  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
-  const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
+  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); if (L.T) L.T.send(ev, d); };
+  const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.T ? { c: p.c, weg: !!p.weg } : {}) }));
   const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), all: L.all, cats: L.cats, rounds: L.rounds, time: L.time, vt: L.vt });
   const sync = (L) => to(L, "sl:lobby", lobbyState(L));
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(fn, ms); };
@@ -34,9 +34,12 @@ module.exports = (io) => {
 
   function leave(s) {
     const L = find(s); if (!L) return; s.sl = null;
-    const i = L.ps.findIndex((p) => p.s === s); if (i < 0) return;
-    const was = L.ps[i]; L.ps.splice(i, 1);
-    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
+    const p = L.ps.find((q) => q.s === s); if (p) raus(L, p);
+  }
+  const fertig = (L) => L.ps.some((p) => p.fin && !p.bot) && L.ps.every((p) => p.fin || p.weg);   // wer gerade weg ist, hält die anderen nicht auf
+  function raus(L, was) {
+    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt); if (L.T) BU.niemand(L);
+    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); if (L.T) L.T.leer(L); return; }
     if (L.phase === "lobby") return sync(L);
     to(L, "sl:left", { name: was.name, players: pubPlayers(L) });
     if (L.phase === "play" && L.ps.every((p) => p.fin)) endPlay(L);
@@ -71,7 +74,7 @@ module.exports = (io) => {
   function submit(L, p, arr) {
     if (L.phase !== "play" || p.fin) return;
     p.ans = L.cats.map((_, i) => clean(Array.isArray(arr) ? arr[i] : "", 30)); p.fin = true;
-    if (L.ps.every((x) => x.fin)) return endPlay(L);
+    if (L.ps.every((x) => x.fin) || fertig(L)) return endPlay(L);
     to(L, "sl:done", { id: p.s.id });
   }
   function botStop(L, b) {
@@ -101,7 +104,7 @@ module.exports = (io) => {
   }
   // Wer mit dem Prüfen fertig ist, drückt „Fertig“. Sind alle fertig, geht es sofort weiter.
   function votesDone(L) {
-    if (L.phase !== "vote") return; const h = humans(L), n = h.filter((p) => p.vok).length;
+    if (L.phase !== "vote") return; const h = humans(L).filter((p) => !p.weg), n = h.filter((p) => p.vok).length;
     to(L, "sl:vok", { n, of: h.length }); if (h.length && n === h.length) score(L);
   }
   function rejVote(L, p, c, id) {
@@ -153,7 +156,7 @@ module.exports = (io) => {
       if (L.phase !== "lobby") return s.emit("sl:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
       if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();
       if (L.ps.length >= MAXP) return s.emit("sl:err", "Die Lobby ist voll (höchstens 8 Spieler).");
-      leave(s); L.ps.splice(humans(L).length, 0, who(m)); s.sl = L; sync(L);
+      leave(s); const neu = who(m); L.ps.splice(humans(L).length, 0, neu); s.sl = L; if (L.T) L.T.mit(s, neu); sync(L);
     }));
     s.on("sl:set", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
@@ -172,7 +175,7 @@ module.exports = (io) => {
       L.custom++; L.all.push(n); if (L.cats.length < 8) L.cats = L.all.filter((v) => L.cats.includes(v) || v === n);
       sync(L);
     }));
-    s.on("sl:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync)));
+    s.on("sl:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync, raus)));
     s.on("sl:bots", guard((m) => {
       const x = me(); if (!x || x.L.phase !== "lobby" || x.L.ps[0].s !== s) return; const L = x.L;
       if (m.act === "clear") L.ps = humans(L);
@@ -180,7 +183,7 @@ module.exports = (io) => {
         const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length), used = new Set(L.ps.map((p) => p.name));
         while (L.ps.length < Math.min(want, MAXP)) {
           const b = BOTN.find((q) => !used.has(q[0])) || ["Bot" + L.ps.length, "p.cowboy"]; used.add(b[0]);
-          L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, fid: "", name: b[0], av: b[1], score: 0, ans: [], fin: true, bot: true });
+          L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, fid: "", name: b[0], av: b[1], score: 0, ans: [], fin: true, bot: true }); if (L.T) L.T.farbe(L.ps[L.ps.length - 1]);
         }
       }
       sync(L);
@@ -203,7 +206,13 @@ module.exports = (io) => {
       for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl && !t.pk) t.emit("sl:inv", { name: x.p ? x.p.name : "Ein Freund", code: x.L.code, lang: LANG });
     }));
     s.on("sl:leave", () => leave(s));
-    s.on("disconnect", () => leave(s));
+    s.on("disconnect", () => { const L = find(s), p = L && L.T && L.ps.find((x) => x.s === s); if (!p) return leave(s); s.sl = null; BU.pause(L, p, raus); if (L.phase === "lobby") return sync(L); to(L, "tv:wer", { players: pubPlayers(L) }); if (L.phase === "play" && fertig(L)) endPlay(L); else if (L.phase === "vote" && humans(L).some((q) => q.vok)) votesDone(L); });
   });
+  if (LANG === "de") BU.M.sl = { of: (s) => s.sl, ps: (L) => L.ps, leute: humans, sock: (p) => (p.weg ? null : p.s), lobby: (L) => L.phase === "lobby", chef: (L) => L.ps[0].s, sync, raus, leave,
+    zurueck(L, p, s) {
+      const alt = p.s.id; if (L.rej) for (const [k, v] of [...L.rej]) { if (v.delete(alt)) v.add(s.id); if (k.endsWith(":" + alt)) { L.rej.delete(k); L.rej.set(k.slice(0, -alt.length) + s.id, v); } }
+      if (L.table) for (const r of L.table) for (const x of r.items) if (x.id === alt) x.id = s.id;
+      BU.heim(L, p, s, "sl", pubPlayers); if (L.phase === "lobby") return sync(L); s.emit("sl:lobby", lobbyState(L)); L.T.zeig(s, false); if (L.phase === "play" && p.fin) s.emit("sl:du", { a: p.ans }); to(L, "tv:wer", { players: pubPlayers(L) });
+    } };
 };
 module.exports._test = { norm, firstLetter, okShape, CATS };

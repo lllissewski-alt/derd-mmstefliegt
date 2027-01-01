@@ -1,6 +1,7 @@
 // Lobby-Extras für private Runden:
 // 1. Modus wechseln: Der Gastgeber nimmt alle Mitspieler in einen anderen Modus mit (Klassisch, Quiz-Board, Stadt-Land-Fluss, Karten-Pin, Wer kennt wen?), ohne neuen Code.
 // 2. Eigene Profilbilder auch in Quiz-Board, Stadt-Land-Fluss und Duell mit Freunden zeigen.
+const BU = require("./buehne");
 const MAX = { priv: 10, board: 6, slf: 8, pin: 8, wer: 8 }, NAME = { priv: "Klassisch", board: "Quiz-Board", slf: "Stadt-Land-Fluss", pin: "Karten-Pin", wer: "Wer kennt wen?" };
 const CREATE = { create: "priv", "bd:create": "board", "sl:create": "slf", "pk:create": "pk" }, WAIT = +process.env.SW_WAIT || 8000;
 const okPic = (p) => (typeof p === "string" && p.length < 45000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p) ? p : "");
@@ -10,17 +11,19 @@ module.exports = (io, { drop, slf = true, runde = true }) => {
   const where = (s) => {
     if (s.rm) { const r = s.rm, hs = r.ps.filter((p) => !p.bot); return r.pub || r.on ? null : { mode: "priv", code: r.code, host: hs[0] && hs[0].id === s.id, all: hs.map((p) => sockOf(p.id)).filter(Boolean) }; }
     const L = s.bl || s.sl || s.pk; if (!L || L.rang || (L.phase !== "lobby" && L.phase !== "end")) return null;
-    return { mode: s.bl ? "board" : s.sl ? "slf" : L.mode, code: L.code, host: L.ps[0].s === s, all: L.ps.filter((p) => !p.bot).map((p) => p.s) };
+    return { mode: s.bl ? "board" : s.sl ? "slf" : L.mode, code: L.code, host: L.ps[0].s === s, all: L.ps.filter((p) => !p.bot && !p.weg).map((p) => p.s) };
   };
-  const quit = (s) => { if (s.rm) drop(s); for (const [k, ev] of [["bl", "bd:leave"], ["sl", "sl:leave"], ["pk", "pk:leave"]]) if (s[k]) s.listeners(ev).forEach((f) => f()); };
+  const quit = (s) => { s.swq = true; try { raus(s); } finally { s.swq = false; } }, raus = (s) => { if (s.rm) drop(s); for (const [k, ev] of [["bl", "bd:leave"], ["sl", "sl:leave"], ["pk", "pk:leave"]]) if (s[k]) s.listeners(ev).forEach((f) => f()); };
   const pics = (list, tvs = []) => { const m = {}; for (const t of list) if (t.pic) m[t.id] = t.pic; if (Object.keys(m).length) for (const t of [...list, ...tvs]) t.emit("pics", m); };
   const duel = (s) => { const m = s.dm; if (!m || m.over || !m.a.s || !m.b.s) return; if (m.a.s.pic) m.b.s.emit("pics", { opp: m.a.s.pic }); if (m.b.s.pic) m.a.s.emit("pics", { opp: m.b.s.pic }); };
 
   io.on("connection", (s) => {
     const safe = (fn) => (m) => { try { fn(m && typeof m === "object" ? m : {}); } catch (e) { console.log("[MODUS]", e.message); } };
     s.on("lob:sw", safe((m) => {
-      if (s.pk && s.pk.tv) return s.emit("lob:err", "Am Fernseher gehen gerade Karten-Pin und Wer kennt wen."); const to = String(m.to), w = where(s); if (!MAX[to] || (to === "slf" && !slf) || ((to === "pin" || to === "wer") && !runde) || !w || !w.host || w.mode === to || s.swg) return;
-      if (w.all.length > MAX[to]) return s.emit("lob:err", NAME[to] + " geht mit höchstens " + MAX[to] + " Spielern.");
+      const to = String(m.to), w = where(s); if (!MAX[to] || (to === "slf" && !slf) || ((to === "pin" || to === "wer") && !runde) || !w || !w.host || w.mode === to || s.swg) return;
+      const B = s.tvr && s.tvr.lob && !s.tvr.lob.L.pub ? s.tvr : null, max = B && to === "board" ? 8 : B && (to === "pin" || to === "wer") ? 12 : MAX[to];   // am Fernseher passen mehr
+      if (w.all.length > max) return s.emit("lob:err", NAME[to] + " geht mit höchstens " + max + " Spielern.");
+      if (B && B.lob.k !== "rm") for (const p of B.leute().filter((q) => q.weg)) BU.M[B.lob.k].raus(B.lob.L, p);
       const g = { to, others: w.all.filter((t) => t !== s) };
       for (const t of g.others) { quit(t); t.swf = g; } quit(s); s.swg = g;
       for (const t of g.others) t.emit("lob:go", { to });

@@ -4,7 +4,7 @@
 // Ein verstecktes Doppel-Feld: nur der Wählende antwortet und setzt selbst Punkte ein.
 // 2 bis 6 Spieler in privaten Lobbys (Code oder Freund einladen). Die richtige Antwort bleibt auf dem Server.
 const LG = require("./sprachen"), LANG = global.QLANG || "de";
-const mcq = require("./mcq"), themen = require("./themen"), brain = require("./brain"), judge = require("./judge");
+const BU = require("./buehne"), mcq = require("./mcq"), themen = require("./themen"), brain = require("./brain"), judge = require("./judge");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n);
 const FID = /^[A-Z0-9]{6,10}$/;
 const VALUES = [100, 200, 300, 400, 500];
@@ -29,15 +29,16 @@ function makeBoard(sel, avoid, typed) {
   return cols.length === NCAT ? cols : null;
 }
 const pubBoard = (L) => L.cols.map((c) => ({ cat: c.cat, done: c.cells.map((x) => x.done) }));
-const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot }));
+const pubPlayers = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.T ? { c: p.c, weg: !!p.weg } : {}) }));
+const maxP = (L) => (L.T ? 8 : MAXP);   // am Fernseher dürfen es acht sein
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"]];
 const BOTP = [0.88, 0.78, 0.62, 0.5, 0.4];   // Trefferquote der Bots je Feldwert
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 module.exports = (io) => {
   const find = (s) => s.bl;
-  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); };
-  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), cats: themen.cats(L.typed), sel: L.sel, typed: L.typed });
+  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); if (L.T) L.T.send(ev, d); };
+  const lobbyState = (L) => ({ code: L.code, phase: L.phase, players: pubPlayers(L), cats: themen.cats(L.typed), sel: L.sel, typed: L.typed, max: maxP(L) });
   const humans = (L) => L.ps.filter((p) => !p.bot);
   const clearBots = (L) => { for (const t of L.bt || []) clearTimeout(t); L.bt = []; };
   const later = (L, ms, fn) => { (L.bt = L.bt || []).push(setTimeout(fn, ms)); };
@@ -45,9 +46,11 @@ module.exports = (io) => {
 
   function leave(s) {
     const L = find(s); if (!L) return; s.bl = null;
-    const i = L.ps.findIndex((p) => p.s === s); if (i < 0) return;
-    const was = L.ps[i]; L.ps.splice(i, 1);
-    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); return; }
+    const p = L.ps.find((q) => q.s === s); if (p) raus(L, p);
+  }
+  function raus(L, was) {
+    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt); if (L.T) BU.niemand(L);
+    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); if (L.T) L.T.leer(L); return; }
     if (L.phase === "lobby") return sync(L);
     to(L, "bd:left", { name: was.name });
     if (L.ps.length < 2 && L.phase !== "end" && !L.ps.some((p) => p.bot)) return finish(L, "Alle anderen haben das Spiel verlassen.");
@@ -73,11 +76,14 @@ module.exports = (io) => {
   function toPick(L) {
     clearTimeout(L.timer); clearBots(L); L.phase = "pick"; L.cur = null;
     to(L, "bd:board", { board: pubBoard(L), players: pubPlayers(L), chooser: L.chooser.s.id, left: L.cols.reduce((n, c) => n + c.cells.filter((x) => !x.done).length, 0) });
+    if (L.chooser.weg) return wegWahl(L);
     if (L.chooser.bot) later(L, rnd(1600, 3200), () => {
       const free = []; L.cols.forEach((c, ci) => c.cells.forEach((x, r) => { if (!x.done) free.push([ci, r]); }));
       if (free.length && L.phase === "pick") { const [c, r] = free[Math.floor(Math.random() * free.length)]; pick(L, L.chooser, c, r); }
     });
   }
+  // Handy des Wählenden ist gerade weg: nach 6 Sekunden ist der Nächste dran
+  const wegWahl = (L) => later(L, 6000, () => { const c = L.chooser; if (L.phase !== "pick" || !c.weg) return; const i = L.ps.indexOf(c), n = L.ps.map((_, k) => L.ps[(i + 1 + k) % L.ps.length]).find((q) => !q.weg); if (n && n !== c) { L.chooser = n; toPick(L); } else wegWahl(L); });
   function pick(L, p, c, r) {
     if (L.phase !== "pick" || L.chooser !== p) return;
     c = Math.floor(+c); r = Math.floor(+r);
@@ -184,9 +190,9 @@ module.exports = (io) => {
       if (find(s) === L) return sync(L);
       if (LG.sperre(L, s)) return s.emit("bd:err", LG.sperre(L, s));
       if (L.phase !== "lobby") return s.emit("bd:err", "Das Spiel läuft schon. Warte auf die nächste Runde.");
-      if (L.ps.length >= MAXP && L.ps[L.ps.length - 1].bot) L.ps.pop();   // ein Bot macht Platz
-      if (L.ps.length >= MAXP) return s.emit("bd:err", "Die Lobby ist voll (höchstens 6 Spieler).");
-      leave(s); L.ps.splice(humans(L).length, 0, who(m)); s.bl = L; sync(L);
+      if (L.ps.length >= maxP(L) && L.ps[L.ps.length - 1].bot) L.ps.pop();   // ein Bot macht Platz
+      if (L.ps.length >= maxP(L)) return s.emit("bd:err", "Die Lobby ist voll (höchstens " + maxP(L) + " Spieler).");
+      leave(s); const neu = who(m); L.ps.splice(humans(L).length, 0, neu); s.bl = L; if (L.T) L.T.mit(s, neu); sync(L);
     }));
     s.on("bd:start", guard(() => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
@@ -198,16 +204,16 @@ module.exports = (io) => {
       const have = themen.cats(L.typed); L.sel = [...new Set(Array.isArray(m.list) ? m.list : [])].filter((c) => have.includes(c)).slice(0, NCAT); sync(L);
     }));
     s.on("bd:mode", guard((m) => { const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return; L.typed = !!m.typed; const have = themen.cats(L.typed); L.sel = L.sel.filter((c) => have.includes(c)); sync(L); }));
-    s.on("bd:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync)));
+    s.on("bd:kick", guard((m) => LG.kick(find(s), s, m.id, leave, sync, raus)));
     s.on("bd:bots", guard((m) => {
       const L = find(s); if (!L || L.phase !== "lobby" || L.ps[0].s !== s) return;
       if (m.act === "clear") L.ps = humans(L);
       else {
         const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length);
         const used = new Set(L.ps.map((p) => p.name));
-        while (L.ps.length < Math.min(want, MAXP)) {
+        while (L.ps.length < Math.min(want, maxP(L))) {
           const b = BOTN.find((x) => !used.has(x[0])) || ["Bot" + L.ps.length, "p.cowboy"]; used.add(b[0]);
-          L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, fid: "", name: b[0], av: b[1], score: 0, bot: true });
+          L.ps.push({ s: { id: "bot-" + L.code + "-" + b[0], emit() {} }, fid: "", name: b[0], av: b[1], score: 0, bot: true }); if (L.T) L.T.farbe(L.ps[L.ps.length - 1]);
         }
       }
       sync(L);
@@ -226,7 +232,9 @@ module.exports = (io) => {
       for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.pk) t.emit("bd:inv", { name: me ? me.name : "Ein Freund", code: L.code, lang: LANG });
     }));
     s.on("bd:leave", () => leave(s));
-    s.on("disconnect", () => leave(s));
+    s.on("disconnect", () => { const L = find(s), p = L && L.T && L.ps.find((x) => x.s === s); if (!p) return leave(s); s.bl = null; BU.pause(L, p, raus); if (L.phase === "lobby") return sync(L); to(L, "tv:wer", { players: pubPlayers(L) }); if (L.phase === "pick" && L.chooser === p) wegWahl(L); });
   });
+  if (LANG === "de") BU.M.bd = { of: (s) => s.bl, ps: (L) => L.ps, leute: humans, sock: (p) => (p.weg ? null : p.s), lobby: (L) => L.phase === "lobby", chef: (L) => L.ps[0].s, sync, raus, leave,
+    zurueck(L, p, s) { BU.heim(L, p, s, "bl", pubPlayers); if (L.phase === "lobby") return sync(L); s.emit("bd:lobby", lobbyState(L)); L.T.zeig(s, false); to(L, "tv:wer", { players: pubPlayers(L) }); } };
 };
 module.exports._test = { makeBoard, VALUES };

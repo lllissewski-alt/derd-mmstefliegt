@@ -5,7 +5,7 @@
 const LG = require("./sprachen"), LANG = global.QLANG || "de", ORTE = require("./data/orte"), MEHR = require("./data/mehr"), RANK = require("./rank"), { THEMEN, UEBER, EHER } = require("./data/kennt"), RP = require("./rangpin"), { readToken } = require("./accounts");
 const clean = (s, n) => String(s || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, n), FID = /^[A-Z0-9]{6,10}$/;
 const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", MAXP = 8, RES = +process.env.PK_RES || 9000, RR = 9, START = +process.env.PK_START || 3000, TIME = +process.env.PK_TIME || 0, SLACK = 600, EIL = +process.env.PK_EIL || 5000;
-const TVP = 12, TVRES = +process.env.PK_RES || 16000, TVWEG = +process.env.TV_WEG || 120000, geheim = () => require("crypto").randomBytes(9).toString("hex");   // Fernseher-Modus: bis zu 12 Spieler, Handys dürfen kurz weg sein
+const BU = require("./buehne"), TVP = 12, TVRES = +process.env.PK_RES || 16000;   // am Fernseher: bis zu 12 Spieler und mehr Zeit für die Auflösung
 const NAME = { pin: "Karten-Pin", wer: "Wer kennt wen?" }, WEITE = { welt: 2000, europa: 450, de: 110, afrika: 900, asien: 1100, amerika: 1100 };   // Entfernung, bei der noch gut ein Drittel der Punkte bleibt
 const BOTN = [["Robo", "p.cowboy"], ["Pixel", "p.samurai"], ["Quizbot", "p.pharao"], ["Nova", "p.ranger"], ["Zack", "p.bayer"], ["Luna", "p.cowboy"], ["Max", "p.samurai"]];
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "pk", (c) => ({ m: lobbies.get(c).mode }));
@@ -60,11 +60,11 @@ const misch = (l) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { c
 const planFuer = (elo) => { const [p, hart] = PLAN[RANK.info(elo).tier], n = { de: 0, europa: 0, welt: 0 }; for (const c of p) n[KART[c]]++; return { regs: [...p].map((c) => KART[c]), hart, n }; };
 
 module.exports = (io) => {
-  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); if (L.tv) { for (const t of L.tvs) t.emit(ev, d); if (ev === "pk:round" || ev === "pk:res" || ev === "pk:end") L.stand = { ev, d, t: Date.now() }; } };
+  const to = (L, ev, d) => { for (const p of L.ps) p.s.emit(ev, d); if (L.T) { L.T.send(ev, d); if (ev === "pk:round" || ev === "pk:res" || ev === "pk:end") L.stand = { ev, d, t: Date.now() }; } };
   const da = (L) => L.ps.filter((p) => !p.bot && !p.weg);   // echte Spieler, die gerade verbunden sind
   const humans = (L) => L.ps.filter((p) => !p.bot);
-  const pub = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.tv ? { c: p.c, weg: !!p.weg, neu: !!p.neu } : {}), ...(L.team ? { t: p.t, best: p.best || 0 } : {}) }));
-  const sync = (L) => to(L, "pk:lobby", stand(L)), stand = (L) => ({ ...(L.tv ? { tv: L.tvs.size > 0, max: TVP } : {}), mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own, was: L.was, bek: L.bek, th: L.th, team: !!L.team }), maxP = (L) => (L.tv ? TVP : MAXP);
+  const pub = (L) => L.ps.map((p) => ({ id: p.s.id, name: p.name, av: p.av, score: p.score, host: p === L.ps[0], bot: !!p.bot, ...(L.T ? { c: p.c, weg: !!p.weg, neu: !!p.neu } : {}), ...(L.team ? { t: p.t, best: p.best || 0 } : {}) }));
+  const sync = (L) => to(L, "pk:lobby", stand(L)), stand = (L) => ({ max: maxP(L), mode: L.mode, code: L.code, phase: L.phase, players: pub(L), rounds: L.rounds, time: L.time, reg: L.reg, art: L.art, own: L.own, was: L.was, bek: L.bek, th: L.th, team: !!L.team }), maxP = (L) => (L.T ? TVP : MAXP);
   const later = (L, ms, fn) => { clearTimeout(L.timer); L.timer = setTimeout(() => { try { fn(); } catch (e) { console.log("[RUNDE]", e.message); } }, ms); };
   const clearBots = (L) => { L.bt.forEach(clearTimeout); L.bt = []; };
   // Team gegen Team (nur Karten-Pin): p.t = 0 rot, 1 blau. Pro Runde zählt der beste Pin im Team, L.ts sind die Punkte der Teams.
@@ -81,8 +81,8 @@ module.exports = (io) => {
     const p = L.ps.find((q) => q.s === s); if (p) raus(L, p);
   }
   function raus(L, was) {
-    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt);
-    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); if (!L.tv || !L.tvs.size) { lobbies.delete(L.code); return; } L.ps = []; L.phase = "lobby"; L.cur = L.about = L.stand = null; return sync(L); }   // am Fernseher bleibt die leere Lobby mit demselben Code stehen
+    const i = L.ps.indexOf(was); if (i < 0) return; L.ps.splice(i, 1); clearTimeout(was.wt); if (L.T) BU.niemand(L);
+    if (!humans(L).length) { clearTimeout(L.timer); clearBots(L); lobbies.delete(L.code); if (L.T) L.T.leer(L); return; }
     if (L.phase === "lobby") return sync(L);
     if (L.team && L.phase !== "end") {   // ein Bot übernimmt den Platz, damit das Team nicht zu klein wird
       const b = Object.assign(neuBot(L), { c: was.c, t: was.t, score: was.score, best: was.best, a: was.a, ok: L.phase === "play" && !!was.a }); L.ps.push(b);
@@ -95,30 +95,18 @@ module.exports = (io) => {
     if (L.ps.length < must(L)) return finish(L, "Es sind zu wenige Spieler übrig.");
     if (L.phase === "play") { if (L.about === was) next(L); else check(L); }   // Hauptperson weg: neue Frage
   }
-  // ---------- Fernseher-Modus: Der Fernseher zeigt alles groß, die Handys sind die Fernbedienung ----------
-  const farbe = (L) => { let c = 0; while (L.ps.some((p) => p.c === c)) c++; return c; };
-  const wer = (L) => (L.phase === "lobby" ? sync(L) : to(L, "pk:wer", { players: pub(L) }));
-  // Handy kurz weg (Bildschirm aus, Funkloch): Der Platz bleibt 2 Minuten frei, das Spiel läuft weiter
-  function pause(L, p) {
-    p.weg = true; if (L.ps[0] === p && da(L).length) { p.chef = true; L.ps.splice(0, 1); const i = L.ps.findIndex((q) => !q.bot && !q.weg); L.ps.unshift(L.ps.splice(i, 1)[0]); L.ps.splice(1, 0, p); }   // jemand anderes steuert so lange
-    clearTimeout(p.wt); p.wt = setTimeout(() => { try { raus(L, p); } catch (e) { console.log("[RUNDE]", e.message); } }, TVWEG); wer(L); check(L);
-  }
-  // Neue Verbindung, gleicher Spieler: Kennung überall austauschen und den aktuellen Stand schicken
+  // ---------- Am Fernseher: Handy kurz weg, wieder da oder spät dazugekommen (siehe buehne.js) ----------
+  const wer = (L) => (L.phase === "lobby" ? sync(L) : to(L, "tv:wer", { players: pub(L) }));
   function zurueck(L, p, s) {
-    const a = p.s.id, n = s.id, um = (o) => JSON.parse(JSON.stringify(o).split(a).join(n)); if (p.s.pk === L) p.s.pk = null;
-    clearTimeout(p.wt); p.s = s; p.weg = false; s.pk = L; for (const q of L.ps) if (q.a === a) q.a = n;
-    if (L.cur && L.cur.ids) L.cur.ids = L.cur.ids.map((x) => (x === a ? n : x)); if (L.stand) L.stand.d = um(L.stand.d);
-    if (p.chef || L.ps[0].weg) { p.chef = false; L.ps.splice(L.ps.indexOf(p), 1); L.ps.unshift(p); }
-    for (const q of L.ps) if (q !== p) q.s.emit("pk:id", { alt: a, neu: n, players: pub(L) }); for (const t of L.tvs) t.emit("pk:id", { alt: a, neu: n, players: pub(L) });
-    s.emit("pk:key", { code: L.code, key: p.key }); if (L.phase === "lobby") return sync(L); nach(L, s, p); wer(L);
+    const a = p.s.id, n = s.id; for (const q of L.ps) if (q.a === a) q.a = n; if (L.cur && L.cur.ids) L.cur.ids = L.cur.ids.map((x) => (x === a ? n : x)); if (L.stand) L.stand.d = JSON.parse(JSON.stringify(L.stand.d).split(a).join(n));
+    BU.heim(L, p, s, "pk", pub); if (L.phase === "lobby") return sync(L); nach(L, s, p); wer(L);
   }
-  // Aktuellen Stand an jemanden schicken, der (wieder) dazukommt
+  // Aktuellen Stand an ein Handy schicken, das (wieder) dazukommt
   function nach(L, s, p) {
-    const z = L.stand; s.emit("pk:lobby", stand(L)); if (p && p.neu) return s.emit("pk:warte", {}); if (!z) return; const rest = z.d.ms ? Math.max(500, (L.phase === "play" ? L.ende : z.t + z.d.ms) - Date.now()) : 0;
+    const z = L.stand; s.emit("pk:lobby", stand(L)); if (p.neu) return s.emit("tv:warte", { drin: true }); if (!z) return; const rest = z.d.ms ? Math.max(500, (L.phase === "play" ? L.ende : z.t + z.d.ms) - Date.now()) : 0;
     s.emit(z.ev, { ...z.d, ...(rest ? { ms: rest } : {}), players: pub(L), spaet: true }); if (L.phase !== "play") return;
-    if (L.tippDa) s.emit("pk:tipp", { t: L.cur.t }); if (p && p.a != null) s.emit("pk:du", { a: p.a, ok: p.ok }); s.emit("pk:done", { ids: L.ps.filter((q) => q.ok && !q.neu).map((q) => q.s.id) });
+    if (L.tippDa) s.emit("pk:tipp", { t: L.cur.t }); if (p.a != null) s.emit("pk:du", { a: p.a, ok: p.ok }); s.emit("pk:done", { ids: L.ps.filter((q) => q.ok && !q.neu).map((q) => q.s.id) });
   }
-  const tvWeg = (s) => { const L = s.tvl; if (!L) return; s.tvl = null; L.tvs.delete(s); if (L.tvs.size) return; if (humans(L).length) return to(L, "pk:tvda", { da: false }); setTimeout(() => { if (!L.tvs.size && !humans(L).length) { clearTimeout(L.timer); lobbies.delete(L.code); } }, Math.min(TVWEG, 60000)).unref(); };
 
   // Gegner für Ranked: erst ähnliche Wertung, der Bereich wächst schnell, nach 20 Sekunden passt jeder (noch wenige Spieler)
   function paare() {
@@ -146,7 +134,7 @@ module.exports = (io) => {
     if (L.round >= L.rounds) return finish(L);
     L.round++; L.phase = "play"; L.about = null; L.cur = null;
     for (const p of L.ps) { p.a = null; p.ok = p.weiter = p.neu = false; }
-    const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L), ...(L.tv ? { tv: L.tvs.size > 0 } : {}), ...(L.team ? { team: true, ts: L.ts } : {}) };
+    const ms = TIME || L.time * 1000, base = { mode: L.mode, n: L.round, total: L.rounds, ms, players: pub(L), ...(L.team ? { team: true, ts: L.ts } : {}) };
     if (L.mode === "pin") {
       if (L.rang) L.reg = L.plan.regs[L.round - 1];
       const o = L.cur = zieh(L, auswahl(L), (x) => x.k, (x) => !L.nah.some((n) => km(n.la, n.lo, x.la, x.lo) < NAH[L.reg])); L.nah.push(o);
@@ -160,7 +148,7 @@ module.exports = (io) => {
         const own = L.own.filter((q) => !L.used.has("o" + q)), q = own.length ? own[0] : zieh(L, thema(L, EHER), (x) => "e" + x.q).q; if (own.length) L.used.add("o" + q);
         L.cur = { q, ids: L.ps.map((p) => p.s.id) }; to(L, "pk:round", { ...base, art: "eher", q, k: "e" + q });
       } else {
-        const hs = L.tv && da(L).length ? da(L) : humans(L), wenig = Math.min(...hs.map((p) => p.dran)), l = hs.filter((p) => p.dran === wenig); L.about = l[Math.floor(Math.random() * l.length)]; L.about.dran++;   // alle kommen gleich oft dran
+        const hs = L.T && da(L).length ? da(L) : humans(L), wenig = Math.min(...hs.map((p) => p.dran)), l = hs.filter((p) => p.dran === wenig); L.about = l[Math.floor(Math.random() * l.length)]; L.about.dran++;   // alle kommen gleich oft dran
         L.cur = zieh(L, thema(L, UEBER), (x) => "u" + x.q); to(L, "pk:round", { ...base, art: "ueber", q: L.cur.q, opts: L.cur.o, about: L.about.s.id, k: "u" + L.cur.q });
       }
       // Bots raten bzw. stimmen ab. Beim Abstimmen schließen sie sich manchmal einer Stimme an, damit Mehrheiten entstehen.
@@ -186,7 +174,7 @@ module.exports = (io) => {
   const check = (L) => { if (L.phase !== "play") return; if (L.ps.every((p) => p.ok || p.weg && da(L).length)) return solve(L); to(L, "pk:done", { ids: L.ps.filter((p) => p.ok && !p.neu).map((p) => p.s.id) }); };
   function solve(L) {
     if (L.phase !== "play") return; clearTimeout(L.timer); clearBots(L);
-    const gain = new Map(L.ps.map((p) => [p, 0])), out = { mode: L.mode, last: L.round >= L.rounds, ms: L.tv && L.tvs.size ? TVRES : RES }, mit = L.ps.filter((p) => !p.neu);
+    const gain = new Map(L.ps.map((p) => [p, 0])), out = { mode: L.mode, last: L.round >= L.rounds, ms: L.T && L.tvs.size ? TVRES : RES }, mit = L.ps.filter((p) => !p.neu);
     if (L.mode === "pin") {
       const o = L.cur; out.reg = L.reg; out.rang = !!L.rang; out.ort = { name: o.n, frage: o.n !== o.q && o.a === "wissen" ? o.q : "", art: o.a, la: o.la, lo: o.lo, r: o.r || 0, p: o.p, l: o.l };
       out.pins = mit.map((p) => { const d = p.a ? ziel(o, p.a[0], p.a[1]) : null; if (d) gain.set(p, punkte(d.d, L.reg)); return { id: p.s.id, la: p.a && p.a[0], lo: p.a && p.a[1], za: d && d.la, zo: d && d.lo, km: d ? Math.round(d.d) : null }; });
@@ -219,6 +207,7 @@ module.exports = (io) => {
     to(L, "pk:end", { mode: L.mode, players: l, winners: l.filter((p) => p.score === top).map((p) => p.id), why: why || "" });
   }
 
+  if (LANG === "de") BU.M.pk = { of: (s) => s.pk, ps: (L) => L.ps, leute: humans, sock: (p) => (p.weg ? null : p.s), lobby: (L) => L.phase === "lobby", chef: (L) => L.ps[0].s, sync, raus, leave, zurueck };
   io.on("connection", (s) => {
     const guard = (fn) => (m) => { try { fn(m && typeof m === "object" ? m : {}); } catch (e) { console.log("[RUNDE]", e.message); } };
     const who = (m) => ({ s, name: clean(m.name, 14) || "Spieler", av: clean(m.av, 40) || "p.cowboy", score: 0, dran: 0, a: null, ok: false, seen: seen(m.seen) });
@@ -231,31 +220,19 @@ module.exports = (io) => {
     }));
     s.on("pk:join", guard((m) => {
       const c = clean(m.code, 4).toUpperCase(), L = lobbies.get(c);
-      if (!L && m.nur) return s.emit("pk:ohne");
       if (!L) return s.emit("pk:err", LG.noCode(LANG, c, "Diese Lobby gibt es nicht (mehr)."));
       if (s.pk === L) return sync(L);
       if (LG.sperre(L, s)) return s.emit("pk:err", LG.sperre(L, s));
-      if (L.tv) { const alt = m.key && L.ps.find((p) => p.key && p.key === m.key); if (alt) { leave(s); return zurueck(L, alt, s); } if (m.nur) return s.emit("pk:ohne"); }
-      const mitten = L.phase !== "lobby"; if (mitten && (!L.tv || L.team)) return s.emit("pk:err", "Das Spiel läuft schon. Warte, bis es zu Ende ist.");
+      const mitten = L.phase !== "lobby"; if (mitten && (!L.T || L.team)) return s.emit("pk:err", "Das Spiel läuft schon. Warte, bis es zu Ende ist.");
       // im Team ersetzt ein echter Spieler immer einen Bot, am liebsten dort, wo die wenigsten echten Spieler sind
       let platz; if (L.team) { const hs = [0, 1].map((t) => inT(L, t).filter((p) => !p.bot).length), bs = L.ps.filter((p) => p.bot).sort((a, b) => hs[a.t] - hs[b.t]); if (bs.length) { platz = bs[0].t; L.ps.splice(L.ps.indexOf(bs[0]), 1); } }
       else if (!mitten && L.ps.length >= maxP(L) && L.ps[L.ps.length - 1].bot) L.ps.pop();
       if (L.ps.length >= maxP(L)) return s.emit("pk:err", "Die Lobby ist voll (höchstens " + maxP(L) + " Spieler).");
-      leave(s); const neu = who(m); if (L.team) neu.t = platz ?? klein(L); if (L.tv) { neu.c = farbe(L); neu.key = geheim(); }
-      if (!da(L).length) L.ps.unshift(neu); else L.ps.splice(humans(L).length, 0, neu); s.pk = L; if (L.tv) s.emit("pk:key", { code: L.code, key: neu.key });
+      leave(s); const neu = who(m); if (L.team) neu.t = platz ?? klein(L); if (!da(L).length) L.ps.unshift(neu); else L.ps.splice(humans(L).length, 0, neu); s.pk = L; if (L.T) L.T.mit(s, neu);
       if (!mitten) return sync(L); neu.neu = neu.ok = true; neu.dran = Math.max(0, ...humans(L).map((p) => p.dran)) ; nach(L, s, neu); wer(L);
-    }));
-    // Der Fernseher öffnet eine leere Lobby und zeigt den QR-Code. Mit Schlüssel kommt er nach einer Unterbrechung zurück.
-    s.on("tv:neu", guard((m) => {
-      if (s.tvl) return; const alt = lobbies.get(clean(m.code, 4).toUpperCase());
-      if (alt && alt.tv && m.key && alt.tvk === m.key) { const neu = !alt.tvs.size; alt.tvs.add(s); s.tvl = alt; s.emit("tv:da", { code: alt.code, key: alt.tvk }); if (neu) to(alt, "pk:tvda", { da: true }); const B = {}; for (const p of alt.ps) if (p.s.pic) B[p.s.id] = p.s.pic; s.emit("pics", B); if (alt.phase === "lobby") return sync(alt); return nach(alt, s); }
-      if (lobbies.size > 3000) return; leave(s);
-      const L = { mode: "pin", code: newCode(), ps: [], phase: "lobby", rounds: 5, time: 20, reg: "welt", art: "mix", own: [], was: "mix", bek: true, th: [], used: new Set(), bt: [], round: 0, timer: null, team: false, tv: true, tvk: geheim(), tvs: new Set([s]), stand: null };
-      lobbies.set(L.code, L); s.tvl = L; s.emit("tv:da", { code: L.code, key: L.tvk }); sync(L);
     }));
     s.on("pk:set", guard((m) => {
       const L = hostIn("lobby"); if (!L) return;
-      if (L.tv && (m.mode === "pin" || m.mode === "wer") && m.mode !== L.mode) { L.mode = m.mode; L.rounds = m.mode === "pin" ? 5 : 10; L.time = m.mode === "pin" ? 20 : 30; L.team = false; for (const p of L.ps) p.t = undefined; return sync(L); }   // am Fernseher bleibt der Code beim Wechsel gleich
       if ([5, 10, 15].includes(m.rounds)) L.rounds = m.rounds;
       if ([15, 20, 30, 45].includes(m.time)) L.time = m.time;
       if (Object.hasOwn(WEITE, String(m.reg))) L.reg = m.reg;
@@ -274,12 +251,12 @@ module.exports = (io) => {
       if (L.own.includes(q)) return s.emit("pk:err", "Die Frage gibt es schon."); if (L.own.length >= 15) return s.emit("pk:err", "Höchstens 15 eigene Fragen.");
       L.own.push(q); if (L.art === "ueber") L.art = "mix"; sync(L);
     }));
-    s.on("pk:kick", guard((m) => { const L = s.pk, p = L && L.tv && L.phase === "lobby" && L.ps[0].s === s && L.ps.find((q) => q.weg && q.s.id === m.id); if (p) return raus(L, p); LG.kick(L, s, m.id, leave, sync); }));
+    s.on("pk:kick", guard((m) => LG.kick(s.pk, s, m.id, leave, sync, raus)));
     s.on("pk:bots", guard((m) => {
       const L = hostIn("lobby"); if (!L) return;
       if (m.act === "clear") L.ps = humans(L);
       else { const want = m.act === "add" ? L.ps.length + 1 : Math.max(4, L.ps.length);
-        while (L.ps.length < Math.min(want, maxP(L))) { const b = neuBot(L); if (L.tv) b.c = farbe(L); if (L.team) b.t = klein(L); L.ps.push(b); } }
+        while (L.ps.length < Math.min(want, maxP(L))) { const b = neuBot(L); if (L.T) L.T.farbe(b); if (L.team) b.t = klein(L); L.ps.push(b); } }
       sync(L);
     }));
     // Team wechseln: jeder für sich selbst, der Gastgeber für alle; auslosen darf nur der Gastgeber
@@ -293,8 +270,8 @@ module.exports = (io) => {
     s.on("pk:start", guard(() => {
       const L = hostIn("lobby"); if (!L) return;
       if (L.mode === "wer" && L.ps.length < (L.art === "eher" ? 3 : 2)) return s.emit("pk:err", L.art === "eher" ? "Dafür braucht ihr mindestens 3 Spieler." : "Dafür braucht ihr mindestens 2 Spieler.");
-      if (L.team) { L.ts = [0, 0]; const n = Math.max(2, inT(L, 0).length, inT(L, 1).length); for (const t of [0, 1]) while (inT(L, t).length < n) { const b = neuBot(L); b.t = t; if (L.tv) b.c = farbe(L); L.ps.push(b); } }   // Bots füllen auf: gleich große Teams, mindestens 2 gegen 2
-      L.round = 0; L.nah = []; for (const p of L.ps) { p.score = 0; p.dran = 0; p.best = 0; } next(L);
+      if (L.team) { L.ts = [0, 0]; const n = Math.max(2, inT(L, 0).length, inT(L, 1).length); for (const t of [0, 1]) while (inT(L, t).length < n) { const b = neuBot(L); b.t = t; if (L.T) L.T.farbe(b); L.ps.push(b); } }   // Bots füllen auf: gleich große Teams, mindestens 2 gegen 2
+      L.round = 0; L.nah = (L.nah || []).slice(-15); for (const p of L.ps) { p.score = 0; p.dran = 0; p.best = 0; } next(L);
     }));
     // Antwort: pin = [Breite, Länge], kann bis „fertig“ verschoben werden; wer = Nummer der Antwort oder Kennung des Mitspielers
     s.on("pk:ans", guard((m) => {
@@ -329,7 +306,7 @@ module.exports = (io) => {
       for (const n of LG.ios) for (const [, t] of n.sockets.sockets) if (t.fid === m.to && t.friends && t.friends.has(s.fid) && !t.rm && !t.noreq && !t.bl && !t.sl && !t.pk) t.emit("pk:inv", { name: x.p.name, code: x.L.code, mode: x.L.mode, titel: NAME[x.L.mode], lang: LANG });
     }));
     for (const ev of ["create", "join", "pub", "bd:create", "bd:join", "sl:create", "sl:join", "du:create", "du:join", "du:find", "du:bot"]) s.on(ev, () => leave(s));   // nie in zwei Lobbys gleichzeitig
-    s.on("pk:leave", () => leave(s)); s.on("disconnect", () => { tvWeg(s); const x = me(); if (x && x.L.tv) { s.pk = null; return pause(x.L, x.p); } leave(s); });
+    s.on("pk:leave", () => leave(s)); s.on("disconnect", () => { const x = me(); if (!x || !x.L.T) return leave(s); s.pk = null; BU.pause(x.L, x.p, raus); wer(x.L); check(x.L); });
   });
 };
 module.exports._test = { km, punkte, ziel, POOL, planFuer };

@@ -112,21 +112,25 @@ const rooms=new Map(),zcodes=new Map();LG.regCodes(LANG,c=>rooms.has(c)&&!rooms.
 const ZMAX=150,zmal=(r,n)=>Array.from({length:n},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
 function unwatch(s){const r=s.wt;if(!r)return;s.wt=null;s.leave(r.code+"#z");r.zs.delete(s.id);if(r.aud)r.aud.delete(s.id);zsync(r)}
 function zsync(r){if(r.zT||r.dead)return;r.zT=setTimeout(()=>{r.zT=null;if(!r.dead)emit(r,"zn",r.zs.size)},400)}
-function roomEnd(r){rooms.delete(r.code);if(r.wc)zcodes.delete(r.wc);for(const id of r.zs){const t=io.sockets.sockets.get(id);if(t){t.wt=null;t.leave(r.code+"#z");t.emit("zu:ende")}}r.zs.clear()}
+function roomEnd(r){rooms.delete(r.code);if(r.T)r.T.leer(r);if(r.wc)zcodes.delete(r.wc);for(const id of r.zs){const t=io.sockets.sockets.get(id);if(t){t.wt=null;t.leave(r.code+"#z");t.emit("zu:ende")}}r.zs.clear()}
 function mk(pub){let c;do c=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");while(rooms.has(c));const r={code:c,pub,ps:[],on:false,dead:false,pool:[],seen:new Set(),pend:null,cur:null,timer:null,set:{hearts:3,t:15,per:2,fin:5,cat:"Mix",jok:3,diff:"mittel",topic:"",pics:!pub},last:null,board:{},avoid:null,game:new Set(),ban:new Map(),reports:{},rnd:0,fin:false,wc:"",zs:new Set(),aud:null};if(!pub){do r.wc=zmal(r,6);while(zcodes.has(r.wc));zcodes.set(r.wc,r)}rooms.set(c,r);return r}
-const emit=(r,e,d)=>{io.to(r.code).emit(e,d);if(r.zs.size)io.to(r.code+"#z").emit(e,d)},host=r=>r.ps.find(p=>!p.bot);
-const sync=r=>{const d=roomData(r);io.to(r.code).emit("room",d);if(r.zs.size)io.to(r.code+"#z").emit("room",zData(r,d))};
+const emit=(r,e,d)=>{io.to(r.code).emit(e,d);if(r.zs.size)io.to(r.code+"#z").emit(e,d);if(r.T)r.T.send(e,d)},host=r=>r.ps.find(p=>!p.bot);
+const sync=r=>{const d=roomData(r);io.to(r.code).emit("room",d);if(r.zs.size)io.to(r.code+"#z").emit("room",zData(r,d));if(r.T)tvBilder(r),r.T.send("room",{...zData(r,d),z:undefined,tv:1,set:r.lset})};
+// Profilbilder gehen nur einmal an den großen Bildschirm, nicht bei jeder Änderung
+const tvBilder=r=>{const m={},a=r.tvP=r.tvP||{};for(const p of r.ps)if(p.pic&&a[p.id]!==p.pic)m[p.id]=a[p.id]=p.pic;if(Object.keys(m).length)r.T.alle("pics",m)};
 const zData=(r,d)=>({...d,code:"",z:1,again:false,ps:d.ps.map(p=>({...p,pic:""}))});   // ohne Raumcode und ohne große Bilder
 const roomData=r=>({ls:r.on||r.pub?undefined:r.lset,code:r.code,pub:r.pub,wc:r.wc,zn:r.zs.size,on:r.on,host:host(r)?.id,hmax:r.set.hearts,per:r.set.per,t:r.set.t,ai:!!KEY,tts:ttsOn(),again:!!r.last&&!r.on,pics:r.set.pics,board:r.on?undefined:Object.values(r.board).sort((a,b)=>b.wins-a.wins||b.fin-a.fin||b.games-a.games).slice(0,10),ps:r.ps.map(p=>({id:p.id,name:p.name,av:p.av,color:p.color,motto:p.motto,pic:p.pic,lvl:p.lvl,ttl:p.ttl,bnr:p.bnr,anm:p.anm,frm:p.frm,crd:p.crd,nms:p.nms,h:p.h,dots:p.dots,jk:p.jk,wrong:p.log.filter(l=>!l.ok),off:!!p.off,bot:!!p.bot,rd:!!p.rd}))});
 function join(sock,r,d){unwatch(sock);const bu=cleanPid(d.pid)&&r.ban.get(cleanPid(d.pid));if(bu&&bu>Date.now())return sock.emit("err","Du wurdest aus diesem Raum entfernt. Versuche es in "+Math.ceil((bu-Date.now())/1000)+" Sekunden wieder.");if(r.on||r.ps.length>=10)return sock.emit("err","Raum ist voll oder das Spiel läuft schon.");
 clearTimeout(r.grace);sock.join(r.code);sock.rm=r;const pic=typeof d.pic==="string"&&d.pic.length<45000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.pic)?d.pic:"";
-const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,nms:cos.nms,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});sync(r);
+const hm=new Map();(Array.isArray(d.hist)?d.hist:[]).slice(0,10).forEach((g,i)=>{if(Array.isArray(g))g.slice(0,400).forEach(h=>{if(typeof h==="string"&&h.length<12&&!hm.has(h))hm.set(h,i+1)})});const st=UN.normStats(d.st),cos=UN.sanitize({ttl:cid(d.ttl),bnr:cid(d.bnr),anm:cid(d.anm),frm:cid(d.frm),crd:cid(d.crd),nms:cid(d.nms),av:avIn(d.av)||"🦊"},st);r.ps.push({st,hist:hm,id:sock.id,name:clean(d.name,14)||"Spieler",av:cos.av,lvl:Math.min(99,UN.lvl(st)),ttl:cos.ttl,bnr:cos.bnr,anm:cos.anm,frm:cos.frm,crd:cos.crd,nms:cos.nms,banned:false,color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#7c3aed",motto:clean(d.motto,30),pic,pid:cleanPid(d.pid),h:3,log:[],dots:[],jk:[]});
+if(r.T){const p=r.ps[r.ps.length-1];r.T.mit(sock,p);if(r.chefk&&r.chefk===p.key){r.chefk="";r.ps.unshift(r.ps.pop())}}sync(r);
 if(r.pub){if(r.ps.length>=10)begin(r,4);else if(!r.timer){r.timer=setTimeout(()=>begin(r,4),20000);emit(r,"count",20)}}}
-function drop(sock){unwatch(sock);const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;
+function drop(sock,weg){unwatch(sock);const r=sock.rm;if(!r)return;sock.leave(r.code);sock.rm=null;const p=r.ps.find(x=>x.id===sock.id);if(!p)return;if(r.T&&weg&&host(r)===p&&!r.on)r.chefk=p.key;
 if(!r.on)r.ps=r.ps.filter(x=>x!==p);else{p.bot=true;p.skill=.5;p.off=true}
 if(r.pend){r.pend.ids=r.pend.ids.filter(i=>i!==p.id);if(r.pend.ids.every(i=>i in r.pend.got))r.pend.done()}
+if(r.T&&!weg&&!host(r)){clearTimeout(r.grace);clearTimeout(r.timer);r.dead=true;roomEnd(r);if(r.pend)r.pend.done();return}
 if(!host(r)){clearTimeout(r.grace);r.grace=setTimeout(()=>{if(!host(r)){r.dead=true;clearTimeout(r.timer);roomEnd(r);if(r.pend)r.pend.done()}},120000);sync(r)}else sync(r)}
-function submit(sock,v){const r=sock.rm,w=r&&r.pend;if(!w||!w.ids.includes(sock.id)||sock.id in w.got)return;w.got[sock.id]=v;if(w.ids.every(i=>i in w.got))w.done()}
+function submit(sock,v){const r=sock.rm,w=r&&r.pend;if(!w||!w.ids.includes(sock.id)||sock.id in w.got)return;w.got[sock.id]=v;if(r.T&&r.aud)r.T.alle("vz",{n:Object.keys(w.got).length,of:w.ids.length});if(w.ids.every(i=>i in w.got))w.done()}
 const ask=(r,ids,ms)=>new Promise(res=>{const got={};let t,end=Date.now()+ms;const done=()=>{clearTimeout(t);r.pend=null;res(got)};t=setTimeout(done,ms);
 r.pend={ids,got,done,left:()=>Math.max(0,end-Date.now()),ext:x=>{clearTimeout(t);const l=Math.max(0,end-Date.now())+x;end=Date.now()+l;t=setTimeout(done,l)}}});
 function begin(r,min,d){if(r.on||r.dead||!host(r))return;clearTimeout(r.timer);r.timer=null;r.ps.forEach(x=>{x.rd=false});
@@ -135,7 +139,7 @@ if(r.set.pics===false)r.ps.forEach(p=>p.pic="");r.last={min,d};r.avoid=new Map()
 r.ps.forEach(p=>{p.h=r.set.hearts;p.jk=p.bot?[]:JT.slice(0,r.set.jok);p.dots=[];p.log=[];p.hr=null;p.gz=[0,0]});r.outs=[];r.fin=false;r.rnd=0;r.on=true;sync(r);play(r).catch(e=>{if(e!=="x")console.error(e)})}
 async function play(r){
 const T=r.set.t*1000,nap=async ms=>{await sleep(ms);if(r.dead)throw"x"},alive=()=>r.ps.filter(p=>p.h>0),sayMs=t=>1500+t.length*110+(ttsOn()?2500:0);
-const hear=async(t,min)=>{const k=r.k=(r.k||0)+1;r.acks=new Set();const t0=Date.now();
+const hear=async(t,min)=>{const k=r.k=(r.k||0)+1;r.acks=new Set();r.tvack=false;const t0=Date.now();
 await new Promise(res=>{r.ackWait=res;emit(r,"ackreq",k);setTimeout(res,sayMs(t))});r.ackWait=null;
 const rest=(min||900)-(Date.now()-t0);if(rest>0)await sleep(rest);if(r.dead)throw"x"};
 async function tiebreak(players){
@@ -181,8 +185,13 @@ res.forEach((x,i)=>{if(x)sc[i]++;if(f[i].gz)f[i].gz[x?0:1]++;if(!f[i].bot&&Q.h&&
 emit(r,"fverdict",{right:zb(Q),...brain.extra(Q.h,true),res:f.map((p,i)=>({name:p.name,ok:res[i],a:as[i]})),sc});await hear("Die richtige Antwort lautet: "+zb(Q),2000)}
 const w=sc[0]>sc[1]?f[0]:f[1];r.ps.filter(p=>!p.bot).forEach(p=>{const k=p.pid||p.id;const b=r.board[k]||(r.board[k]={name:p.name,wins:0,fin:0,games:0});b.name=p.name;b.games++;if(f.includes(p))b.fin++;if(p===w)b.wins++;io.to(p.id).emit("played",[...r.game])});
 const rang=[w,...f.filter(p=>p!==w),...r.outs.filter(p=>!f.includes(p)).reverse()].map(p=>({id:p.id,name:p.name,bot:!!p.bot&&!p.off,ok:(p.gz||[0])[0],no:(p.gz||[0,0])[1]}));
-emit(r,"end",{id:w.id,name:w.name,av:w.av,sc,rang});await hear(w.name+" gewinnt!",4000);await nap(3000);
+emit(r,"end",{id:w.id,name:w.name,av:w.av,sc,rang});await hear(w.name+" gewinnt!",4000);await nap(r.T?6000:3000);
 r.ps=r.ps.filter(p=>!p.bot);r.ps.forEach(p=>{p.h=r.set.hearts;p.log=[];p.dots=[];p.jk=[]});r.on=false;r.fin=false;r.cur=null;sync(r)}
+// Mitspieler ist nach einer Unterbrechung wieder da (neue Verbindung, gleicher Platz)
+function wieder(s,r,p){clearTimeout(r.grace);const old=p.id;p.id=s.id;p.bot=false;p.off=false;if(r.cur&&r.cur.id===old)r.cur.id=s.id;delete p.skill;s.join(r.code);s.rm=r;
+if(r.pend){r.pend.ids=r.pend.ids.map(i=>i===old?s.id:i);if(old in r.pend.got){r.pend.got[s.id]=r.pend.got[old];delete r.pend.got[old]}}
+if(r.T){r.T.mit(s,p);r.T.tausch(old,s.id);if(r.tvP&&r.tvP[old]){r.tvP[s.id]=r.tvP[old]}}
+sync(r);if(r.T)return r.T.zeig(s,false);if(r.on&&r.cur&&r.cur.Q)s.emit("q",{id:r.cur.id,text:r.cur.Q.q,img:r.cur.Q.img,label:"Weiter geht’s",resume:1});}
 const FID=/^[A-Z0-9]{6,10}$/;
 io.on("connection",s=>{
 s.on("pub",d=>{drop(s);join(s,[...rooms.values()].find(x=>x.pub&&!x.on&&x.ps.length<10)||mk(true),d)});
@@ -192,7 +201,7 @@ s.on("join",d=>{drop(s);const r=rooms.get(String(d.code||"").toUpperCase().repla
 s.on("lset",d=>{const r=s.rm;if(!r||r.pub||r.on||host(r)?.id!==s.id||!d||typeof d!=="object")return;const c=(v,a,b,x)=>Number.isInteger(+v)&&+v>=a&&+v<=b?+v:x;
 r.lset={fill:c(d.fill,3,10,4),hearts:c(d.hearts,1,5,3),t:[10,15,20].includes(+d.t)?+d.t:15,per:c(d.per,1,3,2),fin:+d.fin===10?10:5,jok:c(d.jok,0,3,3),diff:["leicht","mittel","schwer"].includes(d.diff)?d.diff:"mittel",pics:d.pics!==false,cat:clean(d.cat,20)||"Mix",topic:""};sync(r)});
 s.on("ready",v=>{const r=s.rm;if(!r||r.on)return;const p=r.ps.find(x=>x.id===s.id);if(p){p.rd=!!v;sync(r)}});
-s.on("start",d=>{const r=s.rm;if(r&&!r.pub&&host(r)?.id===s.id&&d){if(r.ps.some(x=>!x.bot&&x.id!==s.id&&!x.rd))return s.emit("err","Es sind noch nicht alle bereit.");begin(r,Math.min(10,Math.max(3,+d.fill||4)),d)}});
+s.on("start",d=>{const r=s.rm;if(r&&!r.pub&&host(r)?.id===s.id&&d){if(!r.T&&r.ps.some(x=>!x.bot&&x.id!==s.id&&!x.rd))return s.emit("err","Es sind noch nicht alle bereit.");begin(r,r.T&&r.ps.length>=3?3:Math.min(10,Math.max(3,+d.fill||4)),d)}});
 s.on("answer",v=>{v=clean(v,200);submit(s,v==="__pass__"?"__pass":v)});s.on("vote",v=>{const r=s.wt;if(!r)return submit(s,String(v));if(r.aud&&r.ps.some(p=>p.id===v&&p.h>0))r.aud.set(s.id,v)});
 s.on("wo",c=>{const now=Date.now();s.wq=(s.wq||[]).filter(t=>now-t<20000);if(s.wq.length>=12)return s.emit("wo",{c,viel:1});s.wq.push(now);c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);s.emit("wo",{c,...(LG.finde(c)||{})})});
 s.on("zu",d=>{const r=zcodes.get(String(d&&d.c||"").toUpperCase());if(!r||r.dead)return s.emit("zu:ende",1);if(s.wt===r)return;if(r.zs.size>=ZMAX)return s.emit("zu:ende",2);drop(s);s.wt=r;r.zs.add(s.id);s.join(r.code+"#z");s.emit("room",zData(r,roomData(r)));zsync(r);
@@ -207,11 +216,10 @@ if(t==="pass")submit(s,"__pass__");sync(r)});
 s.on("rtc",d=>{const r=s.rm;if(!r||r.pub||!d)return;const to=io.sockets.sockets.get(d.to);if(to&&to.rm===r)to.emit("rtc",{from:s.id,data:d.data})});
 s.on("rejoin",d=>{drop(s);const r=rooms.get(String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""));if(!r)return s.emit("err","Dieser Raum existiert nicht mehr.");
 const pid=cleanPid(d.pid),p=pid&&r.ps.find(x=>x.pid===pid);
-if(p){clearTimeout(r.grace);const old=p.id;p.id=s.id;p.bot=false;p.off=false;delete p.skill;s.join(r.code);s.rm=r;
-if(r.pend){r.pend.ids=r.pend.ids.map(i=>i===old?s.id:i);if(old in r.pend.got){r.pend.got[s.id]=r.pend.got[old];delete r.pend.got[old]}}
-sync(r);if(r.on&&r.cur&&r.cur.Q)s.emit("q",{id:r.cur.id,text:r.cur.Q.q,img:r.cur.Q.img,label:"Weiter geht’s",resume:1});return}
+if(p){wieder(s,r,p);return}
 if(r.on)return s.emit("err","Das Spiel läuft schon.");join(s,r,d)});
-s.on("spoken",k=>{const r=s.rm;if(!r||k!==r.k||!r.acks)return;r.acks.add(s.id);if(r.ackWait&&r.ps.filter(p=>!p.bot).every(p=>r.acks.has(p.id)))r.ackWait()});
+// Mit großem Bildschirm zählt nur, ob der fertig vorgelesen hat
+s.on("spoken",k=>{const tv=s.tvl&&s.tvl.lob&&s.tvl.lob.k==="rm",r=tv?s.tvl.lob.L:s.rm;if(!r||k!==r.k||!r.acks)return;if(tv)r.tvack=true;else r.acks.add(s.id);if(r.ackWait&&(r.T&&r.T.tvs.size?r.tvack:r.ps.filter(p=>!p.bot).every(p=>r.acks.has(p.id))))r.ackWait()});
 s.on("hello",d=>{if(!d||!FID.test(String(d.fid)))return;if(s.fid&&online.get(s.fid))online.get(s.fid).delete(s.id);
 s.fid=d.fid;if(d.name)known.set(d.fid,{name:clean(d.name,14)||"Spieler",av:avIn(d.av)||"p.cowboy",nopic:typeof d.fp!=="string"&&!!(known.get(d.fid)||{}).nopic});if(known.size>20000)known.delete(known.keys().next().value);s.noreq=!!d.noreq;s.blocked=new Set((Array.isArray(d.blocked)?d.blocked:[]).filter(x=>FID.test(String(x))).slice(0,300));s.friends=new Set((Array.isArray(d.friends)?d.friends:[]).filter(x=>FID.test(String(x))).slice(0,300));
 if(typeof d.fp==="string"){const p=d.fp.length<9000&&FPIC.test(d.fp)?d.fp:"";fpics.delete(s.fid);if(p){fpics.set(s.fid,{p,fr:s.friends});if(fpics.size>1000)fpics.delete(fpics.keys().next().value)}else known.get(s.fid)&&(known.get(s.fid).nopic=true)}else if(fpics.has(s.fid))fpics.get(s.fid).fr=s.friends;
@@ -258,8 +266,9 @@ sync(r)};
 s.on("profile",d=>{if(!d||typeof d!=="object")return;const w=700-(Date.now()-(s.lp||0));clearTimeout(s.lpT);if(w>0)s.lpT=setTimeout(()=>applyProf(d),w);else applyProf(d)});
 s.on("again",()=>{const r=s.rm;if(r&&!r.pub&&!r.on&&r.last&&host(r)?.id===s.id)begin(r,r.last.min,r.last.d)});
 s.on("react",e=>{const r=s.rm||s.wt;if(!r||!["👏","😂","😱","🔥","🤔","❤️"].includes(e))return;const now=Date.now();if(now-(s.lr||0)<(s.wt?2000:400))return;s.lr=now;if(s.wt){if(now-(r.lz||0)<250)return;r.lz=now}const p=r.ps.find(x=>x.id===s.id);emit(r,"react",{e,n:p?p.name:"👀"})});
-s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s)})});
-if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}if(LANG==="de")require("./runde")(io);require("./modus")(io,{drop,slf:LANG!=="int",runde:LANG==="de"});brain.attach(io)}
+s.on("leave",()=>{drop(s);s.emit("left")});s.on("disconnect",()=>{if(s.fid&&online.get(s.fid)){online.get(s.fid).delete(s.id);if(!online.get(s.fid).size)online.delete(s.fid)}drop(s,true)})});
+if(LANG==="de")require("./buehne").M.rm={of:s=>s.rm,ps:r=>r.ps,leute:r=>r.ps.filter(p=>!p.bot||p.off),sock:p=>io.sockets.sockets.get(p.id),lobby:r=>!r.on,chef:r=>io.sockets.sockets.get((host(r)||{}).id),sync,leave:drop,zurueck(r,p,s){drop(s);wieder(s,r,p)}};
+if(LANG!=="int")require("./daily")(io);require("./reports")(io,main?app:{get:(p,...h)=>app.get(p.replace("/api/","/api/"+LANG+"/"),...h)});require("./duel")(io);if(LANG!=="int")require("./survive")(io);require("./board")(io);if(LANG!=="int"){require("./slf")(io);require("./train")(io)}if(LANG==="de")require("./runde")(io);require("./modus")(io,{drop,slf:LANG!=="int",runde:LANG==="de"});if(LANG==="de")require("./buehne").attach(io);brain.attach(io)}
 require("./contact")(app);require("./rank").admin(app);
 for(const l of LG.langs)io.of(l==="de"?"/":"/"+l).setMaxListeners(40);   // viele Modi hören auf neue Verbindungen
 // Deutsch läuft wie immer auf "/", die anderen Sprachen auf "/en" usw.
