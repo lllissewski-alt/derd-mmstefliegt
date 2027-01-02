@@ -16,15 +16,15 @@ const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "bd");
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
-const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Kreativ gefragt"]);
-// Schulfächer und Listen: höchstens eins pro Board, wenn die Themen ausgelost werden. Selbst aussuchen geht immer.
-const FACH = new Set(["Chemie & Physik", "Jahreszahlen", "Kunst & Klassik", "Sprachen & Währungen", "Hauptstädte", "Flaggen & Umrisse", "Politik & Herrscher", "Antike & Mittelalter", "Neuere Geschichte", "Erfinder & Entdecker", "Fremdsprachen", "Abkürzungen & Kennzeichen", "Wörter & Grammatik", "Götter, Sagen & Bibel", "Berge, Flüsse & Meere"]);
+const RAR = new Set(["Wer bin ich?", "Rätsel & Kreatives"]);
+// Eher schulische Themen: höchstens eins pro Board, wenn die Themen ausgelost werden. Selbst aussuchen geht immer.
+const FACH = new Set(["Geschichte & Politik", "Wissen & Technik", "Kunst & Bücher", "Sprache & Wörter"]);
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).
 function makeBoard(sel, avoid, typed) {
   const have = themen.cats(typed), pre = (sel || []).filter((c) => have.includes(c)).slice(0, NCAT);
   const rest = mcq.shuffle(have.filter((c) => !pre.includes(c))), rar = rest.filter((c) => RAR.has(c)), leicht = rest.filter((c) => !RAR.has(c)); const fach = leicht.filter((c) => FACH.has(c)), norm = leicht.filter((c) => !FACH.has(c));   // Rätsel-Themen kommen zufällig nur selten, höchstens eins pro Board
   if (fach.length && Math.random() < 0.75) norm.splice(Math.floor(Math.random() * NCAT), 0, fach.shift());
-  if (rar.length && Math.random() < 0.15) norm.splice(Math.floor(Math.random() * NCAT), 0, rar.shift());
+  if (rar.length && Math.random() < 0.35) norm.splice(Math.floor(Math.random() * NCAT), 0, rar.shift());
   const all = [...pre.length ? mcq.shuffle(pre) : [], ...norm, ...fach, ...rar], used = new Set(), cols = []; used.avoid = avoid || [];
   for (const cat of all) {
     if (cols.length >= NCAT) break;
