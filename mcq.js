@@ -16,7 +16,7 @@ function build(x) {
 }
 // Eine Frage der gewünschten Stufen. used = Set der schon gestellten (Hash und Antwort), lastCat = Thema der letzten Frage.
 // used.avoid = Liste von Sets: Fragen, die die Mitspieler früher schon hatten. used.trail = letzte Fragenarten (für Abwechslung).
-const KW = { show: 0.72, text: 0.1, img: 0.14, cmp: 0.04 };   // fast nur Fragen im Show-Stil, Vergleiche nur ab und zu
+const KW = { show: 0.7, text: 0.08, img: 0.32, cmp: 0.03 };   // fast nur Fragen im Show-Stil, Vergleiche nur ab und zu
 function one(lvls, used, lastCat, onlyCat) {
   const av = (used && used.avoid) || [], trail = (used && used.trail) || [];
   const isOld = (x) => av.some((s) => s.has(x.h));

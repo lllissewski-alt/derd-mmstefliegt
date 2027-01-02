@@ -37,4 +37,6 @@ nj9mm9 16fx2rt u6whe9 6oogyc o4bhj8 1lzhlll 78pcyx 1jn26jo ujs7we x91mgy bjxrpi 
 const nische = (x) => { const f = x.f || x.g || ""; return HAND.has(x.h) || ST5.has(x.h) || TAB.test(f) && x.lvl >= 3 || ZAHL.test(f) && (x.lvl >= 3 || ST4.has(x.h)); };
 // Die Antwort steht schon fast in der Frage oder die Frage ist reine Füllware: kommen gar nicht mehr
 const verraten = new Set("1liv9a3 1vlacqr 9cmxlt 1q5gn79 bjqbq8 5dv4ld 9c48uo 5wo6sq jc50kp rpgmf7 nvnzw5 1gdydim a01bb2 40z6we sxzka3 qywe14 hxf8z4 1u91iiv 7p3gc9 1n9dnkf z12g3z tlxkxp cv54js 13875sk ww38vj asfqfe 1oot4z3 qbta50 1xlnd40".split(" "));
-module.exports = { nische, verraten };
+// Füllware ist ganz raus: „Auf welchem Kontinent liegt …?“, Tierklassen, Tierlaute, Englisch-Vokabeln und „In welchem Land steht …?“ (die Stadt-Variante bleibt)
+const fuell = (x) => /^(i:)?(kontinent|tierklasse|tierlaut|uebersetzung-Englisch|wahrzeichen-land)$/.test(x.f || x.g || "") || /^Zu welcher Tierklasse|^Wie viele (Buchstaben|Silben) hat|^Auf welchem Kontinent liegt/.test(x.q);
+module.exports = { nische, verraten, fuell };

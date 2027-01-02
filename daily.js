@@ -48,7 +48,7 @@ function dayData(day) {
   const qs = [];
   for (let i = 0; i < N; i++) {
     const cat = cats[i % cats.length];
-    const wantImg = i % 4 === 2, inCat = wantImg ? pool.filter((x) => x.img && !qs.some((y) => y.cat === x.cat && y.img)) : pool.filter((x) => x.cat === cat && !x.img);   // 2 von 10 Fragen mit Bild
+    const wantImg = i % 4 === 2, inCat = wantImg ? pool.filter((x) => (x.foto || (x.img || "").startsWith("/qi/t/")) && !qs.some((y) => y.cat === x.cat && y.img)) : pool.filter((x) => x.cat === cat && !x.img);   // 2 von 10 Fragen mit Bild
     const wantShow = !wantImg && r() < 0.85, sub = inCat.filter((x) => !x.cmp && !!(x.show || x.open) === wantShow), cand = sub.length ? sub : inCat;
     for (let tries = 0; tries < 20 && cand.length; tries++) {
       const x = cand[Math.floor(r() * cand.length)];

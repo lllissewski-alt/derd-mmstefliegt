@@ -16,7 +16,7 @@ const CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const lobbies = new Map(); LG.regCodes(LANG, (c) => lobbies.has(c), "bd");
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => CODE[Math.floor(Math.random() * CODE.length)]).join(""); while (lobbies.has(c)); return c; };
 
-const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Bilderrätsel", "Kreativ gefragt"]);
+const RAR = new Set(["Wer bin ich?", "Teekesselchen", "Filme schlecht erklärt", "Spiele & Bücher erklärt", "Ort gesucht", "Was passt?", "Rätsel & Zahlen", "Kreativ gefragt"]);
 // Schulfächer und Listen: höchstens eins pro Board, wenn die Themen ausgelost werden. Selbst aussuchen geht immer.
 const FACH = new Set(["Chemie & Physik", "Jahreszahlen", "Kunst & Klassik", "Sprachen & Währungen", "Hauptstädte", "Flaggen & Umrisse", "Politik & Herrscher", "Antike & Mittelalter", "Neuere Geschichte", "Erfinder & Entdecker", "Fremdsprachen", "Abkürzungen & Kennzeichen", "Wörter & Grammatik", "Götter, Sagen & Bibel", "Berge, Flüsse & Meere"]);
 // Baut das Brett: 5 zufällige Themen, je 5 Fragen (Stufe steigt von oben nach unten).

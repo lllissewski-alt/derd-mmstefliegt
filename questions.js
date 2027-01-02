@@ -108,7 +108,7 @@ if (EN) {
   if (T.size) for (const y of LG.withLang("de", () => require("./questions")).BASE) {
     const t = T.get(y.h); if (!t || y.cmp || NURDE.test(t.q)) continue;
     const x = { cat: y.cat, q: t.q, a: [...t.a], type: y.type, lvl: y.lvl, fixed: true, src: "int" }; if (y.tol != null) x.tol = y.tol;
-    if (y.img) x.img = y.img; if (y.g) x.g = "i:" + y.g; if (y.g2) x.g2 = "i:" + y.g2; if (y.f) x.f = "i:" + y.f; if (y.show || y.open) x.open = true;
+    if (y.img) x.img = y.img; if (y.g) x.g = "i:" + y.g; if (y.g2) x.g2 = "i:" + y.g2; if (y.f) x.f = "i:" + y.f; if (y.show || y.open) x.open = true; if (y.foto) { x.foto = true; x.th = y.th; }
     if (t.d.size) x.d = [...t.d.values()];
     if (qs.has(x.q + (x.img || ""))) continue;
     if (!x.img && x.type === "text") { const w = ws(x.q); if (t.a.flatMap((a) => byA.get(a.toLowerCase()) || []).some((c) => { let n = 0; for (const z of w) if (c.has(z)) n++; return n / (w.size + c.size - n) >= 0.55; })) continue; put(x); }
@@ -116,6 +116,7 @@ if (EN) {
   }
 }
 if (!EN) try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
+{ const { bloed } = require("./imgvariants"); for (let i = BASE.length - 1; i >= 0; i--) if (bloed(BASE[i])) BASE.splice(i, 1); else if (BASE[i].img && !/^[\/@]/.test(BASE[i].img)) BASE[i].f = "emoji-film"; }
 // Fragen, bei denen die Antwort gefühlt schon in der Frage steht, fliegen raus (Prüfung in giveaway.js, dazu Kinderquiz-Fragen und Fehler).
 {
   const KID = new RegExp([
@@ -204,7 +205,7 @@ for (const x of BASE) {
 }
 
 // Spezialwissen, das fast niemand weiß: kommt nur noch auf „Schwer“ und auch da selten (siehe niveau.js)
-{ const { nische, verraten } = require("./niveau"); for (let i = BASE.length - 1; i >= 0; i--) { const x = BASE[i]; if (verraten.has(x.h)) { BASE.splice(i, 1); continue; } if (nische(x)) { x.nische = true; x.lvl = 3; } } }
+{ const { nische, verraten, fuell } = require("./niveau"); for (let i = BASE.length - 1; i >= 0; i--) { const x = BASE[i]; if (verraten.has(x.h) || fuell(x)) { BASE.splice(i, 1); continue; } if (nische(x)) { x.nische = true; x.lvl = 3; } } }
 
 // Index: Gruppe -> eindeutige Antworten (für Tipps und Bot-Antworten)
 const lc = (s) => String(s).toLowerCase().trim();
@@ -253,8 +254,8 @@ function gen() {
   return Math.random() < 0.2 ? seq() : gen0();
 }
 
-const kindOf = (x) => x.show || x.open ? "show" : x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(Welches Tier|Zu welchem Land|Which animal|Which country)/.test(x.q) ? "img" : "emoji") : "text";
-const KW = { show: 0.78, text: 0.07, est: 0.03, img: 0.09, emoji: 0.03, wf: 0, cmp: 0 };   // Anteile im Hauptspiel: fast nur offene Fragen, Tabellen-Wissen und Schätzen selten
+const kindOf = (x) => x.show || x.open ? "show" : x.cmp ? "cmp" : x.q.startsWith("Wahr oder falsch") ? "wf" : x.type === "est" ? "est" : x.img ? (/^(\/|@)/.test(x.img) ? "img" : "emoji") : "text";
+const KW = { show: 0.72, text: 0.06, est: 0.03, img: 0.34, emoji: 0.05, wf: 0, cmp: 0 };   // Anteile im Hauptspiel: fast nur offene Fragen, Tabellen-Wissen und Schätzen selten
 const wPick = (list, w) => { const t = list.reduce((s, x) => s + w(x), 0); let r = Math.random() * t; for (const x of list) { r -= w(x); if (r <= 0) return x; } return list[list.length - 1]; };
 
 // Zufällige Frage: erst Thema (alle gleich wahrscheinlich), dann Fragetyp, dann Fragefamilie (Wurzel-Gewicht, damit große Tabellen nicht dominieren), dann Frage.

@@ -53,6 +53,8 @@ function trans() {
     const F = require("./data/tierfotos"), { fnv } = require("./fairness");
     for (const [k, q, x] of F.uebersetzt()) TR.set(fnv(k), { q, a: [...x.en], d: new Map(x.d.filter((z) => F.EN.has(z)).map((z) => [z, F.EN.get(z)])) });
   } catch (e) { console.error("Tierfotos (Englisch):", e.message); }
+  // Andere Fotos und Emoji-Filme: genauso
+  try { const { fnv } = require("./fairness"); for (const [k, q, a, d] of require("./data/fotos").uebersetzt()) TR.set(fnv(k), { q, a: [...a], d }); } catch (e) { console.error("Fotos (Englisch):", e.message); }
   return TR;
 }
 module.exports = { trans, ios, withLang, regCodes, finde, kick, sperre, noCode, langs };

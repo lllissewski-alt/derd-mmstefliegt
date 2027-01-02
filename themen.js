@@ -4,7 +4,7 @@ const Q = require("./questions"), brain = require("./brain"), mcq = require("./m
 const EN = global.QLANG === "en", D = require("./data/themen");
 const INFO = new Map();   // Hash -> [Thema, Stufe, tippbar]
 for (const [k, l] of Object.entries(EN ? D.en : D.de)) for (const h of l.split(" ")) INFO.set(h, [D.namen[k[0]], +k[1], k[2] !== "-"]);
-for (const x of Q.BASE) if (x.foto || (x.img || "").startsWith("@pix:/qi/t/") || (x.img || "").startsWith("/qi/t/")) INFO.set(x.h, [D.namen.A, [1, 1, 3, 5][x.lvl] + (x.lvl < 3 && parseInt(x.h, 36) % 2), true]);   // Tierfotos: leicht 1-2, mittel 3-4, schwer 5
+for (const x of Q.BASE) if (x.foto && x.th) INFO.set(x.h, [D.namen[x.th[0]], +x.th[1], true]); else if ((x.img || "").startsWith("@pix:/qi/t/") || (x.img || "").startsWith("/qi/t/")) INFO.set(x.h, [D.namen.A, [1, 1, 3, 5][x.lvl] + (x.lvl < 3 && parseInt(x.h, 36) % 2), true]);   // Tierfotos: leicht 1-2, mittel 3-4, schwer 5
 for (const x of Q.BASE) if (x.th && /^kreativ-/.test(x.f || "")) INFO.set(x.h, ["Kreativ gefragt", +x.th[1], true]);   // kreative Fragen (Paket 33)
 for (const x of Q.BASE) if (x.th && !INFO.has(x.h) && D.namen[x.th[0]]) INFO.set(x.h, [D.namen[x.th[0]], +x.th[1], true]);   // neue Fragen bringen Thema und Stufe selbst mit
 const NOMC = /Ergänze|^Complete the|^Wofür steht (die Abkürzung|[A-Z„])|^What does the abbreviation/;
