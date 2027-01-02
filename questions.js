@@ -116,7 +116,7 @@ if (EN) {
   }
 }
 if (!EN) try { for (const x of require("./imgvariants")(BASE)) { const k = hk(x); if (!seenKey.has(k)) { seenKey.set(k, x); BASE.push(x); } } } catch (e) { console.error("Bildvarianten:", e.message); }
-{ const { bloed } = require("./imgvariants"); for (let i = BASE.length - 1; i >= 0; i--) if (bloed(BASE[i])) BASE.splice(i, 1); else if (BASE[i].img && !/^[\/@]/.test(BASE[i].img)) BASE[i].f = "emoji-film"; }
+{ const { bloed } = require("./imgvariants"); for (let i = BASE.length - 1; i >= 0; i--) if (bloed(BASE[i])) BASE.splice(i, 1); else if (BASE[i].img && !/^(https?:|[\/@])/.test(BASE[i].img)) BASE[i].f = "emoji-film"; }
 // Fragen, bei denen die Antwort gefühlt schon in der Frage steht, fliegen raus (Prüfung in giveaway.js, dazu Kinderquiz-Fragen und Fehler).
 {
   const KID = new RegExp([

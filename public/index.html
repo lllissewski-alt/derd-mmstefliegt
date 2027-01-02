@@ -233,7 +233,7 @@ let SEEN=lsGet("df_seen",[]),WRONG=lsGet("df_wrong",[]),KNOW=lsGet("df_know",{})
 const seenAdd=h=>{if(!h)return;SEEN=SEEN.filter(x=>x!==h);SEEN.push(h);if(SEEN.length>1500)SEEN=SEEN.slice(-1500);lsSet("df_seen",SEEN)};
 /* Ergebnis einer Frage merken: Wissen je Thema und Liste der falsch beantworteten Fragen */
 const knowAdd=ok=>{const q=curQ;if(!q||q.done||!q.cat)return;q.done=true;const k=Array.isArray(KNOW[q.cat])?KNOW[q.cat]:[0,0];k[0]++;if(ok)k[1]++;if(k[0]>400){k[0]/=2;k[1]/=2}KNOW[q.cat]=k;lsSet("df_know",KNOW);if(q.h){WRONG=WRONG.filter(x=>x!==q.h);if(!ok){WRONG.push(q.h);WRONG=WRONG.slice(-200)}lsSet("df_wrong",WRONG)}};
-const setQ=q=>{curQ={text:q.text,img:q.img||"",h:q.h,cat:q.cat};seenAdd(q.h)};
+const setQ=q=>{pixHalt=false;pixMs=0;curQ={text:q.text,img:q.img||"",h:q.h,cat:q.cat,ms:q.spaet?0:q.ms};seenAdd(q.h)};
 const exLine=r=>(r.info?`<div class="exl">💡 ${escT(r.info)}</div>`:"")+(r.pct!=null?`<div class="exl">📊 ${r.pct} % der Spieler wussten das</div>`:"");
 function repOpen(){if(!curQ||!curQ.text)return toast("Gerade ist keine Frage da.");document.getElementById("repm")?.remove();const o=document.createElement("div");o.id="repm";
 o.innerHTML=`<div class="repbox"><b>Was stimmt bei der Frage nicht?</b><p class="mu" style="margin:4px 0 10px">${escT(curQ.text.slice(0,120))}</p><button onclick="repSend('falsch')">❌ Die Antwort ist falsch</button><button onclick="repSend('unklar')">❓ Die Frage ist unklar</button><button onclick="repSend('doof')">👎 Die Frage ist blöd</button><button class="gh" onclick="document.getElementById('repm').remove()">Abbrechen</button></div>`;
@@ -567,15 +567,16 @@ const PIX1="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
 const imgTag=(i,big)=>{if(!i)return"";if(i.startsWith("@pix:")){const e=i.slice(5);return`<span class="pixw"><canvas class="pixc fo" width="354" height="236"></canvas><img alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" src="${e}" onload="pixGo(this)" onerror="pixGo(this,1)"></span>`}
 return isU(i)?`<img src="${i}" alt="" style="max-height:${i.startsWith("/qi/t/")?"min(260px,36vh)":(big?200:120)+"px"};border-radius:12px">`:`<div class="bigem" style="font-size:${big?96:72}px">${i}</div>`};
 /* Verpixeltes Bild (Foto), das in kleinen Schritten scharf wird. pixT merkt sich den Start, damit es beim Neuzeichnen (z. B. nach dem Buzzern) weiterläuft. */
-let pixK="",pixT=0;
+let pixK="",pixT=0,pixHalt=false,pixMs=0;   // pixHalt: Die Zeit läuft noch nicht, das Bild bleibt ganz grob
+const pixLos=ms=>{pixHalt=false;pixMs=ms||0;pixT=Date.now()};
 window.pixGo=(el,bad)=>{const w=el.parentNode,cv=w&&w.querySelector("canvas");if(!cv||cv.dataset.on)return;
 if(bad){w.innerHTML='<span class="mu">Das Bild konnte nicht geladen werden. Rate einfach!</span>';return}
 cv.dataset.on=1;const nw=el.naturalWidth,nh=el.naturalHeight,ma=Math.max(nw,nh),W=cv.width=nw,H=cv.height=nh,ctx=cv.getContext("2d"),sm=document.createElement("canvas"),sx=sm.getContext("2d");
-const key=(curQ?curQ.text:"")+el.src,steps=[9,12,16,21,28,37,50,70,100,ma];if(key!==pixK){pixK=key;pixT=Date.now()}
+const key=(curQ?curQ.text:"")+el.src,steps=[6,8,10,13,17,23,31,44,66,ma];if(key!==pixK){pixK=key;pixT=Date.now()}
 // n = Kästchen an der langen Seite; jedes Kästchen ist der echte Mittelwert seiner Fläche, darum ist es auch grob schon ein gutes Bild
 const draw=n=>{if(n>=ma){ctx.imageSmoothingEnabled=true;ctx.drawImage(el,0,0,W,H);return}const a=Math.max(1,Math.round(nw*n/ma)),b=Math.max(1,Math.round(nh*n/ma));sm.width=W;sm.height=H;sx.drawImage(el,0,0,W,H);const d=sx.getImageData(0,0,W,H).data;
 for(let y=0;y<b;y++)for(let x=0;x<a;x++){const x0=Math.round(x*W/a),x1=Math.round((x+1)*W/a),y0=Math.round(y*H/b),y1=Math.round((y+1)*H/b);let R=0,G=0,B=0,c=0;for(let q=y0;q<y1;q+=2)for(let p=x0;p<x1;p+=2){const k=(q*W+p)*4;R+=d[k];G+=d[k+1];B+=d[k+2];c++}if(c){ctx.fillStyle=`rgb(${R/c|0},${G/c|0},${B/c|0})`;ctx.fillRect(x0,y0,x1-x0,y1-y0)}}};
-let last=-1;const tick=()=>{const k=document.body.classList.contains("rev")?steps.length-1:Math.min(steps.length-1,Math.floor((Date.now()-pixT)/1500));if(k!==last){last=k;draw(steps[k])}return k<steps.length-1};
+let last=-1;const tick=()=>{const k=document.body.classList.contains("rev")?steps.length-1:pixHalt?0:Math.min(steps.length-1,Math.floor((Date.now()-pixT)/Math.max(700,Math.min(2200,(pixMs||(curQ&&curQ.ms)||15000)*.8/9))));if(k!==last){last=k;draw(steps[k])}return k<steps.length-1};
 if(tick()){const iv=setInterval(()=>{if(!document.body.contains(cv)||!tick())clearInterval(iv)},150)}};
 const imgH=(i,h)=>!i?"":/^@\w+:/.test(i)?imgH(i.replace(/^@\w+:/,""),h):isU(i)?`<img src="${i}" style="height:${h}px;border-radius:6px;vertical-align:middle">`:`<span style="font-size:${h*.9}px;vertical-align:middle">${i}</span>`;
 const hearts=p=>p.h>0?"❤️".repeat(p.h)+"🖤".repeat(Math.max(0,room.hmax-p.h)):"💀";
@@ -794,10 +795,10 @@ sock.on("bonus",d=>{toast("⏱ "+d.name+" bekommt einen Zeit-Joker (mehr Herzen)
 
 sock.on("ackreq",k=>{if(!S.voice){setTimeout(()=>sock.emit("spoken",k),500);return}sq.push(k);pump()});
 sock.on("round",n=>{rk=n;if(!$("#hd"))shell();fin=false;noJk=false;$("#vt").innerHTML="";$("#vd").innerHTML="";voteD=null;$("#who").textContent="Runde "+n;$("#q").textContent="Es geht los …";say("Runde "+n)});
-sock.on("q",d=>{curQ={text:d.text,img:d.img||"",h:d.h};if(!$("#hd"))shell();if(!d.resume&&/^Finale|^Stechen/.test(d.label||""))rk="f"+(++fq);turn=d.id==="all"?null:d.id;noPass=!!d.forced||d.id==="all";noJk=!!d.tb;mine=false;stopBar();draw();jokers();$("#vd").innerHTML="";$("#vt").innerHTML="";const p=room.ps.find(x=>x.id===d.id);
+sock.on("q",d=>{pixHalt=!d.resume;pixMs=0;curQ={text:d.text,img:d.img||"",h:d.h};if(!$("#hd"))shell();if(!d.resume&&/^Finale|^Stechen/.test(d.label||""))rk="f"+(++fq);turn=d.id==="all"?null:d.id;noPass=!!d.forced||d.id==="all";noJk=!!d.tb;mine=false;stopBar();draw();jokers();$("#vd").innerHTML="";$("#vt").innerHTML="";const p=room.ps.find(x=>x.id===d.id);
 $("#who").textContent=d.id==="all"?d.label:`${d.label}: ${p?p.name:""}${d.id===sock.id?" (Du)":""} ist dran`;$("#q").textContent=d.text;document.body.classList.remove("rev");$("#qi").innerHTML=d.img?(d.img.startsWith("@")?imgTag(d.img,true):isU(d.img)?`<img src="${d.img}" alt="">`:`<div class="bigem">${d.img}</div>`):"";
 if(d.tb)sfx("tie");if(!d.resume)say((d.id===sock.id?"Du, ":p?p.name+", ":"")+d.text,1)});
-sock.on("go",d=>{bar(d.ms);const me=room.ps.find(x=>x.id===sock.id);const my=d.id===sock.id||(d.id==="all"&&(!d.ids||d.ids.includes(sock.id)));if(my&&me&&me.h>0&&!me.bot){mine=true;$("#in").classList.remove("hide");$("#a").value="";$("#a").focus();jokers();clearTimeout(sendT);sendT=setTimeout(()=>{if(mine)send()},Math.max(0,d.ms-100))}});
+sock.on("go",d=>{bar(d.ms);pixLos(d.ms);const me=room.ps.find(x=>x.id===sock.id);const my=d.id===sock.id||(d.id==="all"&&(!d.ids||d.ids.includes(sock.id)));if(my&&me&&me.h>0&&!me.bot){mine=true;$("#in").classList.remove("hide");$("#a").value="";$("#a").focus();jokers();clearTimeout(sendT);sendT=setTimeout(()=>{if(mine)send()},Math.max(0,d.ms-100))}});
 sock.on("stop",()=>{stopBar();jokers()});
 sock.on("hint",h=>{$("#vd").insertAdjacentHTML("beforeend",`<div class="hint">💡 ${h}</div>`)});
 sock.on("jokerDenied",d=>{toast(d.why||"Dieser Joker geht gerade nicht.")});
